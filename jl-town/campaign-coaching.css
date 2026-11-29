@@ -1,0 +1,280 @@
+/* Town conversations and the campaign review flow. */
+.map-viewport .resident .npc-bubble {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 5%;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 27px;
+  padding: 3px 8px;
+  transform: translate(-50%, -88%);
+  border: 1px solid #8b6127;
+  border-radius: 8px;
+  color: #112f45;
+  background: #fff2c3;
+  box-shadow: 0 2px 0 #614d2b, 0 3px 8px #0b243e50;
+  white-space: nowrap;
+  font-size: clamp(10px, 1.05vw, 13px);
+  line-height: 1;
+  transition: background .16s ease, transform .16s ease;
+}
+.npc-bubble::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 4px);
+  bottom: -5px;
+  width: 7px;
+  height: 7px;
+  border: solid #8b6127;
+  border-width: 0 1px 1px 0;
+  background: inherit;
+  transform: rotate(45deg);
+}
+.npc-bubble .jl-icon { width: 15px; height: 15px; }
+.map-viewport .resident:is(:hover,:focus-visible) .npc-bubble {
+  transform: translate(-50%, -100%);
+  background: #fff9e3;
+}
+.map-viewport .resident:focus-visible { outline-offset: 2px; }
+
+#adventureDialog:has(.coaching-intro) { padding: clamp(17px, 3vw, 30px) !important; }
+#adventureDialog .coaching-intro {
+  align-items: center;
+  grid-template-columns: clamp(90px, 20%, 145px) minmax(0, 1fr) !important;
+  gap: clamp(12px, 3vw, 24px) !important;
+  margin: 0 0 16px;
+  padding: 10px 36px 16px 0 !important;
+}
+#adventureDialog .coaching-intro .portrait-crop { width: 100% !important; height: clamp(115px, 18vw, 155px) !important; }
+#adventureDialog .coaching-intro h2 { font-size: clamp(22px, 4vw, 36px); line-height: 1.13; }
+#adventureDialog .coaching-intro .spoken-line { margin-bottom: 0; }
+.coach-choices, .campaign-lab-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+#adventureDialog .coach-card, .journey-dialog .coach-card, .play-dialog .coach-card {
+  width: 100%;
+  min-height: 74px;
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #9fbccc;
+  border-radius: 10px;
+  background: #fff;
+  color: #143953;
+  box-shadow: 0 2px 0 #d1e1e9;
+  text-align: left;
+  text-decoration: none;
+  transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+.coach-card .jl-icon { width: 21px; height: 21px; color: #195d80; }
+.coach-card b { color: #276a8b; }
+.coach-card strong, .coach-card small { display: block; }
+.coach-card strong { line-height: 1.25; }
+.coach-card small { margin-top: 4px; color: #3c5c6f; font-size: 12px; line-height: 1.35; }
+#adventureDialog .coach-card:first-child { background: #fff2ca; border-color: #b68d39; }
+@media (hover: hover) {
+  #adventureDialog .coach-card:hover, .journey-dialog .coach-card:hover, .play-dialog .coach-card:hover {
+    transform: translateY(-2px);
+    border-color: #29779c;
+    box-shadow: 0 5px 12px #102c4319;
+  }
+}
+.coach-actions, .campaign-switch { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+#adventureDialog .coach-actions button {
+  min-height: 42px;
+  padding: 7px 10px;
+  border: 1px solid #a2c3d4;
+  border-radius: 8px;
+  background: #e9f4fa;
+  color: #173d57;
+  font-size: 12px;
+}
+#adventureDialog .coach-actions [data-game=close] { margin-inline-start: auto; }
+#adventureDialog .npc-more-actions { flex-wrap: wrap; }
+
+.journey-dialog .campaign-overview, .journey-dialog .campaign-finish, .portfolio-dialog .inquiry-header {
+  margin: 0 0 16px;
+  padding: clamp(14px, 2.8vw, 23px);
+  padding-right: clamp(46px, 8vw, 70px);
+  border: 1px solid #b4cbda;
+  border-radius: 13px;
+  background: linear-gradient(133deg, #fff 9%, #e5f2f9 96%);
+  text-align: start;
+}
+.campaign-overview > p:last-child, .campaign-finish p:last-child { margin-bottom: 0; }
+.journey-dialog .campaign-meter {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,auto));
+  gap: 6px 12px;
+  align-items: center;
+  margin: 12px 0 0;
+  font-size: 13px;
+}
+.campaign-meter strong { text-align: right; }
+.campaign-meter progress {
+  grid-column: 1/-1;
+  width: 100%;
+  height: 9px;
+  border: 0;
+  border-radius: 10px;
+  appearance: none;
+  overflow: hidden;
+  background: #cedfe9;
+  color: #287b69;
+}
+.campaign-meter progress::-webkit-progress-bar { background: #cedfe9; }
+.campaign-meter progress::-webkit-progress-value { background: #287b69; }
+.campaign-meter progress::-moz-progress-bar { background: #287b69; }
+.campaign-meter.score-meter progress::-webkit-progress-value { background: #286884; }
+.campaign-meter.score-meter progress::-moz-progress-bar { background: #286884; }
+.score-meter + p { margin-top: 14px; }
+.campaign-next, .campaign-toolkit-note, .campaign-inquiry-handoff, .journey-dialog .client-reply-alert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 20px;
+  border: 1px solid #b2cfdd;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #e6f3f9;
+}
+.campaign-next > div, .campaign-inquiry-handoff > div, .campaign-toolkit-note p { flex: 1 1 200px; }
+.campaign-next small { display: block; margin-bottom: 2px; color: #235776; font-weight: 800; font-size: 10px; letter-spacing: .07em; }
+.campaign-next button, .campaign-toolkit-note button, .campaign-inquiry-handoff button { margin: 0; }
+.campaign-toolkit-note p, .campaign-inquiry-handoff p { margin: 0; }
+.campaign-inquiry-handoff { text-align: left; }
+.journey-dialog .campaign-stage-list { gap: 7px; margin: 10px 0 16px; }
+.journey-dialog .campaign-stage-list li {
+  padding: 8px 10px;
+  border: 1px solid #b6cedb;
+  border-radius: 10px;
+  background: #fff;
+}
+.journey-dialog .campaign-stage-list li.stage-next { border-inline-start: 4px solid #b68d39; background: #fff8e1; }
+.campaign-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  border-radius: 8px;
+  color: #245c75;
+  background: #edf5f9;
+}
+.reward-earned .campaign-icon { background: #ffdb84; color: #523a10; }
+.journey-dialog .journey-rewards { gap: 8px; margin: 10px 0 16px; }
+.journey-rewards > div { align-content: start; text-align: left; }
+.journey-dialog .journey-rewards > div { padding: 12px; gap: 6px; }
+.campaign-finish { display: flex; align-items: center; gap: 16px; }
+.campaign-finish .ceremony-seal { flex-shrink: 0; margin: 0; }
+.campaign-ceremony .journey-actions { justify-content: flex-start; }
+.journey-dialog .showdown-feedback { margin: 12px 0; }
+.journey-dialog .showdown-feedback details { padding: 0 14px; }
+.journey-dialog .showdown-feedback details[open] { padding-bottom: 10px; }
+.journey-dialog .showdown-feedback summary {
+  display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 7px 0; list-style: none; cursor: pointer;
+}
+.showdown-feedback summary::after, .play-quest-links summary::after {
+  content: '+'; flex: 0 0 auto; font-size: 20px; color: #285873;
+}
+.showdown-feedback [open] > summary::after, .play-quest-links[open] > summary::after { content: '−'; }
+.showdown-feedback summary small { margin-left: auto; text-align: right; }
+.showdown-feedback details[open] > summary { margin-bottom: 6px; }
+.journey-dialog .client-reply-alert { background: #fff7dc; border-color: #c7ac64; }
+.client-reply-alert strong { flex-basis: 100%; }
+.client-reply-alert p { flex: 1 1 210px; margin: 0; }
+.journey-dialog .client-reply-alert button { margin: 0; }
+.journey-dialog .play-quest-links { margin: 12px 0 18px; padding: 7px 12px; background: #fff; }
+.journey-dialog .play-quest-links summary { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 10px; min-height: 38px; list-style: none; }
+.play-quest-links summary span { font-weight: 500; color: #38576e; }
+.play-quest-links summary::after { margin-inline-start: auto; }
+.play-quest-links .campaign-lab-grid { margin-top: 5px; }
+.journey-dialog .campaign-switch summary { min-height: 40px; cursor: pointer; }
+
+.portfolio-dialog .inquiry-header { margin-bottom: 18px; }
+.inquiry-steps { display: flex; gap: 16px; margin: 10px 0 0; padding: 0; list-style: none; }
+.inquiry-steps li { display: flex; align-items: center; gap: 5px; color: #38556c; font-size: 13px; font-weight: 700; }
+.inquiry-steps li[aria-current=step] { color: #164468; }
+.inquiry-steps span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #dbeaf2; }
+.inquiry-steps [aria-current=step] span { background: #1a5278; color: #fff; }
+.portfolio-dialog #visitorInquiry { display: block; }
+.portfolio-dialog #visitorInquiry h3 { font-size: 16px; margin: 16px 0 7px; }
+.inquiry-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.portfolio-dialog .inquiry-field { display: flex; flex-direction: column; align-items: stretch; gap: 4px; min-width: 0; }
+.portfolio-dialog .inquiry-field label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 5px;
+  margin: 0;
+}
+.inquiry-field label small { color: #405a70; font-size: 11px; }
+.portfolio-dialog .inquiry-field input, .portfolio-dialog .inquiry-field textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  font-size: 16px;
+}
+.portfolio-dialog .inquiry-field textarea { min-height: 76px; resize: vertical; }
+.inquiry-field .field-hint, .inquiry-field .field-error { margin: 0; font-size: 12px; line-height: 1.35; color: #395970; }
+.inquiry-field [aria-invalid=true] { outline: 1px solid #9a2f23; border-color: #9a2f23; }
+.inquiry-field .field-error, #briefValidation { color: #8b281c; }
+.inquiry-footer { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+#briefValidation { flex-basis: 100%; margin: 0; }
+#briefValidation:empty { display: none; }
+.portfolio-dialog button.inquiry-primary { background: #ffdf86; color: #15334b; border-color: #ad842b; }
+.portfolio-dialog button.inquiry-quiet { color: #254760; background: #ecf5fa; border-color: #a9c4d4; }
+.portfolio-dialog .brief-review dd { overflow-wrap: anywhere; }
+
+@keyframes campaign-card-in { from { opacity: .55; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: no-preference) {
+  .coach-choices > *, .campaign-stage-list > *, .showdown-feedback > *, .first-celebration .journey-rewards > * { animation: campaign-card-in .25s ease-out both; }
+  :is(.coach-choices,.campaign-stage-list,.showdown-feedback,.first-celebration .journey-rewards) > :nth-child(2) { animation-delay: .035s; }
+  :is(.coach-choices,.campaign-stage-list,.showdown-feedback,.first-celebration .journey-rewards) > :nth-child(n+3) { animation-delay: .065s; }
+  .play-quest-links[open] .campaign-lab-grid { animation: campaign-card-in .19s ease-out; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .npc-bubble, .coach-card, .campaign-ceremony .ceremony-seal { animation: none !important; transition: none !important; }
+}
+@media (max-width: 580px) {
+  .map-viewport .resident .npc-bubble { gap: 4px; padding-inline: 5px; min-height: 24px; }
+  #adventureDialog .coaching-intro { grid-template-columns: 76px minmax(0, 1fr) !important; padding-right: 12px !important; }
+  #adventureDialog .coaching-intro > div:nth-child(2) { padding-top: 16px; }
+  #adventureDialog .coaching-intro .portrait-crop { height: 107px !important; }
+  .campaign-finish { align-items: flex-start; flex-direction: column; gap: 7px; }
+  .campaign-finish .ceremony-seal { width: 42px; height: 42px; }
+  .inquiry-fields { grid-template-columns: 1fr; }
+  .campaign-meter strong { text-align: left; }
+  .journey-dialog .campaign-meter { grid-template-columns: 1fr; }
+}
+.map-viewport .town-residents { z-index: 28; }
+.portfolio-dialog .inquiry-field label { flex-direction: row; }
+@media (max-width: 580px) {
+  .map-viewport .resident[data-npc=guide] .npc-bubble { left: calc(50% + 10px); }
+  .map-viewport .resident[data-npc=guide] .npc-bubble::after { left: calc(50% - 14px); }
+}
+
+/* Keep the title, supporting text, and icon readable in every card state. */
+#adventureDialog .coach-card:is(:hover, :focus-visible, :active, [aria-pressed=true]),
+.journey-dialog .coach-card:is(:hover, :focus-visible, :active, [aria-pressed=true]),
+.play-dialog .coach-card:is(:hover, :focus-visible, :active, [aria-pressed=true]) {
+  color: #143953;
+  background: #e1f2fc;
+  border-color: #29779c;
+}
+#adventureDialog .coach-card:first-child:is(:hover, :focus-visible, :active) { background: #ffebaa; }
+#adventureDialog .coach-card:focus-visible,
+.journey-dialog .coach-card:focus-visible,
+.play-dialog .coach-card:focus-visible {
+  outline: 3px solid #215d80;
+  outline-offset: 2px;
+}

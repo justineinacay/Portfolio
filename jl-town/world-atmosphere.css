@@ -1,0 +1,211 @@
+:root{--portfolio-dock-space:0px!important}
+.map-viewport .resident .jl-npc-art{width:var(--hub-actor)!important;height:var(--hub-actor)!important;opacity:1!important}.map-viewport .resident .jl-sprite-window{opacity:1!important}
+.game[data-theme="dark"] .hub-scene{filter:none!important}.game[data-theme="dark"] .hub-scene::after{z-index:3!important;background:linear-gradient(#06153595,#10265a5548%,#07153678)!important}.game[data-theme="dark"] .building-node{filter:none!important}.game[data-theme="dark"] .building-node>img{filter:brightness(.72) saturate(.85)}.game[data-theme="dark"] .building-node::before{display:none!important}
+.town-building-lights{position:absolute;left:50%;top:50%;width:var(--art-width);height:var(--art-height);transform:translate(-50%,-50%);pointer-events:none;opacity:0;transition:opacity .8s}.game[data-theme="dark"] .town-building-lights{opacity:1}.town-building-lights i{position:absolute;width:3.8%;height:4%;border-radius:50%;transform:translate(-50%,-50%);background:#fff7bf;box-shadow:0 0 8px 4px #ffe89c,0 0 25px 13px #ffc858b0,0 10px 55px 23px #ffb53b52}
+.game[data-theme="dark"] .lamp-glow{background:radial-gradient(ellipse,#fffbd5 0%,#ffe593a8 14%,#ffc65c44 40%,transparent 70%)!important;filter:brightness(1.7);opacity:1!important}.town-effects{overflow:visible!important}.game[data-theme="dark"] .fountain-gif,.game[data-theme="dark"] .fountain-still{filter:brightness(.95) drop-shadow(0 0 12px #8be4ff88)!important}
+.agent-frame-sleep,.agent-sleep-symbol{display:none}.is-sleeping .agent-frame{display:none!important}.is-sleeping .agent-frame-sleep{display:block!important;height:78%}.is-sleeping .agent-art{animation:sleep-breathe 3.8s ease-in-out infinite!important}.agent-sleep-symbol{position:absolute;left:60%;top:0;color:#e5efff;font-size:13px;font-weight:800;letter-spacing:6px;text-shadow:0 2px 3px #071a32}.is-sleeping .agent-sleep-symbol{display:block;animation:sleep-letters 3.8s ease-in-out infinite}
+#arrivalLoader[data-daylight="evening"] .arrival-companion .agent-frame{display:none}#arrivalLoader[data-daylight="evening"] .arrival-companion .agent-frame-sleep{display:block;height:78%}#arrivalLoader[data-daylight="evening"] .arrival-companion .agent-sleep-symbol{display:block}
+@keyframes sleep-breathe{50%{transform:translateY(-2px)}}@keyframes sleep-letters{0%,100%{opacity:.35;transform:translateY(0)}50%{opacity:1;transform:translateY(-6px)}}
+.room-atmosphere{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2;opacity:0;transition:opacity .8s}.scene.active .room-atmosphere{opacity:1}.room-world{z-index:5}.room-lantern{position:absolute;left:calc(var(--image-x) + var(--lx)*var(--image-w));top:calc(var(--image-y) + var(--ly)*var(--image-h));width:clamp(90px,14vw,230px);aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(circle,#fff1bf88,#ffc35c35 28%,#ffa43116 48%,transparent 70%);mix-blend-mode:screen;animation:room-light 5s ease-in-out var(--delay) infinite}.room-petal{position:absolute;width:9px;height:5px;border-radius:80% 10% 80% 10%;background:#ffc4db;box-shadow:0 0 3px #ffdee788;animation:petal-lift var(--duration) ease-in-out var(--delay) infinite}.room-atmosphere:not(.is-active) *{animation-play-state:paused}
+@keyframes room-light{50%{opacity:.55}}@keyframes petal-lift{0%,100%{transform:translate(0,0) rotate(0deg);opacity:.3}35%{opacity:.85}60%{transform:translate(45px,-65px) rotate(190deg);opacity:.7}}
+@media(prefers-reduced-motion:reduce){.room-atmosphere,.town-building-lights{transition:none}.room-atmosphere *,.is-sleeping .agent-art,.agent-sleep-symbol{animation:none!important}}
+/* A compact entry on tablets keeps the fountain and room doors unobscured. */
+@media(max-width:1000px){.portfolio-float-dock{display:none}.portfolio-float-toggle{display:flex;position:fixed;z-index:44;left:12px;bottom:calc(var(--town-touch-space) + 12px + env(safe-area-inset-bottom));align-items:center;gap:8px;min-height:44px;padding:10px 15px;border:2px solid #89e4f4;border-radius:10px;background:#0a2e4b;color:#fff;font:inherit;font-size:12px;font-weight:850;cursor:pointer}}
+.map-viewport .map-building-label{display:none!important}.map-viewport .needs-readable-label .map-building-label{display:flex!important}
+body[data-town-layout="portrait"] .lamp-glow{display:none!important}
+@media(min-width:651px) and (max-width:1000px) and (min-height:521px){.town-controls .view-preview{top:calc(var(--game-header,64px) + 8px)!important;bottom:auto!important;left:auto!important;right:12px!important;padding:5px 9px!important;min-width:0!important}.town-controls .view-preview strong{font-size:15px!important}.town-controls .view-preview span{font-size:9px!important}}
+
+/* Continuous dusk and dawn, with warm lights layered over the cool night palette. */
+.game .map-viewport .hub-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(#111c57 0%, #272970 45%, #0c234b 100%) !important;
+  mix-blend-mode: multiply;
+  opacity: calc(.69 * var(--town-night, 0));
+  transition: opacity 1.7s linear;
+}
+.game .map-viewport .building-node > img,
+.game .map-viewport .quest-board-sign > img {
+  filter: brightness(calc(1 - .30 * var(--town-night, 0))) saturate(calc(1 - .22 * var(--town-night, 0)));
+  transition: filter 1.7s linear;
+}
+.game .map-viewport .town-building-lights {
+  opacity: var(--town-lamps, 0);
+  transition: opacity 2.2s ease;
+}
+.town-building-lights i {
+  width: 2.6%;
+  height: 2.8%;
+  box-shadow: 0 0 6px 3px #ffe89c, 0 0 16px 8px #ffc85891, 0 6px 32px 13px #ffb53b38;
+}
+.game .map-viewport .lamp-glow {
+  display: block;
+  width: 9px;
+  height: 9px;
+  transform: translate(-50%, -50%);
+  opacity: var(--town-lamps, 0) !important;
+  animation: none;
+  transition: opacity 2s ease;
+  background: #fff3ba !important;
+  box-shadow: 0 0 8px 4px #ffe998, 0 0 22px 9px #ffbe5ca8 !important;
+}
+.game .map-viewport .lamp-glow::after { display: none; }
+.game .map-viewport .fountain-gif,
+.game .map-viewport .fountain-still {
+  filter: brightness(calc(1 - .14 * var(--town-night, 0))) drop-shadow(0 0 10px rgb(91 200 245 / calc(.47 * var(--town-night, 0)))) !important;
+  transition: filter 1.7s linear;
+}
+
+/* Replace the lettering inside the original gold frames. */
+.map-viewport .building-node .map-building-label,
+.map-viewport .quest-board-sign .board-label {
+  display: flex !important;
+  position: absolute;
+  z-index: 6;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  color: #fff8e7;
+  background: #101a32;
+  font: 800 clamp(8px, calc(var(--art-width, 150px) * .048), 23px)/1 system-ui, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.map-viewport .building-node .map-building-label {
+  left: var(--label-x);
+  top: var(--label-y);
+  bottom: auto;
+  width: var(--label-width);
+  height: var(--label-height);
+  min-height: 0;
+  transform: translate(-50%, -50%);
+  border: 0;
+  padding: 0;
+  border-radius: 999px;
+}
+.map-viewport .quest-board-sign .board-label {
+  left: 50%;
+  bottom: 61%;
+  width: 92%;
+  min-height: 16px;
+  height: 17%;
+  transform: translateX(-50%);
+  border: 1px solid #e6b957;
+  border-radius: 6px;
+  font-size: clamp(8px, calc(var(--board-width) * .115), 18px);
+}
+
+.map-viewport .hub-avatar {
+  z-index: 24 !important;
+  filter: none !important;
+}
+.map-viewport .hub-avatar::before,
+.map-viewport .resident::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  left: 50%;
+  bottom: -2px !important;
+  width: calc(var(--hub-actor) * .43) !important;
+  height: max(4px, calc(var(--hub-actor) * .075)) !important;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: #17222566 !important;
+}
+.map-viewport .resident .jl-npc-art { z-index: 1; }
+.map-viewport .resident > span:last-child { z-index: 2; }
+@media (prefers-reduced-motion: reduce) {
+  .game .map-viewport .hub-scene::after,
+  .game .map-viewport .building-node > img,
+  .game .map-viewport .lamp-glow,
+  .game .map-viewport .town-building-lights { transition-duration: 0s; }
+}
+
+@media (min-width: 1001px) and (max-height: 780px) {
+  body[data-adventure-scene="hub"] .portfolio-float-dock { display: none; }
+  body[data-adventure-scene="hub"] .portfolio-float-toggle {
+    display: flex;
+    position: fixed;
+    z-index: 44;
+    left: auto;
+    right: 12px;
+    bottom: calc(var(--town-touch-space) + 12px + env(safe-area-inset-bottom));
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 15px;
+    border: 2px solid #89e4f4;
+    border-radius: 10px;
+    background: #0a2e4b;
+    color: #fff;
+    font: 800 12px system-ui, sans-serif;
+    cursor: pointer;
+  }
+}
+
+/* Use a hard sampling edge for every character on the town map. */
+.map-viewport .hub-avatar .jl-sprite-window > img,
+.map-viewport .resident .jl-sprite-window > img {
+  image-rendering: pixelated !important;
+  image-rendering: crisp-edges !important;
+}
+
+/* Give the town's controls their own space and use hard sampling on the plaza art. */
+.map-viewport .hub-scene {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+body[data-adventure-scene="hub"] .game {
+  background: linear-gradient(#0c2138, #071c37);
+}
+body[data-adventure-scene="hub"] #interactPrompt {
+  top: auto !important;
+  left: auto !important;
+  right: 12px !important;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+  max-width: min(215px, 55vw) !important;
+  min-height: 44px;
+}
+@media (min-width: 1001px) and (max-width: 1250px) {
+  body[data-adventure-scene="hub"] .portfolio-float-dock { display: none; }
+  body[data-adventure-scene="hub"] .portfolio-float-toggle {
+    display: flex;
+    position: fixed;
+    z-index: 44;
+    left: 12px;
+    bottom: calc(var(--town-touch-space) + 12px + env(safe-area-inset-bottom, 0px));
+    min-height: 44px;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 15px;
+    border: 2px solid #89e4f4;
+    border-radius: 10px;
+    background: #0a2e4b;
+    color: #fff;
+    font: 800 12px system-ui, sans-serif;
+    cursor: pointer;
+  }
+}
+@media (max-height: 780px) and (min-width: 1001px) {
+  body[data-adventure-scene="hub"] .portfolio-float-toggle { left: 12px; right: auto; }
+}
+@media (max-width: 1250px), (max-height: 780px), (pointer: coarse) {
+  body[data-adventure-scene="hub"] > .view-preview { display: none !important; }
+}
+@media (pointer: coarse) {
+  body[data-adventure-scene="hub"] #interactPrompt { display: none !important; }
+  body[data-adventure-scene="hub"] .portfolio-float-dock {
+    bottom: calc(126px + env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (pointer: coarse) and (max-height: 520px) {
+  body[data-adventure-scene="hub"] .portfolio-float-toggle {
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+  }
+}

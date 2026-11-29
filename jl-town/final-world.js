@@ -1,0 +1,1 @@
+(()=>{const life=document.createElement('div');life.className='life-motes';life.setAttribute('aria-hidden','true');for(let i=0;i<18;i++){const dot=document.createElement('i');if(i<6)dot.className='butterfly';dot.style.cssText=`--x:${12+(i*17)%76}%;--y:${40+(i*13)%45}%;--speed:${4+i%5}s;--delay:${-i*.7}s`;life.append(dot)}hub.append(life)})();
