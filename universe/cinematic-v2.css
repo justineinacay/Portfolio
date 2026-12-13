@@ -79,3 +79,12 @@ html.motion-paused .story-panel.is-active .work-material,
 html.motion-paused .story-panel.is-active .division,
 html.motion-paused .story-panel.is-active .town-portal{animation:none!important}
 html.motion-paused .cosmos-halo,html.motion-paused .constellation-nav,html.motion-paused .cinematic-meter i{transition:none!important}
+
+/* Explicit project-material preview works on touch and keyboard, not just hover. */
+.material-switcher{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:0 0 12px}
+.material-switcher button{min-height:38px;border:1px solid rgba(141,163,218,.3);border-radius:999px;padding:8px 13px;background:rgba(16,27,50,.75);color:#b7c6e7;font:750 11px/1.3 "DM Sans",system-ui,sans-serif;transition:background .25s,border-color .25s,color .25s}
+.material-switcher button:hover{background:#1f335c;border-color:#adc2ee;color:white}
+.material-switcher button.is-selected{background:#a7bdff;color:#08152d;border-color:#a7bdff}
+.material-switcher button:focus-visible{outline:2px solid #f5d88e;outline-offset:3px}
+@media(max-width:560px){.material-switcher{gap:5px}.material-switcher button{min-height:40px;padding:8px 10px;font-size:10px}}
+@media(prefers-reduced-motion:reduce){.material-switcher button{transition:none!important}}
