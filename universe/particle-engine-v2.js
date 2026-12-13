@@ -2,7 +2,7 @@
    WebGL2 with Canvas2D fallback. Real portfolio images provide particle color + shape. */
 (() => {
   'use strict';
-  const canvas=document.getElementById('particleCanvas');
+  let canvas=document.getElementById('particleCanvas');
   const cosmos=document.querySelector('.cosmos');
   if(!canvas||!cosmos)return;
   const urls={
@@ -79,7 +79,14 @@
       gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);
       gl.disable(gl.DEPTH_TEST);
       gpu={program,buffer,uniform,data:new Float32Array(0)};
-      canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();pause();gpu=null;gl=null});
+      canvas.addEventListener('webglcontextlost',e=>{
+        e.preventDefault();
+        pause();gpu=null;gl=null;
+        const replacement=canvas.cloneNode(false);
+        canvas.replaceWith(replacement);canvas=replacement;
+        try{ctx=canvas.getContext('2d',{alpha:true})}catch(error){ctx=null}
+        w=0;resize();if(ctx)setEnabled(enabled);
+      });
       canvas.addEventListener('webglcontextrestored',()=>location.reload(),{once:true});
       return true;
     }catch(error){console.warn('JL Universe: GPU fallback engaged',error);gl=null;gpu=null;return false}
@@ -265,6 +272,14 @@
 
   try{if(!setupGPU())ctx=canvas.getContext('2d',{alpha:true,desynchronized:true})}
   catch(error){try{ctx=canvas.getContext('2d')}catch(e){}}
+  // A canvas that acquired WebGL cannot later switch to Canvas2D.
+  // Replace it if shader compilation failed so the experience never remains blank.
+  if(!gpu&&!ctx){
+    const replacement=canvas.cloneNode(false);
+    canvas.replaceWith(replacement);
+    canvas=replacement;
+    try{ctx=canvas.getContext('2d',{alpha:true})}catch(error){ctx=null}
+  }
   if(!gpu&&!ctx)document.documentElement.classList.add('gpu-unavailable');
   resize();
   if('ResizeObserver' in window)new ResizeObserver(resize).observe(cosmos);
