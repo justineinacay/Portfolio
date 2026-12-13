@@ -116,7 +116,7 @@
     const g=c.getContext('2d',{willReadFrequently:true});if(!g)return [];
     const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;
     if(!iw||!ih)return [];
-    const fit=key==='logo'?'contain':'cover';
+    const fit=key==='portrait'?'cover':'contain';
     const scale=fit==='contain'?Math.min(216/iw,216/ih):Math.max(size/iw,size/ih);
     const dx=(size-iw*scale)/2,dy=(size-ih*scale)/2+(key==='portrait'?-12:0);
     g.drawImage(img,dx,dy,iw*scale,ih*scale);
@@ -132,9 +132,11 @@
       points.push({x,y,r:pixels[k]/255,g:pixels[k+1]/255,b:pixels[k+2]/255});
       left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);
     }
+    // Preserve the exact source aspect ratio: a single uniform bounding-box scale.
+    const span=Math.max(1,right-left,bottom-top),cx=(left+right)*.5,cy=(top+bottom)*.5;
     return points.map(p=>({
-      x:(p.x-left)/Math.max(1,right-left),
-      y:(p.y-top)/Math.max(1,bottom-top),
+      x:.5+(p.x-cx)/span,
+      y:.5+(p.y-cy)/span,
       color:[clamp(p.r*1.13+.06,.04,1),clamp(p.g*1.13+.06,.04,1),clamp(p.b*1.13+.075,.07,1)]
     }));
   }
@@ -152,14 +154,16 @@
     if(cache.has(key))return cache.get(key);
     const data=new Float32Array(n*6);
     const mask=masks.get(key);
-    const dim={logo:[.43,.60],portrait:[.56,.76],mind:[.49,.65],lead:[.73,.73],hospitality:[.73,.73],recruitment:[.73,.73],town:[.87,.70]}[key]||[.75,.75];
+    // Physical-pixel mapping prevents logo, face and project artwork stretching.
+    const imageSpan=Math.min(w,h)*({logo:.68,portrait:.77,mind:.69,lead:.88,hospitality:.88,recruitment:.88,town:.94}[key]||.78);
     const colors=['#2474ED','#10AD89','#FFC400','#CE1126'].map(rgb);
     for(let i=0;i<n;i++){
       const j=i*6,theta=i*2.399963;
       let x=0,y=0,z=(rand(i*9+11)-.5)*1.1,color;
       if(mask&&mask.length>30){
         const p=mask[Math.floor(rand(i*19+25)*mask.length)];
-        x=(p.x-.5)*dim[0]*2;y=(.5-p.y)*dim[1]*2;
+        x=(p.x-.5)*imageSpan/(w*.5);
+        y=(.5-p.y)*imageSpan/(h*.5);
         z=(rand(i*11+3)-.5)*.16;color=p.color;
       }else if(key==='collectives'){
         const group=i%5,centers=[[-.46,.4],[.46,.4],[-.45,-.35],[.46,-.35],[0,0]];
