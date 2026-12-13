@@ -13,10 +13,24 @@
   <link rel="preload" as="image" href="../assets/justine-formal.webp">
   <link rel="stylesheet" href="universe.css?v=1">
   <link rel="stylesheet" href="cinematic-v2.css?v=4">
+  <link rel="stylesheet" href="experience-v3.css?v=1">
   <script src="particle-engine-v2.js?v=4" defer></script>
-  <script src="story-director-v2.js?v=4" defer></script>
+  <script src="story-director-v2.js?v=5" defer></script>
+  <script src="experience-v3.js?v=1" defer></script>
 </head>
 <body>
+  <dialog id="universeGate" class="universe-gate" aria-labelledby="gateTitle" aria-describedby="gateDescription">
+    <div class="universe-gate-inner">
+      <div class="gate-brand"><img src="../jl-town/assets/buildings/JL_Town_Buildings/Official_JL_Monogram_Transparent.png" alt=""> JL UNIVERSE</div>
+      <div class="gate-orbit" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+      <p class="gate-kicker">ONE SPARK. MANY WORLDS.</p>
+      <h2 id="gateTitle">Step inside <em>my mind.</em></h2>
+      <p id="gateDescription" class="gate-description">A cinematic journey through the ideas, real work and future I am building. Thousands of grains. Four connected stories. One continuous universe.</p>
+      <div class="gate-actions"><button type="button" id="beginUniverse">Begin the story <span aria-hidden="true">✦</span></button><button type="button" id="skipUniverseGate">Skip to universe</button></div>
+      <a href="../work.html" class="gate-link">Or go straight to selected work</a>
+      <p class="gate-note">About 45 seconds · Skippable anytime · Motion controls available</p>
+    </div>
+  </dialog>
   <a class="skip-link" href="#stories">Skip to stories</a>
   <div class="ambient-vignette" aria-hidden="true"></div>
   <header class="site-header">
@@ -55,6 +69,12 @@
           <button type="button" class="skip-cinematic" id="skipCinematic" hidden>Skip intro</button>
         </div>
         <div class="center-caption" id="centerCaption" aria-hidden="true">EVERY IDEA BEGINS SOMEWHERE</div>
+        <button type="button" id="replayUniverse" class="replay-story" aria-label="Replay the JL Universe cinematic story"><span aria-hidden="true">↻</span> Replay the story</button>
+        <div class="film-narration" id="filmNarration" hidden aria-live="polite" aria-atomic="true">
+          <button type="button" class="film-skip" id="filmSkip">Skip cinematic</button>
+          <div class="film-caption"><span class="film-kicker" id="filmKicker">PROLOGUE</span><p class="film-text" id="filmText">Every universe begins with one spark.</p></div>
+          <div class="film-track" aria-hidden="true"><i id="filmFill"></i></div>
+        </div>
         <div class="cosmos-annotation" aria-hidden="true">
           <span class="coordinate">JL / 001</span>
           <span class="cross">+</span>
@@ -110,6 +130,13 @@
               <button type="button" data-material="recruitment" aria-pressed="false">Recruitment</button>
             </div>
             <p class="material-hint">Choose a project to materialize its actual artwork, then open the case study for the evidence.</p>
+            <article class="featured-material material-arrived" id="featuredMaterial" data-material="lead" aria-labelledby="featuredMaterialHeading">
+              <div class="featured-image"><img src="../assets/creative-work/remotelineus-va.webp" alt="Acquisition campaign creative from the portfolio" id="featuredImage" loading="lazy"></div>
+              <div class="featured-copy"><small>REAL MATERIAL / CASE STUDY</small><h3 id="featuredMaterialHeading"><span id="featuredTitle">From traffic to qualified leads</span></h3>
+                <p id="featuredDescription">Selected acquisition artwork and a case study about audience fit, lead routing, and campaign decisions.</p>
+                <a id="featuredLink" href="../case-studies/lead-generation.html">Read the full case study <span aria-hidden="true">↗</span></a>
+              </div>
+            </article>
             <div class="work-materials">
               <a href="../case-studies/lead-generation.html" class="work-material"><div class="work-thumb"><img src="../assets/creative-work/remotelineus-va.webp" alt="Creative material representing a lead generation engagement" loading="lazy"></div><div><small>PERFORMANCE MARKETING</small><strong>From traffic to better leads</strong></div><span aria-hidden="true">↗</span></a>
               <a href="../case-studies/hospitality.html" class="work-material"><div class="work-thumb"><img src="../assets/creative-work/chainsmoker-teaser.webp" alt="Chainsmoker campaign artwork" loading="lazy"></div><div><small>HOSPITALITY</small><strong>Attention into customer action</strong></div><span aria-hidden="true">↗</span></a>
