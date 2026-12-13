@@ -1,6 +1,12 @@
 /* Group secondary actions on narrow touchscreens without replacing existing game handlers. */
 (() => {
   const media = matchMedia('(max-width: 650px) and (pointer: coarse)');
+  // The phone header is icon-only; announce its actions clearly to screen readers.
+  const journeyButton = document.querySelector('.compact-controls [data-ui="journey"]');
+  if (journeyButton) {
+    journeyButton.setAttribute('aria-label', 'Open journey and navigation');
+    journeyButton.setAttribute('title', 'Journey');
+  }
   const tools = document.querySelector('.town-play-tools');
   const details = tools?.querySelector('details');
   const menu = details?.querySelector('.town-play-menu');
