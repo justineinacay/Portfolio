@@ -1,0 +1,81 @@
+/* JL Universe cinematic V2 — story-directed motion and accessible controls. */
+.cosmos{--nav-shift-x:0px;--nav-shift-y:0px}
+.cosmos::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:
+ radial-gradient(ellipse 26% 35% at 51% 49%,rgba(84,111,241,.08),transparent),
+ radial-gradient(ellipse 39% 40% at 52% 48%,transparent 46%,rgba(2,5,13,.22) 100%)}
+#particleCanvas{z-index:2;will-change:transform;pointer-events:none;filter:drop-shadow(0 0 2px rgba(150,169,255,.13))}
+.cosmos-halo{z-index:1;opacity:.58;filter:blur(.1px);transition:transform 1.35s cubic-bezier(.2,.8,.2,1),opacity .8s}
+.cosmos[data-chapter="1"] .cosmos-halo{transform:translate(-45%,-49%) rotate(23deg) scale(1.09);opacity:.43}
+.cosmos[data-chapter="2"] .cosmos-halo{transform:translate(-53%,-52%) rotate(-35deg) scale(1.14);opacity:.65}
+.cosmos[data-chapter="3"] .cosmos-halo{transform:translate(-50%,-50%) rotate(7deg) scale(.91);opacity:.35}
+.constellation-nav{z-index:7;transform:translate3d(var(--nav-shift-x),var(--nav-shift-y),0);transition:transform 1.45s cubic-bezier(.2,.8,.2,1)}
+.star-node{z-index:3}
+.star-node .star-orb{will-change:transform}
+.story-threads{position:absolute;inset:0;z-index:4;width:100%;height:100%;pointer-events:none;overflow:visible;opacity:.83}
+.story-threads path{fill:none;stroke:rgba(114,154,245,.19);stroke-width:.13;stroke-linecap:round;vector-effect:non-scaling-stroke;transition:stroke .9s,opacity .9s}
+.story-threads .thread-core{stroke:rgba(146,170,255,.21);stroke-width:.17}
+.story-threads circle{fill:#8eaaff;opacity:.5;filter:drop-shadow(0 0 1.5px #9cb1ff)}
+.cosmos[data-chapter="0"] .story-threads .t0,
+.cosmos[data-chapter="1"] .story-threads .t1,
+.cosmos[data-chapter="2"] .story-threads .t2,
+.cosmos[data-chapter="3"] .story-threads .t3{stroke:#95b7ff;opacity:.8}
+.center-caption{z-index:6;max-width:80%;white-space:normal;line-height:1.6;transition:opacity .45s ease,transform .8s cubic-bezier(.22,1,.36,1)}
+.cosmos-annotation,.cosmos-footer{z-index:8}
+.cinematic-overlay{position:absolute;inset:0;z-index:9;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:25px 30px 73px;background:transparent}
+.cinematic-overlay [hidden]{display:none!important}
+.cinematic-caption{font:700 clamp(10px,1.2vw,14px)/1.4 "Manrope",system-ui,sans-serif;letter-spacing:.19em;text-transform:uppercase;max-width:72%;text-align:center;text-wrap:balance;color:#e4eaff;text-shadow:0 0 24px #9aafff8c,0 2px 12px #000}
+.cinematic-meter{margin-top:15px;width:min(150px,35%);height:2px;border-radius:3px;background:rgba(148,168,210,.19);overflow:hidden}
+.cinematic-meter i{display:block;height:100%;width:calc(var(--intro-progress,0) * 100%);border-radius:3px;background:#b5c7ff;box-shadow:0 0 10px #b5c7ff;transition:width .5s ease}
+.skip-cinematic{position:absolute;right:21px;top:18px;pointer-events:auto;min-height:44px;min-width:83px;background:rgba(10,19,42,.82);border:1px solid rgba(155,181,245,.43);border-radius:40px;color:#e7edff;font-size:11px;font-weight:700;padding:9px 14px;backdrop-filter:blur(10px)}
+.skip-cinematic:hover{background:#17284d;border-color:#b1c7ff}
+.is-introducing .center-caption{opacity:0;transform:translate(-50%,6px)}
+.is-introducing .constellation-nav{opacity:.3;pointer-events:auto}
+.is-introducing .star-node .node-label{opacity:.3}
+.is-introducing .cosmos-halo{opacity:.17}
+.is-introducing .story-threads{opacity:.3}
+.cinematic-overlay:not(:has(.cinematic-caption:not([hidden]))) {display:none}
+.story-panel.is-active .material,
+.story-panel.is-active .work-material,
+.story-panel.is-active .division,
+.story-panel.is-active .town-portal{animation:materialize-in .75s cubic-bezier(.22,1,.36,1) both}
+.story-panel.is-active .material{animation-delay:.12s}
+.story-panel.is-active .work-material:nth-child(1),.story-panel.is-active .division:nth-child(1){animation-delay:.10s}
+.story-panel.is-active .work-material:nth-child(2),.story-panel.is-active .division:nth-child(2){animation-delay:.17s}
+.story-panel.is-active .work-material:nth-child(3),.story-panel.is-active .division:nth-child(3){animation-delay:.24s}
+.story-panel.is-active .division:nth-child(4){animation-delay:.31s}
+.material-hint{display:flex;align-items:center;gap:8px;font-size:10px;letter-spacing:.025em;color:#849ac2;margin:0 0 12px}
+.material-hint:before{content:"";width:6px;height:6px;border-radius:50%;background:#96acff;box-shadow:0 0 8px #b2bfff}
+.work-material:focus-visible{outline:2px solid #b4ccff;outline-offset:3px}
+.work-material:hover .work-thumb img,.work-material:focus-visible .work-thumb img{transform:scale(1.05)}
+.work-thumb img{transition:transform .6s cubic-bezier(.22,1,.36,1)}
+.cosmos-status i{animation:light-breathe 3.5s ease-in-out infinite}
+@keyframes materialize-in{from{opacity:0;transform:translateY(14px);filter:blur(5px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@keyframes light-breathe{0%,100%{opacity:.6;box-shadow:0 0 4px #90c6da}50%{opacity:1;box-shadow:0 0 12px #b4e4f0}}
+@media(min-width:851px){.story-panel h1,.story-panel h2{max-width:620px}.story-top{scroll-margin-top:10px}}
+@media(max-width:850px){
+ .story-top{scroll-margin-top:10px}
+ .cosmos{isolation:isolate}
+ .story-threads{opacity:.58}
+ .cosmos-halo{width:min(70vw,380px)}
+ .cinematic-overlay{padding-bottom:58px}
+ .cinematic-caption{font-size:10px;max-width:84%;letter-spacing:.14em}
+ .skip-cinematic{top:9px;right:12px;min-height:44px}
+ .material-hint{display:none}
+}
+@media(max-width:560px){
+ .cosmos-annotation{display:none}
+ .cinematic-caption{font-size:9px;letter-spacing:.1em}
+ .center-caption{font-size:7px}
+ .cosmos-footer{font-size:8px}
+ .story-threads{opacity:.48}
+}
+@media(prefers-reduced-motion:reduce){
+ .story-panel.is-active .material,.story-panel.is-active .work-material,.story-panel.is-active .division,.story-panel.is-active .town-portal{animation:none!important}
+ .cosmos-halo,.constellation-nav,.center-caption,.cinematic-meter i{transition:none!important}
+ .cosmos-status i{animation:none!important}
+}
+html.motion-paused .story-panel.is-active .material,
+html.motion-paused .story-panel.is-active .work-material,
+html.motion-paused .story-panel.is-active .division,
+html.motion-paused .story-panel.is-active .town-portal{animation:none!important}
+html.motion-paused .cosmos-halo,html.motion-paused .constellation-nav,html.motion-paused .cinematic-meter i{transition:none!important}
