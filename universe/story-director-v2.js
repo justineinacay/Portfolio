@@ -171,7 +171,7 @@
     }
     if(token===introToken)cancelIntro();
   }
-  function onReady(){if(!seenInteraction&&active===0)intro()}
+  function onReady(){/* V3 owns the optional cinematic. Chapters stay immediately accessible. */}
   window.addEventListener('jl-universe-materials-ready',onReady,{once:true});
 
   root.classList.add('enhanced','cinematic-ready');
@@ -181,4 +181,5 @@
   document.getElementById('year').textContent=String(new Date().getFullYear());
   applyMotion();
   if(engine.loaded())onReady();
+  window.JLUniverseStory={go:select,active:()=>active,materialize,chapters:chapters.map(c=>c.id)};
 })();
