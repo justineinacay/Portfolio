@@ -16,7 +16,7 @@
   const nextLabel=$('#nextStoryLabel'),motion=$('#motionToggle'),motionLabel=$('#motionLabel');
   const introCaption=$('#cinematicCaption'),introProgress=$('#cinematicProgress'),skip=$('#skipCinematic');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)'),mobile=matchMedia('(max-width: 850px)');
-  let active=0,initialized=false,manualPaused=false,seenInteraction=false,introToken=0,introRunning=false,hoverTimer=0;
+  let active=0,initialized=false,manualPaused=false,seenInteraction=false,introToken=0,introRunning=false,hoverTimer=0,materialChoice='lead';
   const pad=n=>String(n).padStart(2,'0');
   function moving(){return !manualPaused&&!reduce.matches}
   function hashIndex(){const h=decodeURIComponent(location.hash.replace(/^#/,''));return chapters.findIndex(ch=>ch.id===h)}
@@ -45,6 +45,7 @@
     if(introRunning)cancelIntro();
     initialized=true;active=i;
     const scene=chapters[active];
+    if(active===1){materialChoice='lead';syncMaterialButtons()}
     panels.forEach((panel,j)=>{
       const visible=j===active;
       panel.hidden=!visible;
@@ -106,15 +107,32 @@
   cosmos.addEventListener('pointerleave',()=>engine.setPointer(0,0));
 
   const names=['lead','hospitality','recruitment'];
+  const materialButtons=$('[data-material]');
+  const materialLabels={lead:'ACQUISITION / AUDIENCE & FOLLOW-UP',hospitality:'HOSPITALITY / LOCAL DISCOVERY',recruitment:'RECRUITMENT / OPPORTUNITIES'};
+  function syncMaterialButtons(){
+    materialButtons.forEach(b=>{
+      const on=b.dataset.material===materialChoice;
+      b.classList.toggle('is-selected',on);
+      b.setAttribute('aria-pressed',String(on));
+    });
+  }
+  function materialize(name){
+    if(active!==1||!names.includes(name))return;
+    clearTimeout(hoverTimer);
+    materialChoice=name;syncMaterialButtons();
+    caption.textContent=materialLabels[name];
+    engine.setStage(name,1100);
+  }
+  materialButtons.forEach(b=>b.addEventListener('click',()=>materialize(b.dataset.material)));
   $$('.work-material').forEach((link,i)=>{
     if(!names[i])return;
     const preview=()=>{
-      if(active===1&&!introRunning&&moving()){clearTimeout(hoverTimer);engine.setStage(names[i],950)}
+      if(active===1&&!introRunning&&moving()){clearTimeout(hoverTimer);caption.textContent=materialLabels[names[i]];engine.setStage(names[i],950)}
     };
     const restore=()=>{
       if(active!==1)return;
       clearTimeout(hoverTimer);
-      hoverTimer=setTimeout(()=>{if(active===1)engine.setStage('lead',1200)},450);
+      hoverTimer=setTimeout(()=>{if(active===1){caption.textContent=materialLabels[materialChoice];engine.setStage(materialChoice,1200)}},450);
     };
     link.addEventListener('pointerenter',preview);
     link.addEventListener('pointerleave',restore);
