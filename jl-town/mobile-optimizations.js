@@ -30,7 +30,7 @@
       summary.textContent = 'Quests';
       summary.setAttribute('aria-label', 'Open quests and town activities');
     } else {
-      tools.insertBefore(cafe, scoutPause);
+      tools.insertBefore(cafe, scoutPause.parentNode === tools ? scoutPause : details);
       tools.insertBefore(quick, details);
       if (originalNext && originalNext.parentNode === originalParent) originalParent.insertBefore(portfolio, originalNext);
       else originalParent.append(portfolio);
