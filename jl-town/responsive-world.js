@@ -27,8 +27,9 @@ const set=(el,key,value)=>el.style.setProperty(key,value);
 function nearestFloor(x,y){x=Math.round(Math.max(3,Math.min(97,x)));y=Math.round(Math.max(8,Math.min(98,y)));if(!blocked(x,y))return[x,y];for(let r=1;r<100;r++)for(let dx=-r;dx<=r;dx++)for(const dy of [-r,r]){if(!blocked(x+dx,y+dy))return[x+dx,y+dy];if(!blocked(x+dy,y+dx))return[x+dy,y+dx]}return[50,97]}
 function layout(){
  const header=Math.ceil(document.querySelector('.topbar').getBoundingClientRect().height||64),short=innerHeight<520,coarse=matchMedia('(pointer:coarse)').matches,safe=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-bottom'))||0;
+ const w=innerWidth;
  const hudHeight = coarse ? (short ? 96 : (w <= 650 ? 124 : 160)) : 72;
- const w=innerWidth,h=Math.max(130,innerHeight-header-safe-hudHeight-46),portrait=w/h<1.12,variant=portrait?'portrait':'landscape',geometry=`${w}/${h}/${variant}`;
+ const h=Math.max(130,innerHeight-header-safe-hudHeight-46),portrait=w/h<1.12,variant=portrait?'portrait':'landscape',geometry=`${w}/${h}/${variant}`;
  viewport.style.top=(header+46)+'px';viewport.style.height=h+'px';set(hub,'--map-width',w+'px');set(hub,'--map-height',h+'px');set(hub,'--map-transform','none');set(hub,'--map-scale','1');set(hub,'--hub-actor',Math.max(44,Math.min(112,w/7.5,h/9))+'px');set(document.documentElement,'--game-header',header+'px');document.body.dataset.townLayout=variant;document.body.classList.remove('town-overview');hub.classList.toggle('compact-town',portrait||h<550||w<1000);
  const positions=portrait?{about:[25,15,42,21],experience:[75,15,42,21],skills:[25,38,42,21],projects:[75,38,42,21],tools:[25,61,42,21],results:[75,61,42,21]}:{about:[20,23,25,31],experience:[50,21,25,30],skills:[80,23,25,31],projects:[20,73,25,31],results:[50,76,27,34],tools:[80,73,25,31]};
  const footprints=[];
