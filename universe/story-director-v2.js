@@ -107,7 +107,7 @@
   cosmos.addEventListener('pointerleave',()=>engine.setPointer(0,0));
 
   const names=['lead','hospitality','recruitment'];
-  const materialButtons=$('[data-material]');
+  const materialButtons=$$('[data-material]');
   const materialLabels={lead:'ACQUISITION / AUDIENCE & FOLLOW-UP',hospitality:'HOSPITALITY / LOCAL DISCOVERY',recruitment:'RECRUITMENT / OPPORTUNITIES'};
   function syncMaterialButtons(){
     materialButtons.forEach(b=>{
