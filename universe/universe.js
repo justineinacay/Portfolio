@@ -31,7 +31,7 @@
 
   let active=0,manualPaused=false,reduced=reduceQuery.matches,frame=0,now=0,w=1,h=1,dpr=1;
   let particles=[],background=[],logoMask=[],pointerX=0,pointerY=0,targetPX=0,targetPY=0;
-  let running=false,painting=false,ready=false;
+  let running=false,painting=false,ready=false,initialized=false;
   const palettes=[
     ['#b4c5ff','#dce5ff','#8e9ddc'],
     ['#86aaff','#c6d7ff','#f7d398'],
@@ -46,7 +46,8 @@
 
   function setStory(which, user=false) {
     const nextIndex=clamp(Number(which)||0,0,stories.length-1);
-    if(ready && nextIndex===active) return;
+    if(initialized && nextIndex===active) return;
+    initialized=true;
     active=nextIndex;
     const story=stories[active];
     panels.forEach((panel,i)=>{
@@ -78,7 +79,7 @@
     if(!safeMotion())drawFrame(0,true);
     if(user && mobileQuery.matches){
       requestAnimationFrame(()=>{
-        storyTop.scrollIntoView({behavior:safeMotion()?'smooth':'instant',block:'start'});
+        storyTop.scrollIntoView({behavior:safeMotion()?'smooth':'auto',block:'start'});
       });
     }
   }
@@ -291,8 +292,8 @@
     drawConstellations(still?0:seconds);
     const smooth=still?1:.062;
     for(const p of particles){
-      p.x+=(p.tx-p.x)*smooth*(.7+p.seed*.8);
-      p.y+=(p.ty-p.y)*smooth*(.7+p.seed*.8);
+      if(still){p.x=p.tx;p.y=p.ty;}
+      else{p.x+=(p.tx-p.x)*smooth*(.7+p.seed*.8);p.y+=(p.ty-p.y)*smooth*(.7+p.seed*.8);}
       const dx=still?0:Math.sin(seconds*.65+p.phase)*.75;
       const dy=still?0:Math.cos(seconds*.53+p.phase)*.55;
       const x=p.x+dx+pointerX*.44,y=p.y+dy+pointerY*.44;
