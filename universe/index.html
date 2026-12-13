@@ -12,7 +12,9 @@
   <link rel="preload" as="image" href="../jl-town/assets/buildings/JL_Town_Buildings/Official_JL_Monogram_Transparent.png">
   <link rel="preload" as="image" href="../assets/justine-formal.webp">
   <link rel="stylesheet" href="universe.css?v=1">
-  <script src="universe.js?v=1" defer></script>
+  <link rel="stylesheet" href="cinematic-v2.css?v=2">
+  <script src="particle-engine-v2.js?v=2" defer></script>
+  <script src="story-director-v2.js?v=2" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#stories">Skip to stories</a>
@@ -40,7 +42,18 @@
     <div class="universe-grid">
       <section class="cosmos" aria-label="Interactive constellation. Select a star to explore a story.">
         <canvas id="particleCanvas" aria-hidden="true"></canvas>
+        <svg class="story-threads" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <path class="thread-core" d="M25 25 C39 17 42 43 50 50 C60 59 67 17 77 32 C83 47 61 56 50 50 C38 48 32 65 22 73 C36 83 42 50 50 50 C62 37 62 84 79 76"/>
+          <path class="t0" d="M50 50 Q37 42 25 25"/><path class="t1" d="M50 50 Q68 43 77 32"/>
+          <path class="t2" d="M50 50 Q39 63 22 73"/><path class="t3" d="M50 50 Q67 64 79 76"/>
+          <circle cx="35" cy="32" r=".35"/><circle cx="68" cy="40" r=".3"/><circle cx="35" cy="66" r=".32"/><circle cx="67" cy="67" r=".35"/>
+        </svg>
         <div class="cosmos-halo" aria-hidden="true"></div>
+        <div class="cinematic-overlay" aria-live="off">
+          <div class="cinematic-caption" id="cinematicCaption" hidden>ONE SPARK</div>
+          <div class="cinematic-meter" id="cinematicProgress" hidden aria-hidden="true"><i></i></div>
+          <button type="button" class="skip-cinematic" id="skipCinematic" hidden>Skip intro</button>
+        </div>
         <div class="center-caption" id="centerCaption" aria-hidden="true">EVERY IDEA BEGINS SOMEWHERE</div>
         <div class="cosmos-annotation" aria-hidden="true">
           <span class="coordinate">JL / 001</span>
@@ -91,6 +104,7 @@
               <a href="../case-studies/recruitment.html" class="proof-stat"><strong>+75<small>%</small></strong><span>Applications and walk-ins</span></a>
             </div>
             <p class="evidence-note">Engagement-level, résumé-reported outcomes; not independently verified or solely attributable.</p>
+            <p class="material-hint">Focus or hover a project to see its actual artwork materialize in the universe.</p>
             <div class="work-materials">
               <a href="../case-studies/lead-generation.html" class="work-material"><div class="work-thumb"><img src="../assets/creative-work/remotelineus-va.webp" alt="Creative material representing a lead generation engagement" loading="lazy"></div><div><small>PERFORMANCE MARKETING</small><strong>From traffic to better leads</strong></div><span aria-hidden="true">↗</span></a>
               <a href="../case-studies/hospitality.html" class="work-material"><div class="work-thumb"><img src="../assets/creative-work/chainsmoker-teaser.webp" alt="Chainsmoker campaign artwork" loading="lazy"></div><div><small>HOSPITALITY</small><strong>Attention into customer action</strong></div><span aria-hidden="true">↗</span></a>
