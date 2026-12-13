@@ -155,7 +155,7 @@
     outline: 2px solid #ffe7a2 !important;
     outline-offset: 2px !important;
   }
-  .town-play-tools.scout-arrival > details { display: block !important; }
+  .town-play-tools.scout-arrival > details:not([hidden]) { display: block !important; }
   .town-play-tools.scout-arrival > .portfolio-float-toggle { display: flex !important; }
 
   /* Keep scenery interactive and conversations non-obstructive. */
