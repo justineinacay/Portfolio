@@ -12,9 +12,9 @@
   <link rel="preload" as="image" href="../jl-town/assets/buildings/JL_Town_Buildings/Official_JL_Monogram_Transparent.png">
   <link rel="preload" as="image" href="../assets/justine-formal.webp">
   <link rel="stylesheet" href="universe.css?v=1">
-  <link rel="stylesheet" href="cinematic-v2.css?v=2">
-  <script src="particle-engine-v2.js?v=2" defer></script>
-  <script src="story-director-v2.js?v=2" defer></script>
+  <link rel="stylesheet" href="cinematic-v2.css?v=3">
+  <script src="particle-engine-v2.js?v=3" defer></script>
+  <script src="story-director-v2.js?v=3" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#stories">Skip to stories</a>
@@ -104,7 +104,12 @@
               <a href="../case-studies/recruitment.html" class="proof-stat"><strong>+75<small>%</small></strong><span>Applications and walk-ins</span></a>
             </div>
             <p class="evidence-note">Engagement-level, résumé-reported outcomes; not independently verified or solely attributable.</p>
-            <p class="material-hint">Focus or hover a project to see its actual artwork materialize in the universe.</p>
+            <div class="material-switcher" role="group" aria-label="Choose artwork to form from particles">
+              <button type="button" class="is-selected" data-material="lead" aria-pressed="true">Acquisition</button>
+              <button type="button" data-material="hospitality" aria-pressed="false">Hospitality</button>
+              <button type="button" data-material="recruitment" aria-pressed="false">Recruitment</button>
+            </div>
+            <p class="material-hint">Choose a project to materialize its actual artwork, then open the case study for the evidence.</p>
             <div class="work-materials">
               <a href="../case-studies/lead-generation.html" class="work-material"><div class="work-thumb"><img src="../assets/creative-work/remotelineus-va.webp" alt="Creative material representing a lead generation engagement" loading="lazy"></div><div><small>PERFORMANCE MARKETING</small><strong>From traffic to better leads</strong></div><span aria-hidden="true">↗</span></a>
               <a href="../case-studies/hospitality.html" class="work-material"><div class="work-thumb"><img src="../assets/creative-work/chainsmoker-teaser.webp" alt="Chainsmoker campaign artwork" loading="lazy"></div><div><small>HOSPITALITY</small><strong>Attention into customer action</strong></div><span aria-hidden="true">↗</span></a>
