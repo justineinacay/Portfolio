@@ -117,7 +117,14 @@
     film.classList.remove('film-cue-in');
     void film.offsetWidth;
     film.classList.add('film-cue-in');
-    if (cue.stage in assets) showMaterial(cue.stage);
+    if (cue.stage in assets) {
+      showMaterial(cue.stage);
+      document.querySelectorAll('[data-material]').forEach(button => {
+        const selected=button.dataset.material===cue.stage;
+        button.classList.toggle('is-selected',selected);
+        button.setAttribute('aria-pressed',String(selected));
+      });
+    }
   }
 
   function finish(complete) {
@@ -140,6 +147,14 @@
       const i=story.active();
       const stages=['portrait','lead','collectives','town'];
       renderer.setStage(stages[i]||'portrait',850);
+      if (i===1) {
+        showMaterial('lead');
+        document.querySelectorAll('[data-material]').forEach(button => {
+          const selected=button.dataset.material==='lead';
+          button.classList.toggle('is-selected',selected);
+          button.setAttribute('aria-pressed',String(selected));
+        });
+      }
     }
     currentCue=-1;
   }
