@@ -41,10 +41,17 @@ const journeyOrder=['corporate','orbit','job','code','creative','civic','visitor
 function pixelRatio(){return Math.min(window.devicePixelRatio||1,qualityReduced?(mobile?1:1.18):(mobile?1.45:1.85))}
 function applySettings(s){
  settings={...settings,...s};
+ if(renderer){
+  const desired=settings.performance?Math.min(1,pixelRatio()):pixelRatio();
+  if(Math.abs(renderer.getPixelRatio()-desired)>.05){
+   renderer.setPixelRatio(desired);renderer.setSize(width,height,false);
+   composer?.setPixelRatio(desired);composer?.setSize(width,height);
+  }
+ }
  if(galaxy){
   galaxy.setCoreVisible?.(settings.core);
   galaxy.configure({
-   glow:settings.glow,density:settings.density,blur:settings.blur,
+   glow:settings.glow,density:settings.density*(settings.performance?.7:1),blur:settings.performance?false:settings.blur,
    motion:settings.twinkle&&!reduceMotion.matches,
    pixelRatio:renderer?.getPixelRatio()||1,
    focusDistance:camera?.position.distanceTo(controls.target)||INITIAL_Z
@@ -341,7 +348,7 @@ function frameStep(time){
   galaxy.update(time*.001);
   // Focus follows the currently observed constellation; near and far stars defocus naturally.
   const focalDistance=camera.position.distanceTo(controls.target);
-  galaxy.configure({glow:settings.glow,density:settings.density,blur:settings.blur,
+  galaxy.configure({glow:settings.glow,density:settings.density*(settings.performance?.7:1),blur:settings.performance?false:settings.blur,
    motion:settings.twinkle&&!reduceMotion.matches,
    pixelRatio:renderer.getPixelRatio(),focusDistance:focalDistance});
  }
@@ -375,7 +382,7 @@ function frameStep(time){
   qualityReduced=true;renderer.setPixelRatio(pixelRatio());renderer.setSize(width,height,false);
   composer?.setPixelRatio(renderer.getPixelRatio());composer?.setSize(width,height);
   if(bloom)bloom.strength*=.72;
-  galaxy.configure({glow:settings.glow,density:settings.density,blur:settings.blur,
+  galaxy.configure({glow:settings.glow,density:settings.density*(settings.performance?.7:1),blur:settings.performance?false:settings.blur,
    motion:settings.twinkle&&!reduceMotion.matches,pixelRatio:renderer.getPixelRatio(),
    focusDistance:camera.position.distanceTo(controls.target)});
   ui.status('Adaptive quality enabled to maintain smooth camera motion.');
@@ -406,7 +413,7 @@ function start(){
  window.JL_V11_DIAGNOSTICS=window.JL_V9_DIAGNOSTICS={
   status:()=>({
    renderer:'Three.js 0.187.0',fpsEstimate:Math.round(avgFPS),qualityReduced,
-   counts:galaxy?.counts,starlight:settings.glow,density:settings.density,
+   counts:galaxy?.counts,starlight:settings.glow,density:settings.density,performance:settings.performance,core:settings.core,
    realCamera:camera?.position.toArray(),bloom:!!composer,
    depthOfField:settings.blur,selected:ui.current(),mobile
   }),
