@@ -111,7 +111,7 @@ window.JL_V9_DATA = {
       "group": "corp",
       "status": "Corporate",
       "title": "Education and credentials",
-      "description": "BS in Business Administration, Marketing Management (2023). Google Ads Measurement Certification (2023) and Civil Service Professional (2024)."
+      "description": "BS in Business Administration, Marketing Management (2023). Google Ads Measurement Certification (2023) and Civil Service Professional (2026)."
     },
     {
       "id": "mg",
