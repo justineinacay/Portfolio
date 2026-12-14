@@ -27,6 +27,7 @@
   <div id="space" class="space" aria-label="Three-dimensional portfolio star atlas">
     <div id="renderer" class="renderer"></div>
     <div class="cosmic-vignette" aria-hidden="true"></div>
+    <div class="v11-cosmic-glow" aria-hidden="true"><span></span><span></span></div>
     <div id="labels" class="labels" aria-label="Interactive portfolio constellations"></div>
     <div id="loading" class="loading" role="status">
       <span class="loading-star" aria-hidden="true"></span>
@@ -43,21 +44,20 @@
       <a class="wordmark" href="../portfolio.html" aria-label="Justine Inacay portfolio">
         <img src="../jl-town/assets/buildings/JL_Town_Buildings/Official_JL_Monogram_Transparent.png" alt="" width="35" height="35">
         <span class="brand-separator" aria-hidden="true"></span>
-        <span class="brand-name">THE JL UNIVERSE</span>
+        <span class="brand-name">JL UNIVERSE <small>V11  /  THE LIVING UNIVERSE</small></span>
       </a>
       <button type="button" id="exploreTop" class="small-text-link">Explore</button>
     </div>
-    <div class="story-progress" aria-label="Constellation discovery progress">
-      <div id="progressDots" class="progress-dots"></div>
-      <span id="progressLabel">0 of 7 stories</span>
-      <span class="progress-spacer" aria-hidden="true"></span>
-      <span id="travelerStatus" class="travelers-status" title="Recorded browser journeys, not a count of distinct people">
-        <span class="traveler-orb" aria-hidden="true"></span>
-        <span>TRAVELERS</span><strong id="travelerCount" aria-live="polite">—</strong>
-      </span>
-    </div>
+    <nav class="v11-nav" aria-label="Explore the JL Universe">
+      <button type="button" data-v11-action="explore" class="v11-nav-active">Explore</button>
+      <button type="button" data-v11-action="journey">Journey</button>
+      <button type="button" data-v11-action="constellations" aria-expanded="false" aria-controls="v11ConstellationMenu">Constellations</button>
+      <button type="button" data-v11-action="observatory" aria-expanded="false" aria-controls="v11ObservatoryPanel">Observatory</button>
+      <button type="button" data-v11-action="passport" aria-expanded="false" aria-controls="v11PassportPanel">Passport</button>
+    </nav>
     <nav class="top-actions" aria-label="Universe controls">
-      <button type="button" id="tourButton" class="small-text-link">Intro</button>
+      <button type="button" id="tourButton" class="small-text-link">Guided flight</button>
+      <button type="button" id="v11SearchButton" class="icon-button v11-search-toggle" aria-label="Search the portfolio" title="Ask or search this universe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.7" cy="10.7" r="6.8"/><path d="m15.7 15.7 5 5"/></svg></button>
       <button type="button" id="resetButton" class="nav-pill" aria-label="Return to constellation overview">Explore</button>
       <button type="button" id="soundToggle" class="icon-button sound-button" aria-label="Turn on ambient sound" aria-pressed="false" title="Ambient sound">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M4 9v6M8 6v12M12 3v18M16 7v10M20 10v4"/></svg>
@@ -81,9 +81,13 @@
       <input id="densitySlider" type="range" min="15" max="100" value="73" step="5">
       <label class="setting-check"><input type="checkbox" id="depthToggle" checked> Cinematic depth of field</label>
       <label class="setting-check"><input type="checkbox" id="twinkleToggle" checked> Living starlight and shimmer</label>
+      <label class="setting-check"><input type="checkbox" id="v11GalacticCoreToggle" checked> Galactic core and atmospheric light</label>
+      <label class="setting-check"><input type="checkbox" id="v11PerformanceToggle"> Performance mode</label>
       <p>Stars breathe continuously, even when you are not moving. Motion preferences and performance limits are respected.</p>
     </section>
     <div id="focusHint" class="focus-hint">EVERY STAR HAS A STORY · SELECT ONE TO EXPLORE</div>
+    <div class="v11-universe-title" aria-hidden="true"><span class="v11-title-star">✧</span><strong>JL UNIVERSE</strong><small>A PORTFOLIO UNIVERSE</small></div>
+    <button type="button" id="v11JourneyButton" class="v11-journey"><span class="v11-journey-play" aria-hidden="true">▶</span><span><strong>Begin the Guided Journey</strong><small>A CINEMATIC TOUR OF MY UNIVERSE</small></span></button>
     <div class="bottom-hint" aria-hidden="true">DRAG TO EXPLORE <span>·</span> SCROLL OR PINCH TO ZOOM <span>·</span> SELECT A STAR</div>
     <div class="zoom-controls" aria-label="Camera zoom">
       <button type="button" id="zoomIn" aria-label="Zoom in">+</button>
@@ -101,6 +105,12 @@
     <h2 id="panelTitle">Corporate</h2>
     <p id="panelSubtitle" class="story-subtitle"></p>
     <p id="panelSummary" class="story-summary"></p>
+    <div id="corporateTabs" class="corporate-tabs" role="group" aria-label="Corporate experience views" hidden>
+      <button type="button" data-corporate-tab="overview" aria-pressed="true">Overview</button>
+      <button type="button" data-corporate-tab="brands" aria-pressed="false">Brands</button>
+      <button type="button" data-corporate-tab="experience" aria-pressed="false">Experience</button>
+      <button type="button" data-corporate-tab="impact" aria-pressed="false">Impact</button>
+    </div>
     <div class="story-related">
       <span>EXPLORE THIS CONSTELLATION</span>
       <div id="panelFacts" class="panel-facts"></div>
@@ -144,6 +154,44 @@
   </footer>
 
 
+  <section class="v11-observatory-tray" aria-label="Universe navigation and current visit" id="v11BottomTray">
+    <button type="button" id="v11ObservatoryQuick" class="v11-tray-heading"><span class="v11-tray-icon" aria-hidden="true">✧</span><span><strong>Visitor Observatory</strong><small>RECORDED EXPLORATION</small></span></button>
+    <div class="story-progress" aria-label="Constellation discovery progress">
+      <div id="progressDots" class="progress-dots"></div>
+      <span id="progressLabel">0 of 7 stories</span>
+      <span class="progress-spacer" aria-hidden="true"></span>
+      <span id="travelerStatus" class="travelers-status" title="Recorded browser journeys, not a count of distinct people">
+        <span class="traveler-orb" aria-hidden="true"></span>
+        <span>TRAVELERS</span><strong id="travelerCount" aria-live="polite">—</strong>
+      </span>
+    </div>
+    <div class="v11-tray-stat"><span>STORIES DISCOVERED</span><strong><span id="v11Explored">0</span> <small>/ 7</small></strong></div>
+    <div class="v11-tray-stat"><span>PORTFOLIO STARS</span><strong id="v11ProjectCount">—</strong></div>
+    <button type="button" id="v11PassportQuick" class="v11-tray-passport"><span aria-hidden="true">✧</span><span><strong>Starlight Passport</strong><small id="v11PassportMiniLabel">Your exploration</small></span><i id="v11PassportMiniBar" aria-hidden="true"><b></b></i></button>
+  </section>
+  <nav id="v11ConstellationMenu" class="v11-menu" aria-label="Jump to a constellation" hidden>
+    <span class="v11-sheet-kicker">EXPLORE 7 CONSTELLATIONS</span>
+    <button type="button" data-group="corporate">Corporate <small>Career & Brands</small></button>
+    <button type="button" data-group="orbit">Orbit <small>The connective core</small></button>
+    <button type="button" data-group="job">Job Collectives <small>People & Opportunity</small></button>
+    <button type="button" data-group="code">Code Collectives <small>Products & Systems</small></button>
+    <button type="button" data-group="creative">Creative Collectives <small>Brands & Experiences</small></button>
+    <button type="button" data-group="civic">Civic Collectives <small>Technology for good</small></button>
+    <button type="button" data-group="visitor">Visitor <small>Your next chapter</small></button>
+  </nav>
+  <section id="v11ObservatoryPanel" class="v11-sheet" role="dialog" aria-modal="false" aria-labelledby="v11ObservatoryTitle" hidden>
+    <div class="v11-sheet-heading"><div><span class="v11-sheet-kicker">LIVE + LOCAL DATA</span><h2 id="v11ObservatoryTitle">Visitor Observatory</h2></div><button type="button" class="v11-sheet-close" data-v11-close aria-label="Close visitor observatory">×</button></div>
+    <p class="v11-sheet-intro">See how this universe is being explored. Public analytics remain unavailable until a live counting service is configured.</p>
+    <div class="v11-metrics"><div><span>RECORDED JOURNEYS / VIEWS</span><strong id="v11ObsVisitCount">—</strong><small id="v11ObsVisitType">Not yet connected</small></div><div><span>STORIES YOU'VE EXPLORED</span><strong id="v11ObsExplored">0 / 7</strong><small>Saved in this browser</small></div><div><span>PROJECT STARS</span><strong id="v11ObsProjects">—</strong><small>Catalogued projects</small></div><div><span>CORPORATE BRANDS</span><strong id="v11ObsBrands">—</strong><small>Distinct documented brands</small></div></div>
+    <p class="v11-data-note">Visits are not identical to unique people. This display never estimates or invents audience numbers.</p>
+  </section>
+  <section id="v11PassportPanel" class="v11-sheet" role="dialog" aria-modal="false" aria-labelledby="v11PassportTitle" hidden>
+    <div class="v11-sheet-heading"><div><span class="v11-sheet-kicker">YOUR JOURNEY</span><h2 id="v11PassportTitle">Starlight Passport</h2></div><button type="button" class="v11-sheet-close" data-v11-close aria-label="Close Starlight Passport">×</button></div>
+    <p class="v11-sheet-intro">Discover constellations, revisit your favorites, and continue exploring across visits on this device.</p>
+    <div class="v11-passport-bar"><span id="v11PassportProgress">0 of 7 constellations</span><strong id="v11PassportPercent">0%</strong><div class="v11-passport-meter"><span id="v11PassportFill"></span></div></div>
+    <div id="v11PassportList" class="v11-passport-list" aria-label="Constellation discovery status"></div>
+    <button type="button" id="v11PassportShare" class="v11-share">Copy exploration summary</button>
+  </section>
   <div class="atmos-fab" aria-label="Atmosphere controls">
     <button type="button" id="atmosButton" class="atmos-launcher" aria-label="Open Atmosphere appearance settings" aria-expanded="false" aria-controls="atmosPanel" title="Atmosphere">
       <svg class="atmos-official-mark" viewBox="0 0 32 32" aria-hidden="true">
