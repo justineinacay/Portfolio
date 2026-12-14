@@ -228,3 +228,15 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #c4d6
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }
+
+/* Keep right-hand Collective labels within narrow phone screens. */
+@media(max-width:500px){
+ .anchor[data-id="job"] .anchor-copy,
+ .anchor[data-id="code"] .anchor-copy,
+ .anchor[data-id="creative"] .anchor-copy,
+ .anchor[data-id="civic"] .anchor-copy{
+   left:auto;right:calc(100% - 2px);
+   align-items:flex-end;text-align:right;
+ }
+ .anchor[data-id="civic"] .anchor-copy{top:15px}
+}
