@@ -333,6 +333,12 @@
   }
 
   function createStars(width,height){
+    if(window.JL_STELLAR_ATMOSPHERE){
+      window.JL_STELLAR_ATMOSPHERE.resize({
+        centers:nodes,designW:W,designH:H,mobile
+      });
+      return;
+    }
     stars=[];
     const num=mobile?66:132;
     for(let i=0;i<num;i++){
@@ -341,6 +347,12 @@
     }
   }
   function drawBackground(time){
+    if(window.JL_STELLAR_ATMOSPHERE){
+      window.JL_STELLAR_ATMOSPHERE.render(
+        time,camera,reduceMotion.matches||document.hidden
+      );
+      return;
+    }
     const width=canvas.clientWidth,height=canvas.clientHeight;
     context.clearRect(0,0,width,height);
     const t=time*.001;
