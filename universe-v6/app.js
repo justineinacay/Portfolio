@@ -392,36 +392,86 @@
     ticker+=dt;
   }
   function animate(time){
+    if(!playing){frame=0;return}
     frame=requestAnimationFrame(animate);
-    if(!playing)return;
     if(mobile && time-prevTime<1000/32-.5)return;
     updateMotion(time);
   }
-  function beginRendering(){if(playing)return;playing=true;prevTime=0}
-  function suspendRendering(){playing=false;prevTime=0}
+  function beginRendering(){
+    if(playing&&frame)return;
+    playing=true;prevTime=0;
+    if(!frame)frame=requestAnimationFrame(animate);
+  }
+  function suspendRendering(){
+    playing=false;
+    if(frame)cancelAnimationFrame(frame);
+    frame=0;prevTime=0;
+  }
 
   function dragInteractions(){
+    const touches=new Map();
+    let pinch=null;
+    function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+    function touchPair(){const a=[...touches.values()];return a.length>=2?[a[0],a[1]]:null}
     mapWindow.addEventListener('pointerdown',event=>{
-      if(event.target.closest('button')||event.button!==0)return;
-      pointerDown={id:event.pointerId,x:event.clientX,y:event.clientY,tx:target.x,ty:target.y,moved:false};
-      mapWindow.setPointerCapture(event.pointerId);
+      if(event.target.closest('button'))return;
+      if(event.pointerType==='touch'){
+        touches.set(event.pointerId,{x:event.clientX,y:event.clientY});
+        const pair=touchPair();
+        if(pair){
+          pointerDown=null;
+          pinch={
+            dist:Math.max(10,dist(pair[0],pair[1])),
+            zoom:target.z,
+            tx:target.x,ty:target.y,
+            cx:(pair[0].x+pair[1].x)/2,cy:(pair[0].y+pair[1].y)/2
+          };
+        }
+      }
+      if(event.button!==0 && event.pointerType!=='touch')return;
+      if(!pinch){
+        pointerDown={id:event.pointerId,x:event.clientX,y:event.clientY,tx:target.x,ty:target.y,moved:false};
+      }
+      try{mapWindow.setPointerCapture(event.pointerId)}catch(e){}
     });
     mapWindow.addEventListener('pointermove',event=>{
+      if(event.pointerType==='touch'&&touches.has(event.pointerId)){
+        touches.set(event.pointerId,{x:event.clientX,y:event.clientY});
+        if(pinch){
+          const pair=touchPair();
+          if(pair){
+            const distance=Math.max(10,dist(pair[0],pair[1]));
+            const next=clamp(pinch.zoom*distance/pinch.dist,.72,2.35);
+            const factor=next/pinch.zoom;
+            const centerX=(pair[0].x+pair[1].x)/2;
+            const centerY=(pair[0].y+pair[1].y)/2;
+            target.z=next;
+            target.x=centerX-(pinch.cx-pinch.tx)*factor;
+            target.y=centerY-(pinch.cy-pinch.ty)*factor;
+          }
+          return;
+        }
+      }
       if(!pointerDown||event.pointerId!==pointerDown.id)return;
       const dx=event.clientX-pointerDown.x,dy=event.clientY-pointerDown.y;
       if(Math.abs(dx)+Math.abs(dy)>4)pointerDown.moved=true;
       if(pointerDown.moved){
         mapWindow.classList.add('dragging');
-        target.x=pointerDown.tx+dx;target.y=pointerDown.ty+dy;
+        target.x=pointerDown.tx+dx;
+        target.y=pointerDown.ty+dy;
       }
     });
     const end=event=>{
+      if(event.pointerType==='touch')touches.delete(event.pointerId);
+      if(touches.size<2)pinch=null;
       if(!pointerDown||event.pointerId!==pointerDown.id)return;
-      const wasMoved=pointerDown.moved;pointerDown=null;mapWindow.classList.remove('dragging');
+      const wasMoved=pointerDown.moved;
+      pointerDown=null;mapWindow.classList.remove('dragging');
       if(!wasMoved&&selected===null&&chatOpen)closeChat();
     };
     mapWindow.addEventListener('pointerup',end);
     mapWindow.addEventListener('pointercancel',end);
+    mapWindow.addEventListener('lostpointercapture',end);
     mapWindow.addEventListener('wheel',event=>{
       event.preventDefault();
       const old=target.z,newScale=clamp(old*Math.exp(-event.deltaY*.0011),.72,2.35);
