@@ -1,7 +1,8 @@
 /* JL Universe V6: one persistent point-cloud from portrait to mind and galaxies. */
 (() => {
 'use strict';
-const el=document.getElementById('cinemaCanvas'),viewport=document.getElementById('mapWindow'),data=window.JL_V6_DATA,photo=window.JL_PORTRAIT_POINTS;
+let el=document.getElementById('cinemaCanvas');
+const viewport=document.getElementById('mapWindow'),data=window.JL_V6_DATA,photo=window.JL_PORTRAIT_POINTS;
 if(!el||!viewport||!data||!photo||photo.length!==24000)return;
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t);
 const rand=n=>{const v=Math.sin(n*127.1+91.7)*43758.5453;return v-Math.floor(v)};
@@ -184,6 +185,13 @@ function pause(){paused=true}
 function resume(){paused=false}
 function disableMotion(){pause();from=to=model('galaxy');currentModel='galaxy';alpha=.28;upload();draw(0,true)}
 try{if(!makeGL())ctx=el.getContext('2d',{alpha:true})}catch(e){ctx=null}
+if(!gpu&&!ctx){
+ // After a failed WebGL context, the same canvas cannot acquire a 2D context.
+ const replacement=el.cloneNode(false);
+ el.replaceWith(replacement);
+ el=replacement;
+ try{ctx=el.getContext('2d',{alpha:true})}catch(e){ctx=null}
+}
 resize();
 window.JL_CINEMATIC_PARTICLES={
  morph,tick:time=>{if(!paused)draw(time)},resize,setAlpha,pause,resume,disableMotion,
