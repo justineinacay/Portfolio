@@ -1,0 +1,465 @@
+/* JL Universe V9 — accessible story, navigation and source-backed portfolio chat. */
+const $=id=>document.getElementById(id);
+const groupAlias={corp:'corporate',orb:'orbit',job:'job',code:'code',cre:'creative',civ:'civic',vis:'orbit'};
+const plain=s=>String(s||'').toLowerCase().replace(/[^a-z0-9 +%#]/g,' ').replace(/\s+/g,' ').trim();
+const stopwords=new Set('who what where when why how justine tell about this that the and with from into what does did was were your you for are have has a an to of it work works my me'.split(' '));
+const words=s=>plain(s).split(' ').filter(w=>w.length>2&&!stopwords.has(w));
+
+export function buildInterface(data,callbacks){
+ const groups=Object.fromEntries(data.groups.map(g=>[g.id,g]));
+ const labels=new Map(),projectLabels=new Map(),brandLabels=new Map(),seen=new Set();
+ let open=null,chatOpen=false,lastFocus=null,touring=false;
+ const ids=data.anchorOrder;
+ const safeText=(parent,tag,value,cls)=>{
+  const e=document.createElement(tag);
+  if(cls)e.className=cls;e.textContent=String(value||'');parent.appendChild(e);return e;
+ };
+ for(const g of data.groups){
+  const el=document.createElement('button');el.type='button';el.className='anchor-label';
+  el.dataset.id=g.id;el.style.setProperty('--color',g.color);
+  const mark=safeText(el,'span','','anchor-mark');mark.setAttribute('aria-hidden','true');
+  const title=safeText(el,'span','','anchor-title');
+  safeText(title,'span',g.id==='visitor'?'You':g.title);
+  const displaySubtitles={
+    corporate:'Marketing leadership · Proven results',
+    orbit:'The nexus · Systems · People · Ideas',
+    job:'Talent · Opportunity · Business support',
+    code:'Products · Systems · Automation',
+    creative:'Brand · Design · Digital experiences',
+    civic:'Technology for the common good',
+    visitor:'A new spark'
+  };
+  const projectCount=(data.projects||[]).filter(p=>p.group===g.id).length;
+  safeText(title,'small',(projectCount?projectCount+' projects · ':'')+(displaySubtitles[g.id]||g.subtitle));
+  el.setAttribute('aria-label','Explore '+g.title+' constellation');
+  el.addEventListener('click',()=>showGroup(g.id,el));
+  $('labels').appendChild(el);labels.set(g.id,el);
+ }
+ // Every project has a keyboard-accessible label. Only featured labels show
+ // from the overview; more appear contextually when a constellation is focused.
+ for(const project of (data.projects||[])){
+  const el=document.createElement('button');
+  el.type='button';el.className='project-label';el.hidden=true;
+  el.dataset.project=project.id;el.dataset.group=project.group;
+  el.style.setProperty('--color',groups[project.group]?.color||'#b4c5ea');
+  el.textContent=project.title;
+  el.title=project.category+' · '+project.status;
+  el.setAttribute('aria-label',project.title+', '+project.status+'. Explore project.');
+  el.addEventListener('click',()=>showProject(project,el));
+  $('labels').appendChild(el);
+  projectLabels.set(project.id,el);
+ }
+
+ for(const brand of (data.brands||[])){
+  const el=document.createElement('button');el.type='button';el.className='brand-label';el.hidden=true;
+  el.textContent=brand.title;el.title=brand.role;el.dataset.brand=brand.id;
+  el.setAttribute('aria-label','Explore corporate brand '+brand.title);
+  el.addEventListener('click',()=>showBrand(brand,el));
+  $('labels').appendChild(el);brandLabels.set(brand.id,el);
+ }
+ for(const id of ids){
+  const el=document.createElement('button');el.type='button';el.title=groups[id].title;
+  el.setAttribute('aria-label','Open '+groups[id].title+' story');
+  el.addEventListener('click',()=>showGroup(id,el));
+  $('progressDots').appendChild(el);
+  el.dataset.id=id;
+ }
+ function progress(){
+  $('progressLabel').textContent=seen.size+' of '+ids.length+' stories';
+  for(const b of $('progressDots').children)b.classList.toggle('seen',seen.has(b.dataset.id));
+ }
+ function placeLabel(id,x,y,visible,w,h){
+  const el=labels.get(id);if(!el)return;
+  el.hidden=!visible;
+  if(!visible)return;
+  el.style.left=x+'px';el.style.top=y+'px';
+  const flipped=x>w*(w<800?.60:.82);
+  el.style.flexDirection=flipped?'row-reverse':'row';
+  el.style.textAlign=flipped?'right':'left';
+  el.style.transform=flipped?'translate(calc(-100% + 11px),-50%)':'translate(-11px,-50%)';
+  const cramped=w<690;
+  if(cramped && (y<75||y>h-112))el.style.opacity='.60';else el.style.opacity='1';
+ }
+ function placeProjectLabels(items,width,height,focusedGroup,anchors=[]){
+  // Collision-aware billboard labels: main constellations always take precedence.
+  const overviewDesktop=new Set([
+   'project-nexus','project-atmosphere-sdk','project-constellation',
+   'project-the-job-collectives','project-axis','project-naknak',
+   'project-prism','project-confetti-live',
+   'project-balangayos','project-ciudados'
+  ]);
+  const overviewMobile=new Set(['project-nexus','project-atmosphere-sdk']);
+  const leftSide=new Set(['project-nexus','project-atmosphere-sdk','project-superyouman']);
+  const isMobile=width<760;
+  const occupied=anchors.filter(a=>a.visible).map(a=>({
+   x:a.x-19,y:a.y-26,w:isMobile?92:155,h:isMobile?41:54
+  }));
+  const sorted=[...items].sort((a,b)=>{
+   const rank=p=>{
+    if(p.id==='project-nexus'||p.id==='project-atmosphere-sdk')return 5;
+    if(p.featured)return 3;
+    return 1;
+   };
+   return rank(b)-rank(a)||a.title.localeCompare(b.title);
+  });
+  for(const item of sorted){
+   const el=projectLabels.get(item.id);
+   if(!el)continue;
+   const selected=focusedGroup===item.group;
+   const eligible=selected||(isMobile?overviewMobile:overviewDesktop).has(item.id);
+   const x=item.x,y=item.y;
+   if(!eligible||!item.visible||x<22||x>width-22||y<(isMobile?105:84)||y>height-(isMobile?144:112)){
+    el.hidden=true;continue;
+   }
+   const parentAnchor=anchors.find(a=>a.id===item.group);
+   const left=leftSide.has(item.id)||(parentAnchor&&x<parentAnchor.x-17)||(x>width*.79);
+   const textWidth=Math.min(135,Math.max(38,item.title.length*(isMobile?4.6:5.4)+16));
+   const rect={x:left?x-textWidth-12:x+12,y:y-20,w:textWidth,h:23};
+   const pad=selected?4:10;
+   const overlaps=occupied.some(o=>
+    rect.x<o.x+o.w+pad&&rect.x+rect.w+pad>o.x&&
+    rect.y<o.y+o.h+pad&&rect.y+rect.h+pad>o.y
+   );
+   if(overlaps){el.hidden=true;continue;}
+   el.hidden=false;
+   el.style.left=x+'px';el.style.top=y+'px';
+   el.style.transform=left?'translate(calc(-100% - 11px),-17px)':'translate(12px,-17px)';
+   el.classList.toggle('in-focus',selected);
+   occupied.push(rect);
+  }
+ }
+
+ function placeBrandLabels(items,width,height,focusedGroup,anchors=[]){
+  const curated=new Set(['brand-kovatron','brand-chainsmoker','brand-remoteline','brand-suzuki']);
+  const mobile=width<760;
+  const occupied=anchors.filter(a=>a.visible).map(a=>({x:a.x-40,y:a.y-28,w:mobile?105:170,h:56}));
+  for(const item of items){
+   const label=brandLabels.get(item.id);if(!label)continue;
+   const show=focusedGroup==='corporate'||(!mobile&&curated.has(item.id));
+   if(!show||!item.visible||item.x<30||item.x>width-30||item.y<90||item.y>height-(mobile?160:110)){
+    label.hidden=true;continue;
+   }
+   const left=item.x>width*.34;
+   const w=Math.min(160,Math.max(50,item.title.length*(mobile?4.8:5.3)+14));
+   const rect={x:left?item.x-w-15:item.x+13,y:item.y-12,w,h:26};
+   if(occupied.some(o=>rect.x<o.x+o.w+5&&rect.x+rect.w+5>o.x&&rect.y<o.y+o.h+5&&rect.y+rect.h+5>o.y)){
+    label.hidden=true;continue;
+   }
+   label.hidden=false;label.style.left=item.x+'px';label.style.top=item.y+'px';
+   label.style.transform=left?'translate(calc(-100% - 13px),-50%)':'translate(13px,-50%)';
+   label.classList.toggle('in-focus',focusedGroup==='corporate');
+   occupied.push(rect);
+  }
+ }
+ function closeStory(restore=true){
+  if($('storyPanel').hidden)return;
+  $('storyPanel').hidden=true;open=null;
+  labels.forEach(el=>el.classList.remove('selected'));
+  if(restore&&lastFocus?.isConnected)lastFocus.focus({preventScroll:true});
+ }
+ function linkFor(id){
+  if(id==='job')return {url:'https://jobcollectives.github.io/home/',title:'Explore Job Collectives'};
+  if(id==='orbit'||id==='civic'||id==='creative'||id==='code')return {url:'https://ourcollectives.github.io/home/',title:'Discover The Collectives'};
+  if(id==='visitor')return {url:'mailto:'+data.email+'?subject=Discuss%20a%20project',title:'Discuss a project'};
+  return {url:'../portfolio.html',title:'View professional portfolio'};
+ }
+ function renderRelated(facts=[],projects=[],active=null,brands=[]){
+  const container=$('panelFacts');container.replaceChildren();
+
+  if(brands.length){
+   const head=safeText(container,'div','BRANDS & ORGANIZATIONS  ·  '+brands.length,'project-list-heading');
+   head.setAttribute('role','heading');head.setAttribute('aria-level','3');
+   const list=document.createElement('div');list.className='brand-card-list';
+   for(const brand of brands){
+    const button=document.createElement('button');button.type='button';button.className='brand-card';
+    if(brand.id===active)button.classList.add('is-current');
+    safeText(button,'span',brand.title.slice(0,1),'brand-card-initial');
+    const copy=safeText(button,'span','','brand-card-copy');
+    safeText(copy,'strong',brand.title);
+    safeText(copy,'small',brand.role+' · '+brand.period);
+    button.title=brand.description;
+    button.addEventListener('click',()=>showBrand(brand,button));
+    list.appendChild(button);
+   }
+   container.appendChild(list);
+  }
+
+  const sorted=[...projects].sort((a,b)=>Number(!!b.featured)-Number(!!a.featured)||a.title.localeCompare(b.title));
+  if(sorted.length){
+   const heading=safeText(container,'div','PROJECTS  ·  '+sorted.length,'project-list-heading');
+   heading.setAttribute('role','heading');heading.setAttribute('aria-level','3');
+   for(const p of sorted){
+    const card=document.createElement('button');card.type='button';card.className='project-card';
+    card.style.setProperty('--project-color',groups[p.group]?.color||'#a8b8dc');
+    card.setAttribute('aria-label','Explore '+p.title+'. '+p.status);
+    if(p.id===active)card.classList.add('is-current');
+    const upper=safeText(card,'span','','project-card-top');
+    safeText(upper,'strong',p.title);
+    safeText(upper,'span',p.status,'project-status');
+    safeText(card,'small',p.category,'project-category');
+    safeText(card,'p',p.definition,'project-definition');
+    card.addEventListener('click',()=>showProject(p,card));
+    container.appendChild(card);
+   }
+  }
+  if(facts.length){
+   const heading=safeText(container,'div','ADDITIONAL PORTFOLIO NOTES  ·  '+facts.length,'project-list-heading');
+   heading.setAttribute('role','heading');heading.setAttribute('aria-level','3');
+   for(const f of facts){
+    const card=document.createElement('div');card.className='fact-card';
+    safeText(card,'span',f.status||'Status to verify');
+    safeText(card,'strong',f.title);
+    safeText(card,'p',f.description);
+    container.appendChild(card);
+   }
+  }
+  if(!sorted.length&&!facts.length&&!brands.length){
+   const p=safeText(container,'p','A new collaboration could become the next star. Start a conversation to learn more.');
+   p.className='project-empty';
+  }
+ }
+ function showGroup(id,source){
+  if(touring)callbacks.stopTour?.();
+  const g=groups[id];if(!g)return;
+  closeChat(false);
+  lastFocus=source||document.activeElement;
+  open=id;seen.add(id);progress();
+  const panel=$('storyPanel');panel.hidden=false;
+  $('panelKicker').textContent=g.eyebrow||'THE JL UNIVERSE';
+  $('panelStatus').textContent=g.status||'PORTFOLIO STORY';
+  $('panelTitle').textContent=g.title;
+  $('panelSubtitle').textContent=g.subtitle;
+  $('panelSummary').textContent=g.summary;
+  panel.style.setProperty('--story-color',g.color);
+  panel.querySelector('.story-orb').style.setProperty('--star-color',g.color);
+  const projects=(data.projects||[]).filter(p=>p.group===id);
+  const facts=data.facts.filter(f=>g.factGroups?.includes(f.group) &&
+    !projects.some(p=>plain(p.title)===plain(f.title)));
+  renderRelated(facts,projects,null,id==='corporate'?(data.brands||[]):[]);
+  const link=linkFor(id),a=$('panelLink');
+  a.href=link.url;a.replaceChildren(document.createTextNode(link.title+' '));
+  const arrow=safeText(a,'span','↗');arrow.setAttribute('aria-hidden','true');
+  labels.forEach((el,key)=>el.classList.toggle('selected',key===id));
+  callbacks.focus?.(id);
+  $('closeStory').focus({preventScroll:true});
+  $('liveStatus').textContent='Opened '+g.title+' portfolio story';
+ }
+ function showFact(f,source){
+  if(touring)callbacks.stopTour?.();
+  const id=groupAlias[f.group]||'orbit',g=groups[id];
+  closeChat(false);lastFocus=source||document.activeElement;
+  open=f.id;seen.add(id);progress();
+  $('storyPanel').hidden=false;
+  $('panelKicker').textContent=g.title.toUpperCase()+' / A CONNECTED STAR';
+  $('panelStatus').textContent=f.status||'Status to verify';
+  $('panelTitle').textContent=f.title;
+  $('panelSubtitle').textContent=g.title;
+  $('panelSummary').textContent=f.description;
+  $('storyPanel').querySelector('.story-orb').style.setProperty('--star-color',g.color);
+  renderRelated(data.facts.filter(x=>x.group===f.group&&x.id!==f.id).slice(0,4),
+    (data.projects||[]).filter(p=>p.group===id).slice(0,5));
+  const a=$('panelLink');const link=linkFor(id);
+  a.href=link.url;a.replaceChildren(document.createTextNode(link.title+' '));
+  const span=safeText(a,'span','↗');span.setAttribute('aria-hidden','true');
+  callbacks.focusFact?.(f.id,id);
+  $('closeStory').focus({preventScroll:true});
+  $('liveStatus').textContent='Opened '+f.title;
+ }
+
+ function showBrand(brand,source){
+  if(touring)callbacks.stopTour?.();
+  closeChat(false);
+  lastFocus=source||document.activeElement;open=brand.id;seen.add('corporate');progress();
+  const panel=$('storyPanel');panel.hidden=false;
+  $('panelKicker').textContent='CORPORATE / BRAND EXPERIENCE';
+  $('panelStatus').textContent=brand.period;
+  $('panelTitle').textContent=brand.title;
+  $('panelSubtitle').textContent=brand.role;
+  $('panelSummary').textContent=brand.description;
+  panel.style.setProperty('--story-color','#d2e2ff');
+  panel.querySelector('.story-orb').style.setProperty('--star-color','#d2e2ff');
+  renderRelated([],[],brand.id,(data.brands||[]).filter(b=>b.id!==brand.id));
+  const link=$('panelLink');link.href='../experience.html';
+  link.replaceChildren(document.createTextNode('View professional experience '));
+  const glyph=safeText(link,'span','↗');glyph.setAttribute('aria-hidden','true');
+  labels.forEach((el,key)=>el.classList.toggle('selected',key==='corporate'));
+  callbacks.focusBrand?.(brand.id,'corporate');
+  $('closeStory').focus({preventScroll:true});
+  $('liveStatus').textContent='Opened corporate brand '+brand.title;
+ }
+ function showProject(p,source){
+  if(touring)callbacks.stopTour?.();
+  const id=p.group,g=groups[id];if(!g)return;
+  closeChat(false);
+  lastFocus=source||document.activeElement;
+  open=p.id;seen.add(id);progress();
+  const panel=$('storyPanel');panel.hidden=false;
+  $('panelKicker').textContent=g.title.toUpperCase()+' / PROJECT STAR';
+  $('panelStatus').textContent=p.status||'Status to verify';
+  $('panelTitle').textContent=p.title;
+  $('panelSubtitle').textContent=p.category+' · '+g.title;
+  $('panelSummary').textContent=p.definition;
+  panel.style.setProperty('--story-color',g.color);
+  panel.querySelector('.story-orb').style.setProperty('--star-color',g.color);
+  renderRelated([], (data.projects||[]).filter(x=>x.group===id&&x.id!==p.id).slice(0,7),p.id);
+  const a=$('panelLink');
+  const link=p.url?{url:p.url,title:'Open project website'}:linkFor(id);
+  a.href=link.url;a.replaceChildren(document.createTextNode(link.title+' '));
+  const arrow=safeText(a,'span','↗');arrow.setAttribute('aria-hidden','true');
+  labels.forEach((label,key)=>label.classList.toggle('selected',key===id));
+  callbacks.focusProject?.(p.id,id);
+  $('closeStory').focus({preventScroll:true});
+  $('liveStatus').textContent='Opened '+p.title+' in '+g.title;
+ }
+ function closeChat(restore=true){
+  if(!chatOpen)return;
+  chatOpen=false;$('chatPanel').hidden=true;
+  if(restore&&lastFocus?.isConnected)lastFocus.focus({preventScroll:true});
+ }
+ function appendChat(content,role='guide',link=null,projectId=null){
+  const m=document.createElement('div');m.className='bubble '+role;
+  safeText(m,'span',content);
+  if(projectId){
+   const project=(data.projects||[]).find(p=>p.id===projectId);
+   if(project){const b=safeText(m,'button','Open '+project.title+' ↗');b.type='button';b.addEventListener('click',()=>showProject(project,b));}
+  }else if(link&&groups[link]){
+   const b=safeText(m,'button','Visit '+groups[link].title+' constellation ↗');
+   b.type='button';b.addEventListener('click',()=>showGroup(link,b));
+  }
+  $('chatMessages').appendChild(m);
+  while($('chatMessages').children.length>24)$('chatMessages').firstChild.remove();
+  $('chatMessages').scrollTop=$('chatMessages').scrollHeight;
+ }
+ function openChat(){
+  if(chatOpen)return;
+  closeStory(false);
+  lastFocus=document.activeElement;chatOpen=true;$('chatPanel').hidden=false;
+  if(!$('chatMessages').children.length)
+   appendChat('Welcome to the JL Universe. Ask about Justine’s career, documented marketing results, the four Collectives, or a product. Answers are drawn only from published portfolio records.');
+ }
+ function answer(query){
+  const s=plain(query),w=words(query);
+  if(/^(hi|hello|hey|good morning|good day)/.test(s))return {text:'Welcome. Explore professional experience, verified results, ventures, and products. What would you like to learn?'};
+  if(/hire|contact|email|collaborat|partner|discuss|work with|reach/.test(s))
+   return {text:'To discuss a role, project or partnership, email '+data.email+'. This portfolio can guide you through Justine’s published work.',group:'visitor'};
+  if(/who is|who are|about justine|what does justine do|introduce/.test(s))
+   return {text:data.name+' is a marketing and growth strategist and venture builder in Metro Manila, Philippines. The Corporate galaxy maps published professional experience; Orbit connects the businesses and products being developed.',group:'corporate'};
+  if(/collectives|four divisions|my ventures|the ventures|ecosystem/.test(s)&&!/\b(job|code|creative|civic)\b/.test(s))
+   return {text:'The Collectives is organized into four divisions: Job (talent and workforce services), Code (software and systems), Creative (design and experiences), and Civic (public-service technology concepts). Orbit connects the four divisions; it is not a fifth.',group:'orbit'};
+  const directBrand=(data.brands||[]).find(b=>plain(b.title).length>=4&&s.includes(plain(b.title)));
+  if(directBrand)return {text:directBrand.title+' · '+directBrand.period+'\n'+directBrand.role+'\n\n'+directBrand.description,group:'corporate'};
+  if(/brands|companies|employers|clients/i.test(s)){
+   return {text:'Corporate brands and organizations in the professional portfolio:\n\n'+
+     (data.brands||[]).map(b=>b.title+' — '+b.role).join('\n')+
+     '\n\nSelect Corporate to explore each connected star.',group:'corporate'};
+  }
+  const projectDivisions=['job','code','creative','civic','orbit'];
+  const requested=projectDivisions.find(g=>s.includes(g));
+  if(requested&&/projects|products|list|everything|all|building/.test(s)){
+   const entries=(data.projects||[]).filter(p=>p.group===requested);
+   return {text:groups[requested].title+' includes '+entries.length+' project entries.\n\n'+
+      entries.map(p=>p.title+' ('+p.status+')').join(' · ')+
+      '\n\nSelect the constellation to read definitions and individual project stories.',group:requested};
+  }
+  const projectCandidates=(data.projects||[]).map(p=>{
+   const name=plain(p.title),description=plain(p.definition);
+   let score=name.length>=4&&s.includes(name)?30:0;
+   for(const token of w){if(name.split(' ').includes(token))score+=7;else if(name.includes(token))score+=3;if(description.includes(token))score+=.4;}
+   return {project:p,score};
+  }).sort((a,b)=>b.score-a.score);
+  if(projectCandidates[0]?.score>=6){
+   const p=projectCandidates[0].project;
+   return {text:p.title+' · '+p.status+'\n'+p.category+'\n\n'+p.definition+
+    '\n\nThis is a project description, not a claim of public launch.',group:p.group,project:p.id};
+  }
+  const candidates=data.facts.map(f=>{
+   const name=plain(f.title),detail=plain(f.description);
+   let score=s.includes(name)&&name.length>4?22:0;
+   for(const token of w){if(name.includes(token))score+=6;if(detail.includes(token))score+=1.4;}
+   return {fact:f,score};
+  }).sort((a,b)=>b.score-a.score);
+  const best=candidates[0];
+  const lookup={corp:'corporate',orb:'orbit',vis:'orbit',job:'job',code:'code',cre:'creative',civ:'civic'};
+  if(best?.score>=4)return {text:best.fact.title+' · '+best.fact.status+'\n\n'+best.fact.description+'\n\nOpen its constellation to explore connected evidence.',group:lookup[best.fact.group]};
+  let group=null;
+  if(/(marketing|campaign|career|corporate|growth|leads|results|experience|conversion|cpl)/.test(s))group='corporate';
+  if(/(job|recruitment|virtual assistant|talent)/.test(s))group='job';
+  if(/(code|software|naknak|apps|systems|products)/.test(s))group='code';
+  if(/(creative|branding|invitation|design)/.test(s))group='creative';
+  if(/(civic|barangay|city government|public)/.test(s))group='civic';
+  if(group){
+   const g=groups[group],facts=data.facts.filter(f=>g.factGroups.includes(f.group)).slice(0,2);
+   return {text:g.title+' — '+g.summary+'\n\n'+facts.map(f=>f.title+': '+f.description).join('\n\n'),group};
+  }
+  return {text:'I could not verify that answer in the published portfolio. Ask about marketing experience, documented campaign results, the Collectives, or contact Justine directly at '+data.email+'.'};
+ }
+ $('chatForm').addEventListener('submit',e=>{
+  e.preventDefault();const input=$('chatQuestion'),question=input.value.trim().slice(0,400);
+  if(!question)return;openChat();appendChat(question,'user');input.value='';
+  const result=answer(question);appendChat(result.text,'guide',result.group,result.project);
+ });
+ document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>{
+  $('chatQuestion').value=b.dataset.prompt;$('chatForm').requestSubmit();
+ }));
+ document.querySelectorAll('[data-group]').forEach(b=>b.addEventListener('click',()=>showGroup(b.dataset.group,b)));
+ $('closeStory').addEventListener('click',()=>closeStory());
+ $('closeChat').addEventListener('click',()=>closeChat());
+ $('resetButton').addEventListener('click',()=>{closeStory(false);closeChat(false);callbacks.reset?.()});
+ $('tourButton').addEventListener('click',()=>callbacks.tour?.());
+ $('skipTour').addEventListener('click',()=>callbacks.stopTour?.());
+ $('zoomIn').addEventListener('click',()=>callbacks.zoom?.(1.19));
+ $('zoomOut').addEventListener('click',()=>callbacks.zoom?.(.83));
+ const atmos=$('atmosPanel');
+ const atmosToggle=()=>{atmos.hidden=!atmos.hidden;$('atmosButton').setAttribute('aria-expanded',String(!atmos.hidden))};
+ $('atmosButton').addEventListener('click',atmosToggle);
+ $('closeAtmos').addEventListener('click',()=>{atmos.hidden=true;$('atmosButton').setAttribute('aria-expanded','false')});
+ const updateSettings=()=>{
+  const val=Number($('glowSlider').value)/100;
+  const density=Number($('densitySlider').value)/100;
+  $('glowValue').textContent=Math.round(val*100)+'%';
+  $('densityValue').textContent=Math.round(density*100)+'%';
+  callbacks.settings?.({glow:val,density,blur:$('depthToggle').checked,twinkle:$('twinkleToggle').checked});
+ };
+ $('glowSlider').addEventListener('input',updateSettings);
+ $('densitySlider').addEventListener('input',updateSettings);
+ $('depthToggle').addEventListener('change',updateSettings);
+ $('twinkleToggle').addEventListener('change',updateSettings);
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+   if(touring){callbacks.stopTour?.();return}
+   if(!atmos.hidden){atmos.hidden=true;$('atmosButton').setAttribute('aria-expanded','false');return}
+   if(chatOpen){closeChat();return}
+   if(!$('storyPanel').hidden){closeStory();return}
+  }
+  if(e.altKey||e.metaKey||e.ctrlKey||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||''))return;
+  if(e.key==='Home'){e.preventDefault();callbacks.reset?.()}
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+   e.preventDefault();
+   const i=ids.indexOf(open);const next=e.key==='ArrowRight'?(i+1+ids.length)%ids.length:(i+ids.length-1)%ids.length;
+   showGroup(ids[next],labels.get(ids[next]));
+  }
+ });
+ function status(text){$('liveStatus').textContent=text}
+ function setTourState(value,text,chapter='THE JL UNIVERSE'){
+  touring=value;
+  $('narration').hidden=!value;
+  $('tourButton').textContent=value?'Skip flight':'✦ Guided flight';
+  if(value){$('narrationChapter').textContent=chapter;$('narrationLine').textContent=text||'';}
+  document.body.classList.toggle('touring',value);
+ }
+ function setLoaded(){
+  $('loading').hidden=true;
+  $('focusHint').classList.add('show');setTimeout(()=>$('focusHint').classList.remove('show'),4500);
+ }
+ function fallback(reason='3D rendering unavailable'){
+  $('loading').hidden=true;$('fallback').hidden=false;
+  $('fallbackNav').replaceChildren();
+  for(const id of ids){
+   const b=safeText($('fallbackNav'),'button',groups[id].title);b.type='button';b.addEventListener('click',()=>showGroup(id,b));
+  }
+  status(reason);
+ }
+ return {labels,projectLabels,brandLabels,placeLabel,placeProjectLabels,placeBrandLabels,showGroup,showFact,showProject,showBrand,closeStory,setLoaded,fallback,progress,status,setTourState,
+   setTourBeat:(text,chapter)=>{$('narrationLine').textContent=text;$('narrationChapter').textContent=chapter},
+   current:()=>open,isTouring:()=>touring};
+}
