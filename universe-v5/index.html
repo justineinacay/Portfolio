@@ -78,8 +78,8 @@ const cv=$('#c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true}),PR=Math.m
 const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(60,1,.1,900),US={value:1};
 const fit=()=>{R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();US.value=innerHeight*PR/(2*Math.tan(Math.PI/6))};addEventListener('resize',fit);fit();
 /* crisp star shader: hard bright core, tight halo, optional spikes */
-const VS='attribute float sz;attribute vec3 color;varying vec3 vC;uniform float uScale,uG;void main(){vC=color;vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=clamp(sz*uScale/-mv.z*(1.+uG),2.,120.);gl_Position=projectionMatrix*mv;}';
-const FS='varying vec3 vC;uniform float uHalo,uSpike,uFade,uG;void main(){vec2 p=gl_PointCoord-.5;float d=length(p)*2.;float core=1.-smoothstep(.2,.38,d*(1.+uG));float halo=(pow(max(0.,1.-d),2.2)*.3+pow(max(0.,1.-d),6.)*.7)*uHalo;float sp=(pow(max(0.,1.-abs(p.x)*10.),6.)*pow(max(0.,1.-abs(p.y)*2.2),2.)+pow(max(0.,1.-abs(p.y)*10.),6.)*pow(max(0.,1.-abs(p.x)*2.2),2.))*uSpike;gl_FragColor=vec4(mix(vC,vec3(1.),core*.65),(core+halo+sp)*uFade);}';
+const VS='attribute float sz;attribute vec3 color;varying vec3 vC;uniform float uScale,uG;void main(){vC=color;vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=clamp(sz*uScale/-mv.z*(1.+uG),1.,24.);gl_Position=projectionMatrix*mv;}';
+const FS='varying vec3 vC;uniform float uHalo,uSpike,uFade,uG;void main(){vec2 p=gl_PointCoord-.5;float d=length(p)*2.;float core=1.-smoothstep(.2,.38,d*(1.+uG));float halo=(pow(max(0.,1.-d),2.5)*.12+pow(max(0.,1.-d),7.)*.36)*uHalo;float sp=(pow(max(0.,1.-abs(p.x)*10.),6.)*pow(max(0.,1.-abs(p.y)*2.2),2.)+pow(max(0.,1.-abs(p.y)*10.),6.)*pow(max(0.,1.-abs(p.x)*2.2),2.))*uSpike;gl_FragColor=vec4(mix(vC,vec3(1.),core*.65),(core+halo+sp)*uFade);}';
 const mk=(h,sp,f,g)=>new THREE.ShaderMaterial({uniforms:{uScale:US,uHalo:{value:h},uSpike:{value:sp},uFade:{value:f},uG:{value:g||0}},vertexShader:VS,fragmentShader:FS,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
 /* ---- content ---- */
 const O=[40,-5,-105],A=(c,o)=>[c[0]+o[0],c[1]+o[1],c[2]+o[2]];
@@ -127,8 +127,8 @@ const tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.Float32
 const spg=new THREE.BufferGeometry();spg.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0],3));spg.setAttribute('color',new THREE.Float32BufferAttribute([.43,.55,1],3));spg.setAttribute('sz',new THREE.Float32BufferAttribute([6],1));
 const spm=mk(1.8,.8,0,1.6),spk=new THREE.Points(spg,spm);S.add(spk);
 /* subtle background starfield */
-const NB=mob?1100:2800,bp=new Float32Array(NB*3),bc=new Float32Array(NB*3),bs=new Float32Array(NB);
-for(let i=0;i<NB;i++){const r=380+Math.random()*180,th=Math.random()*6.283,ph=Math.acos(2*Math.random()-1),b=Math.pow(Math.random(),2.2),c=new THREE.Color().setHSL(.58+Math.random()*.12,.45,.75).multiplyScalar(.14+.55*b);bp.set([-5+r*Math.sin(ph)*Math.cos(th),r*Math.cos(ph)*.7,-100+r*Math.sin(ph)*Math.sin(th)],i*3);bc.set([c.r,c.g,c.b],i*3);bs[i]=.5+b*.9}
+const NB=mob?330:880,bp=new Float32Array(NB*3),bc=new Float32Array(NB*3),bs=new Float32Array(NB);
+for(let i=0;i<NB;i++){const r=380+Math.random()*180,th=Math.random()*6.283,ph=Math.acos(2*Math.random()-1),b=Math.pow(Math.random(),2.2),c=new THREE.Color().setHSL(.58+Math.random()*.12,.45,.75).multiplyScalar(.055+.25*b);bp.set([-5+r*Math.sin(ph)*Math.cos(th),r*Math.cos(ph)*.7,-100+r*Math.sin(ph)*Math.sin(th)],i*3);bc.set([c.r,c.g,c.b],i*3);bs[i]=.42+b*.56}
 const bgg=new THREE.BufferGeometry();bgg.setAttribute('position',new THREE.BufferAttribute(bp,3));bgg.setAttribute('color',new THREE.BufferAttribute(bc,3));bgg.setAttribute('sz',new THREE.BufferAttribute(bs,1));const bgp=new THREE.Points(bgg,mk(.5,0,1,.3));S.add(bgp);
 /* ---- grains (portrait -> mind -> galaxy) ---- */
 const NP=PT.length/3,N=mob?NP>>1:NP,st=mob?2:1,P=new Float32Array(N*3),Cc=new Float32Array(N*3).fill(.7),Sz=new Float32Array(N).fill(.3),DL=new Float32Array(N),T=[0,1,2].map(()=>new Float32Array(N*3)),CT=[0,1,2].map(()=>new Float32Array(N*3)),TS=[0,1,2].map(()=>new Float32Array(N));
@@ -210,10 +210,10 @@ cv.addEventListener('pointerdown',e=>{drag=1;px0=e.clientX;py0=e.clientY;cv.setP
 cv.addEventListener('pointermove',e=>{if(drag&&mode=='x'){yaw-=(e.clientX-px0)*.005;pitch=Math.max(-1.2,Math.min(1.2,pitch+(e.clientY-py0)*.004));px0=e.clientX;py0=e.clientY}});
 cv.addEventListener('pointerup',()=>drag=0);cv.addEventListener('wheel',e=>{if(mode=='x')dT=Math.max(15,Math.min(260,dT*(1+e.deltaY*.001)))},{passive:true});
 /* ---- loop ---- */
-function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;
+function frame(now){requestAnimationFrame(frame);if(document.hidden){last=now;return}const dt=Math.min(.05,(now-last)/1000);last=now;
  if(mode=='gate'){cam.position.set(Math.sin(now*.0003)*2,4,104);cam.lookAt(0,4,0)}
  else if(mode=='film'){tl+=dt;$('#filmProgress').style.transform='scaleX('+Math.min(1,tl/45)+')';$('#filmSeconds').textContent=String(Math.min(45,Math.max(0,Math.floor(tl)))).padStart(2,'0');if(sndOn&&speaking&&bi>=0&&bi+1<B.length&&tl>=B[bi+1].t-.02&&holdT<3){tl=B[bi+1].t-.02;holdT+=dt}let k=0;while(k+1<B.length&&tl>=B[k+1].t)k++;if(k!==bi)setBeat(k);
-  if(k>=B.length-1)toExplore();else{const u=sm((tl-B[k].t)/(B[k+1].t-B[k].t)),pr=(k+u)/(B.length-1);cpC.getPoint(pr,cp);clC.getPoint(pr,cl);cp.x+=Math.sin(tl*.3);cp.y+=Math.cos(tl*.25)*.6;cam.position.copy(cp);cam.lookAt(cl)}}
+  if(k>=B.length-1)toExplore();else{const raw=(tl-B[k].t)/(B[k+1].t-B[k].t),u=raw*.8+sm(raw)*.2,pr=(k+u)/(B.length-1);cpC.getPoint(pr,cp);clC.getPoint(pr,cl);cp.x+=Math.sin(tl*.3);cp.y+=Math.cos(tl*.25)*.6;cam.position.copy(cp);cam.lookAt(cl)}}
  else{if(!drag&&!calm)yaw+=dt*.025;const k=1-Math.exp(-dt*3);foc.lerp(ft,k);dist+=(dT-dist)*k;cam.position.set(foc.x+Math.sin(yaw)*Math.cos(pitch)*dist,foc.y+Math.sin(pitch)*dist,foc.z+Math.cos(yaw)*Math.cos(pitch)*dist);cam.lookAt(foc)}
  const gk=Math.min(1,dt*1.8),ck=Math.min(1,dt*2),Tt=T[mi],Ct=CT[mi],Ts=TS[mi],ph=now*.001;
  for(let i=0;i<N;i++){const j=i*3;
@@ -224,7 +224,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
  const want=mode=='x'||tl>=B[3].t?1:0;fade+=(want-fade)*Math.min(1,dt*1.2);sm_.uniforms.uFade.value=fade;trm.uniforms.uFade.value=fade*.6;ico.material.opacity=fade*.4;rings.forEach(r=>r.material.opacity=fade*.55);ico.rotation.y+=dt*.3;ico.rotation.x+=dt*.17;bgp.rotation.y+=dt*.004;
  STR.forEach((s,i)=>{ss_[i]=s.sz*(s.dev?1+.28*Math.sin(now*.006+i):1)});sza.needsUpdate=true;
  const sparkOn=mode=='film'&&tl>=TSP||mode=='x'&&0;spm.uniforms.uFade.value+=((sparkOn?1:0)-spm.uniforms.uFade.value)*Math.min(1,dt*2);
- if(tl>=TSP){const u=sm(Math.min(1,(tl-TSP)/4.4));spk.position.set(L(90,O[0],u),L(-35,O[1],u),L(80,O[2],u))}
+ if(tl>=TSP){const u=sm(Math.min(1,(tl-TSP)/2.6));spk.position.set(L(90,O[0],u),L(-35,O[1],u),L(80,O[2],u))}
  const W=innerWidth,H=innerHeight;STR.forEach(s=>{const v=s.pos.clone().project(cam),dd=cam.position.distanceTo(s.pos),ok=v.z<1&&fade>.3&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1;
   s.el.style.transform=`translate(${(v.x*.5+.5)*W}px,${(-v.y*.5+.5)*H}px)`;s.el.style.opacity=ok?Math.max(.25,Math.min(1,1.25-dd/200))*fade:0;s.el.classList.toggle('act',ok&&mode=='x')});
  R.render(S,cam)}
