@@ -5,6 +5,7 @@
   const data=window.JL_V6_DATA;
   if(!data||!Array.isArray(data.groups))return;
   const $=id=>document.getElementById(id);
+  const root=$('shell');
   const NS='http://www.w3.org/2000/svg';
   const scene=$('spaceSvg'),mapWindow=$('mapWindow'),world=$('world');
   const svgParts={network:$('networkLines'),dots:$('routeParticles'),satellites:$('satellites'),orbits:$('orbitGeometry'),lights:$('travelLights')};
