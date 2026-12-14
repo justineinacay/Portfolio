@@ -259,6 +259,35 @@ function addFactNodes(scene,groups,data,glowTexture,hotspots,mobile,stellarPoint
  }
  return results;
 }
+function addProjectStars(scene,groups,data,glowTexture,hotspots,mobile,stellarPoints){
+ const results=[],counts={};
+ for(const project of (data.projects||[])){
+  const group=project.group,parent=groups[group];
+  if(!parent)continue;
+  const i=counts[group]||0;counts[group]=i+1;
+  const angle=i*2.399963+group.length*.35;
+  const spread=mobile?1.10:2.9;
+  const step=mobile?.23:.56;
+  const radius=spread+Math.sqrt(i+.45)*step;
+  const p=parent.position.clone().add(new THREE.Vector3(
+   Math.cos(angle)*radius,
+   Math.sin(angle)*radius*.70,
+   Math.cos(i*1.95+group.length)*(.63+(mobile?.19:.44)*Math.sqrt(i+.5))
+  ));
+  const featured=!!project.featured;
+  const core=addCore(scene,p,featured?'#ffffff':hex[group],featured?.071:.037);
+  const halo=featured?addHalo(scene,p,hex[group],mobile?.66:.96,.24,glowTexture):null;
+  const hit=hiddenHit(scene,p,{kind:'project',group,id:project.id,project},mobile?.30:.30);
+  hotspots.push(hit);
+  scene.add(new THREE.Line(
+   new THREE.BufferGeometry().setFromPoints([parent.position,p]),
+   new THREE.LineBasicMaterial({color:hex[group],transparent:true,opacity:featured?.18:.075,depthWrite:false})
+  ));
+  stellarPoints.push({x:p.x,y:p.y,z:p.z,color:hex[group],lum:featured?.91:.46,size:featured?2.1:1.15,bokeh:0});
+  results.push({project,position:p,hit,core,halo});
+ }
+ return results;
+}
 export function makeGalaxy({aspect,mobile=false,data,cameraZ=42,fov=45,pixelRatio=1}){
  const scene=new THREE.Scene();scene.background=new THREE.Color('#010207');
  scene.fog=new THREE.FogExp2('#010207',.0032);
@@ -344,6 +373,7 @@ export function makeGalaxy({aspect,mobile=false,data,cameraZ=42,fov=45,pixelRati
   });
  }
  const products=addFactNodes(scene,groups,data,sharedGlow,hotspots,mobile,shapePoints);
+ const projectStars=addProjectStars(scene,groups,data,sharedGlow,hotspots,mobile,shapePoints);
  const shader=stellarMaterial();
  const points=[
   makePoints(ambientPoints,shader),
@@ -391,7 +421,7 @@ export function makeGalaxy({aspect,mobile=false,data,cameraZ=42,fov=45,pixelRati
   geos.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());sharedGlow.dispose();
  }
  configure();
- return {scene,groups,hotspots,products,update,dispose,configure,
+ return {scene,groups,hotspots,products,projectStars,update,dispose,configure,
   counts:{deep:ambientPoints.length,near:foregroundPoints.length,galaxies:softGalaxies.length,
-   constellations:dustPoints.length,trails:shapePoints.length,facts:products.length}};
+   constellations:dustPoints.length,trails:shapePoints.length,facts:products.length,projects:projectStars.length}};
 }
