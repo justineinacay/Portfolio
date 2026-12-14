@@ -90,11 +90,12 @@
     for(let i=1;i<n;i++){
       const pt=p.getPointAtLength(len*(i/n));
       const r=opts.bright?(i%5===0?1.65:1.04):.58+(i%8===0?.5:0);
-      const circle=svg('circle',{cx:pt.x.toFixed(2),cy:pt.y.toFixed(2),r,fill:opts.bright?'#a1bdff':color,opacity:opts.bright?(i%4===0?.92:.67):(.19+(i%7)*.06),class:'route-dot'},svgParts.dots);
+      const circle=svg('circle',{cx:pt.x.toFixed(2),cy:pt.y.toFixed(2),r,fill:opts.bright?'#a1bdff':color,opacity:opts.bright?(i%4===0?.95:.72):(.19+(i%7)*.07),class:'route-dot'+(i%9===0?' is-luminous':'')},svgParts.dots);
       dots.push(circle);
     }
-    const emitter=svg('circle',{cx:A.x,cy:A.y,r:opts.bright?2.2:1.25,fill:'#fff',style:'filter:drop-shadow(0 0 4px '+color+')'},svgParts.lights);
-    pathInfo.push({from,to,p,len,emitter,bright:!!opts.bright,speed:opts.bright?.018:.007,phase:rand(pathInfo.length*9+7),color});
+    const aura=svg('circle',{cx:A.x,cy:A.y,r:opts.bright?8:5,fill:color,opacity:opts.bright?.36:.22,class:'travel-aura'},svgParts.lights);
+    const emitter=svg('circle',{cx:A.x,cy:A.y,r:opts.bright?2.1:1.35,fill:'#fff',class:'travel-light'},svgParts.lights);
+    pathInfo.push({from,to,p,len,emitter,aura,bright:!!opts.bright,speed:opts.bright?.018:.007,phase:rand(pathInfo.length*9+7),color});
   }
 
   function controls(from,to,desktop,mobileCoords){
@@ -396,6 +397,8 @@
         const p=item.p.getPointAtLength(t*item.len);
         item.emitter.setAttribute('cx',p.x.toFixed(2));
         item.emitter.setAttribute('cy',p.y.toFixed(2));
+        item.aura.setAttribute('cx',p.x.toFixed(2));
+        item.aura.setAttribute('cy',p.y.toFixed(2));
       }
       for(const wire of orbitShapes){
         const angle=(time*.001*wire.speed*1.55)%360;
