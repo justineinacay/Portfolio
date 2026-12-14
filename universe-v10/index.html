@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-analytics-page="universe-v10/index.html">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -7,11 +7,12 @@
 <meta name="description" content="The JL Universe — Justine Luis Inacay's immersive 3D marketing and venture portfolio. Discover the stars behind the work.">
 <meta property="og:title" content="The JL Universe — Every star has a story">
 <meta property="og:description" content="Explore Justine Inacay's career, The Collectives, and the projects he's building.">
-<title>The JL Universe | Justine Luis Inacay</title>
+<title>The JL Universe V10 | Justine Luis Inacay</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./styles.css?v=4">
+<link rel="stylesheet" href="./styles.css?v=10">
+<link rel="stylesheet" href="./immersive-v10.css?v=10">
 <script type="importmap">
 {"imports":{
   "three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
@@ -48,6 +49,11 @@
     <div class="story-progress" aria-label="Constellation discovery progress">
       <div id="progressDots" class="progress-dots"></div>
       <span id="progressLabel">0 of 7 stories</span>
+      <span class="progress-spacer" aria-hidden="true"></span>
+      <span id="travelerStatus" class="travelers-status" title="Recorded browser journeys, not a count of distinct people">
+        <span class="traveler-orb" aria-hidden="true"></span>
+        <span>TRAVELERS</span><strong id="travelerCount" aria-live="polite">—</strong>
+      </span>
     </div>
     <nav class="top-actions" aria-label="Universe controls">
       <button type="button" id="tourButton" class="small-text-link">Intro</button>
@@ -58,9 +64,7 @@
       <button type="button" id="fullscreenToggle" class="icon-button" aria-label="Toggle fullscreen" title="Fullscreen">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5M20 15v5h-5m-6 0H4v-5"/></svg>
       </button>
-      <button type="button" id="atmosButton" class="icon-button settings-button" aria-label="Universe appearance settings" aria-expanded="false" aria-controls="atmosPanel" title="Starlight settings">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="#02030a"/><circle cx="15" cy="17" r="3" fill="#02030a"/></svg>
-      </button>
+
     </nav>
   </header>
 
@@ -75,8 +79,8 @@
       <label for="densitySlider">Star density <output id="densityValue">73%</output></label>
       <input id="densitySlider" type="range" min="15" max="100" value="73" step="5">
       <label class="setting-check"><input type="checkbox" id="depthToggle" checked> Cinematic depth of field</label>
-      <label class="setting-check"><input type="checkbox" id="twinkleToggle" checked> Subtle star movement</label>
-      <p>Rare bright cores glow. Nearby stars soften naturally as the camera focuses.</p>
+      <label class="setting-check"><input type="checkbox" id="twinkleToggle" checked> Living starlight and shimmer</label>
+      <p>Stars breathe continuously, even when you are not moving. Motion preferences and performance limits are respected.</p>
     </section>
     <div id="focusHint" class="focus-hint">EVERY STAR HAS A STORY · SELECT ONE TO EXPLORE</div>
     <div class="bottom-hint" aria-hidden="true">DRAG TO EXPLORE <span>·</span> SCROLL OR PINCH TO ZOOM <span>·</span> SELECT A STAR</div>
@@ -138,10 +142,28 @@
     </nav>
   </footer>
 
+
+  <div class="atmos-fab" aria-label="Atmosphere controls">
+    <button type="button" id="atmosButton" class="atmos-launcher" aria-label="Open Atmosphere appearance settings" aria-expanded="false" aria-controls="atmosPanel" title="Atmosphere">
+      <svg class="atmos-official-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="16" cy="16" r="12" stroke="currentColor" stroke-width="2" fill="none" opacity=".45"/>
+        <circle cx="16" cy="16" r="8" stroke="currentColor" stroke-width="2" fill="none" opacity=".75"/>
+        <circle cx="16" cy="16" r="4" fill="currentColor"/>
+      </svg>
+      <span>Atmosphere</span>
+    </button>
+  </div>
+  <a class="collectives-fab" href="https://ourcollectives.github.io/home/" target="_blank" rel="noopener noreferrer" aria-label="Discover Our Collectives" title="Discover Our Collectives">
+    <img src="./collectives-mark.svg" width="29" height="29" alt="" aria-hidden="true">
+    <span>Discover Our Collectives</span>
+  </a>
   <div id="liveStatus" class="sr-only" aria-live="polite"></div>
 </div>
-<script src="./content.js?v=2"></script>
-<script type="module" src="./app.js?v=5"></script>
+<script src="./content.js?v=10"></script>
+<script defer src="../assets/analytics-config.js"></script>
+<script defer src="../assets/portfolio-analytics.js"></script>
+<script defer src="./immersive-v10.js?v=10"></script>
+<script type="module" src="./app.js?v=10"></script>
 <script>
   window.addEventListener('DOMContentLoaded',()=>{
     setTimeout(()=>{
