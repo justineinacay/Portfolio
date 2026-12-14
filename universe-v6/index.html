@@ -11,9 +11,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=6">
-<script src="content.js?v=6" defer></script>
-<script src="app.js?v=6" defer></script>
+<link rel="stylesheet" href="styles.css?v=7">
+<script src="content.js?v=7" defer></script>
+<script src="portrait-data.js?v=7" defer></script>
+<script src="cinematic-particles.js?v=7" defer></script>
+<script src="app.js?v=7" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#mainExplore">Skip to constellation navigation</a>
@@ -30,7 +32,7 @@
       <span id="progressText">0 of 7 stories</span>
     </div>
     <nav class="top-links" aria-label="Experience controls">
-      <button id="introToggle" type="button">Intro</button>
+      <button id="introToggle" type="button" aria-label="Play cinematic story">Play film</button>
       <a href="../about.html">About</a>
       <button id="soundToggle" type="button" aria-label="Enable ambient sound" aria-pressed="false" title="Ambient sound">
         <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15 9a5 5 0 0 1 0 6"/><path d="M18 6a9 9 0 0 1 0 12"/></svg>
@@ -41,6 +43,7 @@
   <main id="mainExplore" class="cosmos-stage" aria-label="Interactive map of Justine Inacay's career and ventures">
     <div class="map-window" id="mapWindow">
       <div class="universe-world" id="world">
+        <canvas id="cinemaCanvas" class="cinema-particles" aria-hidden="true"></canvas>
         <svg id="spaceSvg" viewBox="0 0 1663 945" preserveAspectRatio="none" aria-hidden="true">
           <defs>
             <radialGradient id="anchorHalo"><stop offset="0%" stop-color="#fff" stop-opacity=".56"/><stop offset="12%" stop-color="currentColor" stop-opacity=".19"/><stop offset="100%" stop-color="currentColor" stop-opacity="0"/></radialGradient>
@@ -60,7 +63,7 @@
     <div class="cinema-text" id="cinemaText" aria-live="polite" hidden>
       <span id="cinemaChapter">THE JL UNIVERSE</span>
       <strong id="cinemaSubtitle"></strong>
-      <button type="button" id="cinemaSkip">Skip intro</button>
+      <button type="button" id="cinemaSkip">Skip to universe</button>
     </div>
     <div class="map-controls" aria-label="Map view controls">
       <button type="button" id="zoomIn" aria-label="Zoom in">+</button>
