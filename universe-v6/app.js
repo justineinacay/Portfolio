@@ -773,7 +773,8 @@
     // First visit shows the animation. Replays are available at any time.
     let hasSeen=false;
     try{hasSeen=sessionStorage.getItem('jl-v6-cinematic-seen')==='1'}catch(error){}
-    if(!reduceMotion.matches&&!hasSeen){
+    const forceFilm=new URLSearchParams(location.search).get('film')==='1';
+    if(!reduceMotion.matches&&(forceFilm||!hasSeen)){
       setTimeout(()=>{if(!cinema&&!chatOpen&&!selected&&!document.hidden)startCinema()},850);
     }
   }
