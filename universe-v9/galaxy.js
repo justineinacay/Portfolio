@@ -386,8 +386,7 @@ export function makeGalaxy({aspect,mobile=false,data,cameraZ=42,fov=45,pixelRati
   const p=groups[id].position,pts=layouts[id].map(([x,y],i)=>p.clone().add(new THREE.Vector3(x*(mobile?.58:1),y*(mobile?.58:1),Math.sin(i*1.7)*.6)));
   const edges=[[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[1,5],[2,4]];
   for(const [a,b] of edges){
-   scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([pts[a],pts[b]]),
-    new THREE.LineBasicMaterial({color:hex[id],opacity:.22,transparent:true,depthWrite:false})));
+   featheredLine(scene,[pts[a],pts[b]],hex[id],.24);
   }
   pts.forEach((point,i)=>{
    addCore(scene,point,i%3===0?'#ffffff':hex[id],i%3===0?.058:.035);
