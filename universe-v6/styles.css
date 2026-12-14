@@ -40,7 +40,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #c4d6
 .cosmos-stage{position:absolute;z-index:2;inset:0}
 .map-window{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab}
 .map-window.dragging{cursor:grabbing}
-.universe-world{position:absolute;inset:0;transform-origin:center center;will-change:transform;user-select:none;-webkit-user-select:none}
+.universe-world{position:absolute;inset:0;transform-origin:0 0;will-change:transform;user-select:none;-webkit-user-select:none}
 #spaceSvg,.anchor-layer{display:block;position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 #spaceSvg{pointer-events:none}
 .anchor-layer{pointer-events:none;z-index:7}
