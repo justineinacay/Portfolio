@@ -18,7 +18,7 @@ const viewport=$('webgl');
 let renderer=null,camera=null,controls=null,composer=null,bloom=null,renderPass=null;
 let world=null,mobile=false,width=1,height=1,frame=0,lastFrame=0,paused=false;
 let fly=null,tour=null,settings={glow:.50,density:.65,blur:true,twinkle:true},qualityReduced=false;
-let elapsed=0,slowFrames=0,lastProgress=0,avgFps=0;
+let elapsed=0,slowFrames=0,lastProgress=0,avgFps=0,firstRendered=false;
 const raycaster=new THREE.Raycaster();
 const pointer=new THREE.Vector2();
 const framePointer={x:0,y:0,active:false};
@@ -271,7 +271,17 @@ function draw(time){
  else controls.update();
  world?.update(seconds);
  updateLabels();
- if(composer)composer.render();else renderer.render(world.scene,camera);
+ try{
+  if(composer)composer.render();else renderer.render(world.scene,camera);
+ }catch(error){
+  console.warn('3D postprocessing failed',error);
+  if(composer){
+   composer=null;bloom=null;
+   try{renderer.render(world.scene,camera)}
+   catch(fatal){ui.fallback('The graphics renderer could not complete a frame. Portfolio navigation remains available.');pause();return}
+  }else{ui.fallback('The graphics renderer could not complete a frame. Portfolio navigation remains available.');pause();return}
+ }
+ if(!firstRendered){firstRendered=true;ui.setLoaded();window.JL_V8_READY=true}
  if(dt>0){
   avgFps=avgFps?avgFps*.96+(1/dt)*.04:1/dt;
   if(dt>.028)slowFrames++;else slowFrames=Math.max(0,slowFrames-2);
@@ -294,8 +304,6 @@ function resume(){if(!paused)return;paused=false;lastFrame=0;frame=requestAnimat
 function boot(){
  if(!initRenderer())return;
  resize();pointerControls();
- ui.setLoaded();
- window.JL_V8_READY=true;
  frame=requestAnimationFrame(draw);
  window.addEventListener('resize',resize,{passive:true});
  document.addEventListener('visibilitychange',()=>document.hidden?pause():resume());
