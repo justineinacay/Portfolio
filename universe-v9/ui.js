@@ -20,7 +20,16 @@ export function buildInterface(data,callbacks){
   const mark=safeText(el,'span','','anchor-mark');mark.setAttribute('aria-hidden','true');
   const title=safeText(el,'span','','anchor-title');
   safeText(title,'span',g.id==='visitor'?'You':g.title);
-  safeText(title,'small',g.subtitle);
+  const displaySubtitles={
+    corporate:'Marketing leadership · Proven results',
+    orbit:'The nexus · Systems · People · Ideas',
+    job:'Talent · Opportunity · Business support',
+    code:'Products · Systems · Automation',
+    creative:'Brand · Design · Digital experiences',
+    civic:'Technology for the common good',
+    visitor:'A new spark'
+  };
+  safeText(title,'small',displaySubtitles[g.id]||g.subtitle);
   el.setAttribute('aria-label','Explore '+g.title+' constellation');
   el.addEventListener('click',()=>showGroup(g.id,el));
   $('labels').appendChild(el);labels.set(g.id,el);
