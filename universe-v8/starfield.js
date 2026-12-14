@@ -35,7 +35,7 @@ function makePoints(records,lum=1){
   'attribute float aDefocus; attribute float aSeed;',
   'uniform float uTime; uniform float uDpr; uniform float uLum;',
   'uniform float uDefocus; uniform float uTwinkle;',
-  'varying vec3 vColor; varying float vOpacity; varying float vDefocus;',
+  'varying vec3 vColor; varying float vOpacity; varying float vDefocus; varying float vSeed;',
   'void main(){',
   'vec4 eye=modelViewMatrix*vec4(position,1.);',
   'float depth=max(-eye.z,1.);',
@@ -46,17 +46,19 @@ function makePoints(records,lum=1){
   'float twinkle=.90+.10*sin(uTime*(.33+aSeed*.9)+aSeed*32.);',
   'vOpacity=aOpacity*uLum*mix(1.,twinkle,uTwinkle);',
   'vOpacity*=1.-.22*smoothstep(68.,160.,depth);',
-  'vColor=aColor;',
+  'vColor=aColor; vSeed=aSeed;',
   '}'
  ].join('\n');
  const fs=[
   'precision highp float;',
-  'varying vec3 vColor; varying float vOpacity; varying float vDefocus;',
+  'varying vec3 vColor; varying float vOpacity; varying float vDefocus; varying float vSeed;',
+  'uniform float uDensity;',
   'void main(){',
   'float r=length(gl_PointCoord-.5)*2.;',
   'float hard=1.-smoothstep(.19,.38,r);',
   'float halo=.042*pow(max(0.,1.-r),6.);',
   'float soft=exp(-r*r*3.2);',
+  'if(vSeed>uDensity && vOpacity<.24)discard;',
   'float a=mix(hard+halo,soft*.36,vDefocus)*vOpacity;',
   'if(a<.0025)discard;',
   'vec3 c=mix(vColor,vec3(1.),hard*.24*(1.-vDefocus));',
@@ -66,7 +68,7 @@ function makePoints(records,lum=1){
  const mat=new THREE.ShaderMaterial({vertexShader:vs,fragmentShader:fs,
   transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
   uniforms:{uTime:{value:0},uDpr:{value:1},uLum:{value:lum},
-   uDefocus:{value:1},uTwinkle:{value:1}},toneMapped:false
+   uDefocus:{value:1},uTwinkle:{value:1},uDensity:{value:.65}},toneMapped:false
  });
  return new THREE.Points(g,mat);
 }
@@ -226,12 +228,13 @@ export function makeUniverse({mobile,aspect,data,dpr=1}){
  wire.position.copy(anchors.orbit.position);scene.add(wire);
  const all=[far,bokeh,dust,trails];
  let glowing=.5,depthEnabled=true,motionEnabled=true;
- function configure({dpr=1,lum=1,blur=true,twinkle=true}={}){
+ function configure({dpr=1,lum=1,blur=true,twinkle=true,density=.65}={}){
   depthEnabled=blur;motionEnabled=twinkle;
   for(const p of all){
    const u=p.material.uniforms;
    u.uDpr.value=dpr;u.uLum.value=lum;
    u.uDefocus.value=blur?1:0;u.uTwinkle.value=twinkle?1:0;
+   u.uDensity.value=clamp(density,.15,1);
   }
  }
  function setGlow(v){
