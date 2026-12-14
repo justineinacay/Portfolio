@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#010309">
+<meta name="description" content="The JL Universe — Justine Luis Inacay's immersive 3D marketing and venture portfolio. Discover the stars behind the work.">
+<meta property="og:title" content="The JL Universe — Every star has a story">
+<meta property="og:description" content="Explore Justine Inacay's career, The Collectives, and the projects he's building.">
+<title>The JL Universe | Justine Luis Inacay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./styles.css?v=4">
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+}}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#mainContent">Skip the universe and explore portfolio stories</a>
+<div id="shell" class="shell">
+  <div id="space" class="space" aria-label="Three-dimensional portfolio star atlas">
+    <div id="renderer" class="renderer"></div>
+    <div class="cosmic-vignette" aria-hidden="true"></div>
+    <div id="labels" class="labels" aria-label="Interactive portfolio constellations"></div>
+    <div id="loading" class="loading" role="status">
+      <span class="loading-star" aria-hidden="true"></span>
+      <span>Connecting the stars</span>
+    </div>
+    <div id="fallback" class="fallback" hidden>
+      <p>3D graphics are unavailable, but every portfolio story is still accessible.</p>
+      <div id="fallbackNav" class="fallback-nav"></div>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand-left">
+      <a class="wordmark" href="../portfolio.html" aria-label="Justine Inacay portfolio">
+        <img src="../jl-town/assets/buildings/JL_Town_Buildings/Official_JL_Monogram_Transparent.png" alt="" width="35" height="35">
+        <span class="brand-separator" aria-hidden="true"></span>
+        <span class="brand-name">THE JL UNIVERSE</span>
+      </a>
+      <button type="button" id="exploreTop" class="small-text-link">Explore</button>
+    </div>
+    <div class="story-progress" aria-label="Constellation discovery progress">
+      <div id="progressDots" class="progress-dots"></div>
+      <span id="progressLabel">0 of 7 stories</span>
+    </div>
+    <nav class="top-actions" aria-label="Universe controls">
+      <button type="button" id="tourButton" class="small-text-link">Intro</button>
+      <button type="button" id="resetButton" class="nav-pill" aria-label="Return to constellation overview">Explore</button>
+      <button type="button" id="soundToggle" class="icon-button sound-button" aria-label="Turn on ambient sound" aria-pressed="false" title="Ambient sound">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M4 9v6M8 6v12M12 3v18M16 7v10M20 10v4"/></svg>
+      </button>
+      <button type="button" id="fullscreenToggle" class="icon-button" aria-label="Toggle fullscreen" title="Fullscreen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5M20 15v5h-5m-6 0H4v-5"/></svg>
+      </button>
+      <button type="button" id="atmosButton" class="icon-button settings-button" aria-label="Universe appearance settings" aria-expanded="false" aria-controls="atmosPanel" title="Starlight settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="#02030a"/><circle cx="15" cy="17" r="3" fill="#02030a"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <main id="mainContent" class="main-content" tabindex="-1">
+    <section id="atmosPanel" class="atmos-panel" aria-label="Starlight display settings" hidden>
+      <div class="atmos-heading">
+        <div><strong>Atmosphere</strong><span>Shape your universe</span></div>
+        <button type="button" id="closeAtmos" class="round-close" aria-label="Close settings">×</button>
+      </div>
+      <label for="glowSlider">Starlight <output id="glowValue">60%</output></label>
+      <input id="glowSlider" type="range" min="0" max="100" value="60" step="5">
+      <label for="densitySlider">Star density <output id="densityValue">73%</output></label>
+      <input id="densitySlider" type="range" min="15" max="100" value="73" step="5">
+      <label class="setting-check"><input type="checkbox" id="depthToggle" checked> Cinematic depth of field</label>
+      <label class="setting-check"><input type="checkbox" id="twinkleToggle" checked> Subtle star movement</label>
+      <p>Rare bright cores glow. Nearby stars soften naturally as the camera focuses.</p>
+    </section>
+    <div id="focusHint" class="focus-hint">EVERY STAR HAS A STORY · SELECT ONE TO EXPLORE</div>
+    <div class="bottom-hint" aria-hidden="true">DRAG TO EXPLORE <span>·</span> SCROLL OR PINCH TO ZOOM <span>·</span> SELECT A STAR</div>
+    <div class="zoom-controls" aria-label="Camera zoom">
+      <button type="button" id="zoomIn" aria-label="Zoom in">+</button>
+      <button type="button" id="zoomOut" aria-label="Zoom out">−</button>
+    </div>
+  </main>
+
+  <aside id="storyPanel" class="story-panel" role="dialog" aria-labelledby="panelTitle" aria-modal="false" hidden>
+    <div class="story-topline">
+      <span id="panelKicker">THE JL UNIVERSE</span>
+      <button type="button" id="closeStory" class="round-close" aria-label="Close story">×</button>
+    </div>
+    <div class="story-star story-orb" aria-hidden="true"><span class="story-star-core"></span><span class="story-star-ring one"></span><span class="story-star-ring two"></span></div>
+    <span id="panelStatus" class="status-tag">PORTFOLIO</span>
+    <h2 id="panelTitle">Corporate</h2>
+    <p id="panelSubtitle" class="story-subtitle"></p>
+    <p id="panelSummary" class="story-summary"></p>
+    <div class="story-related">
+      <span>EXPLORE THIS CONSTELLATION</span>
+      <div id="panelFacts" class="panel-facts"></div>
+    </div>
+    <div class="story-end"><a href="../portfolio.html" id="panelLink" class="story-link">Explore professional portfolio</a></div>
+  </aside>
+
+  <div id="narration" class="narration" aria-live="polite" hidden>
+    <span id="narrationChapter">THE JL UNIVERSE</span>
+    <p id="narrationLine"></p>
+    <button type="button" id="skipTour">Skip guided flight</button>
+  </div>
+
+  <section id="chatPanel" class="chat-panel" role="dialog" aria-modal="false" aria-labelledby="chatTitle" hidden>
+    <div class="chat-heading">
+      <span class="assistant-symbol" aria-hidden="true">✦</span>
+      <div><strong id="chatTitle">Ask JL Universe</strong><small>Grounded in published portfolio stories</small></div>
+      <button type="button" id="closeChat" class="round-close" aria-label="Close chat">×</button>
+    </div>
+    <div id="chatMessages" class="chat-messages" role="log" aria-live="polite"></div>
+    <p class="chat-disclaimer">This guide uses the published portfolio data. It is not a live generative AI assistant.</p>
+  </section>
+
+  <footer class="chat-dock">
+    <form id="chatForm" class="chat-form" autocomplete="off">
+      <span class="chat-star" aria-hidden="true">✦</span>
+      <label class="sr-only" for="chatQuestion">Ask about Justine's career and ventures</label>
+      <input id="chatQuestion" type="text" maxlength="400" placeholder="Ask about my work, ventures, or let's build something together…" required>
+      <button id="chatSend" type="submit" aria-label="Ask JL Universe">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </form>
+    <nav class="quick-links" aria-label="Explore main portfolio topics">
+      <button type="button" data-group="corporate">CORPORATE</button>
+      <button type="button" data-group="job">JOB</button>
+      <button type="button" data-group="code">CODE</button>
+      <button type="button" data-group="creative">CREATIVE</button>
+      <button type="button" data-group="civic">CIVIC</button>
+      <a href="mailto:justineluisinacay@gmail.com?subject=Discuss%20a%20project" class="contact-link">DISCUSS A PROJECT <span aria-hidden="true">↗</span></a>
+    </nav>
+  </footer>
+
+  <div id="liveStatus" class="sr-only" aria-live="polite"></div>
+</div>
+<script src="./content.js?v=2"></script>
+<script type="module" src="./app.js?v=5"></script>
+<script>
+  window.addEventListener('DOMContentLoaded',()=>{
+    setTimeout(()=>{
+      if(window.JL_V9_READY) return;
+      document.getElementById('loading').hidden=true;
+      const fallback=document.getElementById('fallback');
+      if(!fallback||!fallback.hidden)return;
+      fallback.hidden=false;
+      const links=[
+        ['Professional portfolio','../portfolio.html'],
+        ['The Collectives','https://ourcollectives.github.io/home/'],
+        ['Job Collectives','https://jobcollectives.github.io/home/'],
+        ['Earlier universe','../universe-v8/']
+      ];
+      const list=document.getElementById('fallbackNav');
+      links.forEach(([title,url])=>{
+        const anchor=document.createElement('a');anchor.textContent=title;anchor.href=url;list.appendChild(anchor);
+      });
+    },12000);
+  });
+</script>
+<noscript><div class="fallback fallback-noscript"><p>This 3D portfolio requires JavaScript.</p><a href="../portfolio.html">Open the professional portfolio</a></div></noscript>
+</body>
+</html>
