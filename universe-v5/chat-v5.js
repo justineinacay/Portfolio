@@ -12,6 +12,8 @@
   const facts=Array.isArray(window.JLUniverseFacts)?window.JLUniverseFacts:[];
   const endpoint=typeof window.JL_UNIVERSE_CHAT_ENDPOINT==='string' && /^https:\/\//.test(window.JL_UNIVERSE_CHAT_ENDPOINT)
     ?window.JL_UNIVERSE_CHAT_ENDPOINT : '';
+  const disclosure=$('.ask-disclosure');
+  if(endpoint && disclosure)disclosure.textContent='Your questions are sent to a secure AI service for processing. Answers are constrained by approved portfolio facts, and AI can still make mistakes.';
   const stopwords=new Set('who what where when why how are is was were does did the and this those that with into about have from your you his her them for can tell me show please some its their who has do a an of to in on by it be been work works'.split(' '));
   let history=[],pending=false,open=false,firstOpen=true,dictating=false,recognition=null,lastFocus=null;
   const normalized=text=>String(text||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9+#% ]/g,' ').replace(/\s+/g,' ').trim();
@@ -145,7 +147,7 @@
       const response=await fetch(endpoint,{
         method:'POST',
         headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({question,history:history.slice(-6),context:'JL Universe portfolio'}),
+        body:JSON.stringify({question,history:history.slice(0,-1).slice(-6),context:'JL Universe portfolio'}),
         signal:abort.signal,
         credentials:'omit'
       });
@@ -166,7 +168,7 @@
     dock.hidden=true;
     if(firstOpen){
       firstOpen=false;
-      output('Welcome to the JL Universe. You can ask about Justine’s roles, documented marketing outcomes, specific products, or The Collectives. I’ll keep answers grounded in the portfolio.');
+      output(endpoint?'Welcome to the JL Universe. Ask about Justine’s career, work, and ventures. I’ll answer from approved portfolio material.':'Welcome to the JL Universe portfolio guide. Ask about Justine’s experience, documented marketing results, projects, or The Collectives. This preview answers from the published facts, not a live AI model.');
     }
     input.focus({preventScroll:true});
   }
