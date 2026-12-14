@@ -82,6 +82,14 @@ function focusFact(id,group){
  const p=product.position;
  flyTo(p.clone().add(new THREE.Vector3(mobile?.1:2.0,.3,mobile?10.8:12.2)),p,1200);
 }
+function focusProject(id,group){
+ if(!galaxy)return;
+ const star=galaxy.projectStars?.find(item=>item.project.id===id);
+ if(!star){focusGroup(group);return}
+ if(tour)stopTour(false);
+ const p=star.position;
+ flyTo(p.clone().add(new THREE.Vector3(mobile?.15:2.15,.35,mobile?10.7:11.8)),p,1200);
+}
 function overview(){
  if(tour)stopTour(false);
  ui.closeStory(false);
@@ -229,6 +237,7 @@ function identifyStar(x,y){
  const hit=intersections[0].object.userData;
  if(hit.kind==='group')ui.showGroup(hit.group,renderer.domElement);
  else if(hit.kind==='fact')ui.showFact(hit.fact,renderer.domElement);
+ else if(hit.kind==='project')ui.showProject(hit.project,renderer.domElement);
 }
 function interaction(){
  const el=renderer.domElement;
@@ -280,7 +289,7 @@ function toggleFullscreen(){
  }catch(error){ui.status('Fullscreen is not supported by this browser')}
 }
 const ui=buildInterface(data,{
- focus:focusGroup,focusFact,reset:overview,zoom,tour:startTour,stopTour,settings:applySettings
+ focus:focusGroup,focusFact,focusProject,reset:overview,zoom,tour:startTour,stopTour,settings:applySettings
 });
 function frameStep(time){
  if(paused){frame=0;return}
