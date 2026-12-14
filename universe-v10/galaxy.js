@@ -64,7 +64,10 @@ function stellarMaterial(){
   'float atten=clamp(40.0/depth,.20,2.5);',
   'gl_PointSize=clamp(aSize*atten*uPixelRatio*(1.0+dof*5.5),.58*uPixelRatio,20.0*uPixelRatio);',
   'gl_Position=projectionMatrix*eye;',
-  'float flicker=mix(1.0,.89+.11*sin(uTime*(.35+aSeed*.75)+aSeed*32.),uTwinkle);',
+  'float slowPulse=sin(uTime*(.34+aSeed*.87)+aSeed*32.);',
+  'float microGlint=sin(uTime*(1.35+aSeed*3.1)+aSeed*57.);',
+  'float rareFlare=pow(max(0.,sin(uTime*(.13+aSeed*.25)+aSeed*91.)),24.)*step(.974,aSeed);',
+  'float flicker=mix(1.0,clamp(.80+.16*slowPulse+.085*microGlint+.22*rareFlare,.57,1.25),uTwinkle);',
   'float rare=step(.82,aLum);',
   'float alpha=aLum*uLuminosity*flicker;',
   'alpha*=mix(step(aSeed,uDensity),1.0,rare);',
@@ -200,6 +203,35 @@ function generateBackground(n,aspect,cameraZ,fov){
  }
  return points;
 }
+
+function makeNebulaWisps(aspect,mobile,cameraZ,fov){
+ const result=[];
+ const veins=[
+  {u:.13,v:.60,z:-86,span:mobile?4:13,tilt:.23,a:'#5d8cce',b:'#9b68d2',count:mobile?250:1050},
+  {u:.50,v:.13,z:-102,span:mobile?3.7:12,tilt:-.30,a:'#7486d9',b:'#6ac0ce',count:mobile?210:950},
+  {u:.86,v:.81,z:-96,span:mobile?4:12,tilt:.45,a:'#ae7eae',b:'#688fc7',count:mobile?220:900}
+ ];
+ const ca=new THREE.Color(),cb=new THREE.Color(),mix=new THREE.Color();
+ for(const vein of veins){
+  const center=positionFromFraction([vein.u,vein.v,vein.z],cameraZ,fov,aspect);
+  ca.set(vein.a);cb.set(vein.b);
+  for(let i=0;i<vein.count;i++){
+   const t=rnd(i*29+5)*2-1;
+   const bend=Math.sin(t*3.5+vein.tilt)*vein.span*.15;
+   const spread=(rnd(i*17+6)-.5)*vein.span*.16;
+   const along=t*vein.span;
+   const x=center.x+along*.80+bend*.16-spread*vein.tilt;
+   const y=center.y+along*vein.tilt*.5+bend+spread;
+   const z=vein.z+(rnd(i*43+3)-.5)*11;
+   mix.copy(ca).lerp(cb,rnd(i*11+8));
+   const q=rnd(i*7+9);
+   result.push({x,y,z,color:'#'+mix.getHexString(),
+     lum:q>.994?.13:.008+rnd(i*13+11)*.027,
+     size:q>.98?3.1:1.2+rnd(i*47+3)*2.2,bokeh:0});
+  }
+ }
+ return result;
+}
 function generateForeground(n,aspect,cameraZ,fov){
  const points=[],tan=Math.tan(THREE.MathUtils.degToRad(fov*.5));
  for(let i=0;i<n;i++){
@@ -304,6 +336,26 @@ function addProjectStars(scene,groups,data,glowTexture,hotspots,mobile,stellarPo
  }
  return results;
 }
+
+function addBrandStars(scene,groups,data,glowTexture,hotspots,mobile,stellarPoints){
+ const results=[],parent=groups.corporate;if(!parent)return results;
+ for(const [i,brand] of (data.brands||[]).entries()){
+  const theta=2.399963*i+1.25;
+  const radius=(mobile?.88:2.0)+Math.sqrt(i+1)*(mobile?.32:.68);
+  const p=parent.position.clone().add(new THREE.Vector3(
+   Math.cos(theta)*radius,Math.sin(theta)*radius*(mobile?.70:.68),
+   Math.sin(i*1.7)*(.60+(mobile?.15:.31)*Math.sqrt(i+1))
+  ));
+  const core=addCore(scene,p,brand.featured?'#ffffff':'#cad7fb',brand.featured?.063:.038);
+  const halo=brand.featured?addHalo(scene,p,'#c2d5ff',mobile?.43:.77,.19,glowTexture):null;
+  const hit=hiddenHit(scene,p,{kind:'brand',group:'corporate',id:brand.id,brand},mobile?.30:.35);
+  hotspots.push(hit);featheredLine(scene,[parent.position,p],'#b8c9ee',brand.featured?.11:.052);
+  stellarPoints.push({x:p.x,y:p.y,z:p.z,color:'#cbdcff',lum:brand.featured?.88:.46,
+    size:brand.featured?1.8:1.25,bokeh:0});
+  results.push({brand,position:p,hit,core,halo});
+ }
+ return results;
+}
 export function makeGalaxy({aspect,mobile=false,data,cameraZ=42,fov=45,pixelRatio=1}){
  const scene=new THREE.Scene();scene.background=new THREE.Color('#010207');
  scene.fog=new THREE.FogExp2('#010207',.0032);
@@ -322,15 +374,16 @@ export function makeGalaxy({aspect,mobile=false,data,cameraZ=42,fov=45,pixelRati
   const hit=hiddenHit(scene,p,{kind:'group',group:id,id},mobile?.45:.58);
   groups[id]={position:p,core,halo,atmosphere,hit};hotspots.push(hit);
  }
- const ambientPoints=generateBackground(mobile?6500:22500,aspect,cameraZ,fov);
- const foregroundPoints=generateForeground(mobile?43:120,aspect,cameraZ,fov);
+ const ambientPoints=generateBackground(mobile?8500:28500,aspect,cameraZ,fov);
+ const foregroundPoints=generateForeground(mobile?63:154,aspect,cameraZ,fov);
+ const nebulaPoints=makeNebulaWisps(aspect,mobile,cameraZ,fov);
  const softGalaxies=[];
  const w=2*Math.tan(THREE.MathUtils.degToRad(fov/2))*cameraZ*aspect;
  const h=w/aspect;
  const galSpec=[
-  {x:.096,y:.20,z:-51,size:mobile?1.45:4.15,count:mobile?660:2300,from:'#ffe0b6',to:'#829bff'},
-  {x:.41,y:.77,z:-32,size:mobile?1.75:5.2,count:mobile?760:2800,from:'#cbaeff',to:'#6096ff'},
-  {x:.92,y:.87,z:-68,size:mobile?1.5:6.1,count:mobile?620:2500,from:'#ffe0b2',to:'#96b1ff'}
+  {x:.096,y:.20,z:-51,size:mobile?1.45:4.15,count:mobile?860:3200,from:'#ffe0b6',to:'#829bff'},
+  {x:.41,y:.77,z:-32,size:mobile?1.75:5.2,count:mobile?980:3600,from:'#cbaeff',to:'#6096ff'},
+  {x:.92,y:.87,z:-68,size:mobile?1.5:6.1,count:mobile?850:3350,from:'#ffe0b2',to:'#96b1ff'}
  ];
  for(const g of galSpec){
   const center=positionFromFraction([g.x,g.y,g.z],cameraZ,fov,aspect);
@@ -339,7 +392,7 @@ export function makeGalaxy({aspect,mobile=false,data,cameraZ=42,fov=45,pixelRati
  const dustPoints=[];
  for(const [id,obj] of Object.entries(groups)){
   const amount=mobile?(id==='visitor'?235:id==='corporate'?720:600):
-   (id==='corporate'?2900:id==='orbit'?2050:id==='visitor'?580:1720);
+   (id==='corporate'?3600:id==='orbit'?2550:id==='visitor'?760:2070);
   dustPoints.push(...constellationDust(obj.position,id,amount,mobile));
  }
  const shapePoints=[],trails=[];
@@ -395,6 +448,7 @@ export function makeGalaxy({aspect,mobile=false,data,cameraZ=42,fov=45,pixelRati
  }
  const products=addFactNodes(scene,groups,data,sharedGlow,hotspots,mobile,shapePoints);
  const projectStars=addProjectStars(scene,groups,data,sharedGlow,hotspots,mobile,shapePoints);
+ const brandStars=addBrandStars(scene,groups,data,sharedGlow,hotspots,mobile,shapePoints);
  // The supporting infrastructure forms its own identifiable micro-constellation
  // beside Orbit: Nexus and Atmosphere share one fine, slightly feathered link.
  const nexus=projectStars.find(p=>p.project.id==='project-nexus');
@@ -411,6 +465,7 @@ export function makeGalaxy({aspect,mobile=false,data,cameraZ=42,fov=45,pixelRati
  const points=[
   makePoints(ambientPoints,shader),
   makePoints(foregroundPoints,shader),
+  makePoints(nebulaPoints,shader),
   makePoints(softGalaxies,shader),
   makePoints(dustPoints,shader),
   makePoints(shapePoints,shader)
@@ -456,7 +511,7 @@ export function makeGalaxy({aspect,mobile=false,data,cameraZ=42,fov=45,pixelRati
   geos.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());sharedGlow.dispose();
  }
  configure();
- return {scene,groups,hotspots,products,projectStars,update,dispose,configure,
-  counts:{deep:ambientPoints.length,near:foregroundPoints.length,galaxies:softGalaxies.length,
-   constellations:dustPoints.length,trails:shapePoints.length,facts:products.length,projects:projectStars.length}};
+ return {scene,groups,hotspots,products,projectStars,brandStars,update,dispose,configure,
+  counts:{deep:ambientPoints.length,near:foregroundPoints.length,nebula:nebulaPoints.length,galaxies:softGalaxies.length,
+   constellations:dustPoints.length,trails:shapePoints.length,facts:products.length,projects:projectStars.length,brands:brandStars.length}};
 }
