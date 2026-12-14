@@ -22,6 +22,29 @@ V9 is independent of JL Town and previous universe versions. It renders a real 3
 - Curved 3D trails, traveling light signals, fine corporate rings and the violet Orbit polyhedron.
 - Appearance sliders for glow and density, plus focus and shimmer toggles.
 
+## Project catalogue added
+
+Each Collective now includes a scrollable project directory with a short definition, project category, development status and individual selectable cards. Project details also exist as distinct **3D stars** around their parent constellation; selecting one flies the camera toward it. Some stars glow more brightly because they are featured projects, but brightness does **not** imply launch status.
+
+The catalogue is defined in `content.js` as `window.JL_V9_DATA.projects`. It is separate from legacy résumé and case-study `facts` so the distinction between professional evidence and product concepts remains clear.
+
+Projects by division:
+- Orbit (connector, not a fifth division): 12
+- Job Collectives: 3
+- Code Collectives: 18
+- Creative Collectives: 11
+- Civic Collectives: 3
+
+**47 projects total.** The data deliberately uses conservative labels such as In development, Concept, Vision, Design work, Prototype reported, and Status to verify. Do not interpret them as independently verified live deployments or financial outcomes.
+
+The project-aware question guide now answers individual project-name queries and lists projects within a selected division. Direct, shareable links are supported, such as:
+- `?collective=code`
+- `?collective=civic`
+- `?project=project-axis`
+- `?project=project-balangayos`
+
+Only add an external project URL if its destination is known to belong to that project. Otherwise, panel actions link to the parent division.
+
 ## Controls
 Drag to orbit; scroll or pinch to zoom. Select stars or their accessible text labels. Explore resets the overview. Intro launches a guided flight with subtitles. Atmosphere opens appearance controls. The portfolio question field responds from published facts rather than a generative AI service. The contact action uses mailto:justineluisinacay@gmail.com.
 
