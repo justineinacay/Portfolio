@@ -1,0 +1,15 @@
+name = "jl-universe-chat-v5"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+AI_MODEL = "gpt-4.1-mini"
+
+[[ratelimits]]
+name = "CHAT_LIMITER"
+namespace_id = "1001"
+
+[ratelimits.simple]
+limit = 20
+period = 60
