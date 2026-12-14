@@ -17,7 +17,7 @@ const ease=t=>t*t*(3-2*t);
 const viewport=$('webgl');
 let renderer=null,camera=null,controls=null,composer=null,bloom=null,renderPass=null;
 let world=null,mobile=false,width=1,height=1,frame=0,lastFrame=0,paused=false;
-let fly=null,tour=null,settings={glow:.50,blur:true,twinkle:true},qualityReduced=false;
+let fly=null,tour=null,settings={glow:.50,density:.65,blur:true,twinkle:true},qualityReduced=false;
 let elapsed=0,slowFrames=0,lastProgress=0,avgFps=0;
 const raycaster=new THREE.Raycaster();
 const pointer=new THREE.Vector2();
@@ -77,7 +77,7 @@ function updateSettings(s){
  if(world){
   world.setGlow(s.glow);
   world.configure({dpr:renderer.getPixelRatio(),lum:.67+.45*s.glow,
-   blur:s.blur,twinkle:s.twinkle&&!reduceMotion.matches});
+   blur:s.blur,twinkle:s.twinkle&&!reduceMotion.matches,density:s.density});
  }
  if(bloom){
   bloom.strength=(mobile?.18:.30)+s.glow*(mobile?.25:.42);
@@ -165,7 +165,7 @@ function resize(){
   composer.setSize(width,height);
  }
  world?.configure({dpr:renderer.getPixelRatio(),lum:.67+.45*settings.glow,
-   blur:settings.blur,twinkle:settings.twinkle&&!reduceMotion.matches});
+   blur:settings.blur,twinkle:settings.twinkle&&!reduceMotion.matches,density:settings.density});
 }
 function updateLabels(){
  if(!world||!camera)return;
@@ -284,7 +284,7 @@ function draw(time){
    composer?.setSize(width,height);
    if(bloom)bloom.strength*=.66;
    world?.configure({dpr:renderer.getPixelRatio(),lum:.67+.45*settings.glow,
-    blur:settings.blur,twinkle:settings.twinkle&&!reduceMotion.matches});
+    blur:settings.blur,twinkle:settings.twinkle&&!reduceMotion.matches,density:settings.density});
    ui.status('Performance mode enabled to keep the universe smooth');
   }
  }
@@ -306,7 +306,7 @@ function boot(){
  window.JL_V8_DIAGNOSTICS={
   version:'V8 Three.js 0.187.0',
   status:()=>({renderer:'WebGL',fpsEstimate:Math.round(avgFps),counts:world?.counts,qualityReduced,mobile,
-   glow:settings.glow,defocus:settings.blur,twinkle:settings.twinkle,
+   glow:settings.glow,density:settings.density,defocus:settings.blur,twinkle:settings.twinkle,
    selectedStory:ui.current(),bloomEnabled:!!composer}),
   focus:id=>ui.showGroup(id),
   overview:reset
