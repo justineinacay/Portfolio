@@ -193,10 +193,13 @@ export function buildInterface(data,callbacks){
  $('closeAtmos').addEventListener('click',()=>{atmos.hidden=true;$('atmosButton').setAttribute('aria-expanded','false')});
  const updateSettings=()=>{
   const val=Number($('glowSlider').value)/100;
+  const density=Number($('densitySlider').value)/100;
   $('glowValue').textContent=Math.round(val*100)+'%';
-  callbacks.settings?.({glow:val,blur:$('depthToggle').checked,twinkle:$('twinkleToggle').checked});
+  $('densityValue').textContent=Math.round(density*100)+'%';
+  callbacks.settings?.({glow:val,density,blur:$('depthToggle').checked,twinkle:$('twinkleToggle').checked});
  };
  $('glowSlider').addEventListener('input',updateSettings);
+ $('densitySlider').addEventListener('input',updateSettings);
  $('depthToggle').addEventListener('change',updateSettings);
  $('twinkleToggle').addEventListener('change',updateSettings);
  document.addEventListener('keydown',e=>{
