@@ -1,4 +1,4 @@
-/* JL Universe V8: edit this data to update stories, statuses, and visitor-facing copy. */
+/* JL Universe V9: editable portfolio facts and a separate, carefully labeled project catalogue. */
 window.JL_V9_DATA = {
   "name": "Justine Luis Inacay",
   "role": "Marketing & Growth Strategist · Venture Builder",
@@ -269,3 +269,400 @@ window.JL_V9_DATA = {
     }
   ]
 };
+
+/* Project concepts, prototypes and delivered design work are categorized separately. */
+window.JL_V9_DATA.projects = [
+  {
+    "id": "project-nexus",
+    "group": "orbit",
+    "title": "Nexus",
+    "category": "Operations workspace",
+    "status": "In development",
+    "definition": "A shared operations workspace for The Collectives covering projects, tasks, people, time tracking and launch readiness. A commercial edition is being explored.",
+    "featured": true
+  },
+  {
+    "id": "project-constellation",
+    "group": "orbit",
+    "title": "Constellation",
+    "category": "Executive intelligence",
+    "status": "In development",
+    "definition": "A connected intelligence and coordination layer designed to help leadership understand priorities, progress and decisions.",
+    "featured": true
+  },
+  {
+    "id": "project-starmap",
+    "group": "orbit",
+    "title": "Starmap",
+    "category": "Knowledge mapping",
+    "status": "Concept",
+    "definition": "An explorable knowledge graph connecting Collectives projects, teams, people, decisions and ideas."
+  },
+  {
+    "id": "project-atmosphere-sdk",
+    "group": "orbit",
+    "title": "Atmosphere SDK",
+    "category": "Experience framework",
+    "status": "In development",
+    "definition": "A shared system for theme, animation, ambient effects, accessibility and user comfort across Collectives experiences.",
+    "featured": true
+  },
+  {
+    "id": "project-collectives-id",
+    "group": "orbit",
+    "title": "Collectives ID",
+    "category": "Digital identity",
+    "status": "In development",
+    "definition": "A proposed shared account and authentication layer across Collectives products."
+  },
+  {
+    "id": "project-collective-intelligence",
+    "group": "orbit",
+    "title": "Collective Intelligence",
+    "category": "Design standards",
+    "status": "In development",
+    "definition": "An interaction design library and guidance system for consistent product experiences."
+  },
+  {
+    "id": "project-orbit-ai",
+    "group": "orbit",
+    "title": "Orbit AI",
+    "category": "Shared AI intelligence",
+    "status": "Concept",
+    "definition": "A common intelligence layer envisioned for integrated assistants, knowledge and workflows throughout the Collectives."
+  },
+  {
+    "id": "project-twinkle",
+    "group": "orbit",
+    "title": "Twinkle",
+    "category": "Personal AI companion",
+    "status": "In development",
+    "definition": "A personal AI companion concept for daily briefings, connected research and continuing tasks."
+  },
+  {
+    "id": "project-superyouman",
+    "group": "orbit",
+    "title": "SuperYOUman",
+    "category": "Personal productivity",
+    "status": "In development",
+    "definition": "A productivity app concept that helps people turn ambitions, plans and routines into practical action.",
+    "featured": true
+  },
+  {
+    "id": "project-collective-connect",
+    "group": "orbit",
+    "title": "Collective Connect",
+    "category": "Headquarters",
+    "status": "Vision",
+    "definition": "A future physical headquarters and collaborative center for The Collectives."
+  },
+  {
+    "id": "project-collective-colleges",
+    "group": "orbit",
+    "title": "Collective Colleges",
+    "category": "Education",
+    "status": "Vision",
+    "definition": "A future learning institution for practical professional, creative and technical skills."
+  },
+  {
+    "id": "project-jl-town",
+    "group": "orbit",
+    "title": "JL Town",
+    "category": "Interactive portfolio",
+    "status": "In development",
+    "definition": "A pixel-art portfolio town where visitors explore marketing stories, tools and projects through locations, characters and quests.",
+    "featured": true
+  },
+  {
+    "id": "project-the-job-collectives",
+    "group": "job",
+    "title": "The Job Collectives",
+    "category": "Virtual assistant agency",
+    "status": "In development",
+    "definition": "A Filipino-led virtual assistant and workforce service concept for North American small and medium-sized businesses.",
+    "featured": true,
+    "url": "https://jobcollectives.github.io/home/"
+  },
+  {
+    "id": "project-recruitment-operations-portal",
+    "group": "job",
+    "title": "Recruitment Operations Portal",
+    "category": "Talent operations",
+    "status": "In development",
+    "definition": "A structured workspace for candidate management, partnerships, onboarding and recruitment workflows."
+  },
+  {
+    "id": "project-foundation-growth-engine-scale-system",
+    "group": "job",
+    "title": "Foundation, Growth Engine & Scale System",
+    "category": "Service packages",
+    "status": "In development",
+    "definition": "Three proposed service tiers, progressing from essential business support to growth and operations services."
+  },
+  {
+    "id": "project-naknak",
+    "group": "code",
+    "title": "NakNak",
+    "category": "Family care",
+    "status": "In development",
+    "definition": "A care platform concept for seniors, persons with disabilities and their families, combining emergency contacts, check-ins and medication reminders.",
+    "featured": true
+  },
+  {
+    "id": "project-axis",
+    "group": "code",
+    "title": "AXIS",
+    "category": "UI toolkit",
+    "status": "In development",
+    "definition": "A design and interaction system for polished digital interfaces, reusable components and consistent experience patterns.",
+    "featured": true
+  },
+  {
+    "id": "project-halo",
+    "group": "code",
+    "title": "HALO",
+    "category": "macOS companion",
+    "status": "In development",
+    "definition": "An ambient macOS companion near the Dock that communicates focus, rest, thinking, work and attention states.",
+    "featured": true
+  },
+  {
+    "id": "project-jelix-os",
+    "group": "code",
+    "title": "JELIX OS",
+    "category": "Personal operating system",
+    "status": "Prototype reported",
+    "definition": "A modular workspace integrating calendar, finance, kanban, notes and operational tools."
+  },
+  {
+    "id": "project-marketing-os",
+    "group": "code",
+    "title": "Marketing OS",
+    "category": "Marketing software",
+    "status": "Prototype reported",
+    "definition": "A marketing workspace for content planning, campaign copy, ad tracking and performance reporting."
+  },
+  {
+    "id": "project-tjc-business-os",
+    "group": "code",
+    "title": "TJC Business OS",
+    "category": "Business operations",
+    "status": "Prototype reported",
+    "definition": "An operations dashboard connecting management, partners and clients with structured workflows."
+  },
+  {
+    "id": "project-balay",
+    "group": "code",
+    "title": "Balay",
+    "category": "Rental management",
+    "status": "In development",
+    "definition": "An installable rental property platform for managing units, tenants and day-to-day operations."
+  },
+  {
+    "id": "project-habee",
+    "group": "code",
+    "title": "Habee",
+    "category": "Household finance",
+    "status": "Concept",
+    "definition": "A shared household finance app for bills, expenses, budgets and financial responsibilities."
+  },
+  {
+    "id": "project-focuskit",
+    "group": "code",
+    "title": "FocusKit",
+    "category": "macOS productivity",
+    "status": "Concept",
+    "definition": "A utility concept that launches relevant applications and workspaces with macOS Focus modes."
+  },
+  {
+    "id": "project-dingo",
+    "group": "code",
+    "title": "DINGO!",
+    "category": "Soundboard",
+    "status": "Concept",
+    "definition": "A macOS soundboard concept for managing and playing selected sounds."
+  },
+  {
+    "id": "project-andar",
+    "group": "code",
+    "title": "Andar",
+    "category": "Interactive prototyping",
+    "status": "Concept",
+    "definition": "A draw-to-prototype idea built around the principle: Draw it. Make it work."
+  },
+  {
+    "id": "project-melo",
+    "group": "code",
+    "title": "MELO",
+    "category": "Icon library",
+    "status": "Concept",
+    "definition": "A reusable icon and visual asset library for product designers and creators."
+  },
+  {
+    "id": "project-pasahero",
+    "group": "code",
+    "title": "Pasahero",
+    "category": "Commuter experience",
+    "status": "Concept",
+    "definition": "A game-inspired interactive commuter experience built around travel and transit."
+  },
+  {
+    "id": "project-pallo",
+    "group": "code",
+    "title": "Pallo",
+    "category": "Pickleball platform",
+    "status": "Concept",
+    "definition": "A proposed ecosystem for pickleball players, activities and communities."
+  },
+  {
+    "id": "project-diskart-e",
+    "group": "code",
+    "title": "Diskart-E",
+    "category": "Business utility ecosystem",
+    "status": "Concept",
+    "definition": "A proposed suite of practical digital tools for everyday business needs."
+  },
+  {
+    "id": "project-diskarte-sa-hapag",
+    "group": "code",
+    "title": "Diskarte sa Hapag",
+    "category": "Food business operations",
+    "status": "Concept",
+    "definition": "A restaurant and café operations module proposed within the Diskart-E ecosystem."
+  },
+  {
+    "id": "project-a-million-idea",
+    "group": "code",
+    "title": "A Million Idea",
+    "category": "Payments concept",
+    "status": "Concept",
+    "definition": "A simpler direct-biller payment website concept."
+  },
+  {
+    "id": "project-tala",
+    "group": "code",
+    "title": "Tala",
+    "category": "Meeting minutes",
+    "status": "Concept",
+    "definition": "A meeting minute-maker concept named for the Filipino word tala, meaning to note or record, with a star-inspired identity.",
+    "featured": true
+  },
+  {
+    "id": "project-prism",
+    "group": "creative",
+    "title": "PRISM",
+    "category": "Creative workspace",
+    "status": "In development",
+    "definition": "A modular creative suite concept for design studios, assets, storage, exports and integrations.",
+    "featured": true
+  },
+  {
+    "id": "project-confetti-live",
+    "group": "creative",
+    "title": "Confetti Live",
+    "category": "Interactive party games",
+    "status": "In development",
+    "definition": "An installable party toolkit with game wheels, photobooth, quizzes, timers and scoreboards.",
+    "featured": true
+  },
+  {
+    "id": "project-justsigned",
+    "group": "creative",
+    "title": "JustSigned",
+    "category": "Print and invitations",
+    "status": "In development",
+    "definition": "A design service concept for invitations, stationery, printing and digital guest experiences.",
+    "featured": true
+  },
+  {
+    "id": "project-ezam-tours-travel",
+    "group": "creative",
+    "title": "EZAM Tours & Travel",
+    "category": "Travel branding",
+    "status": "Design work",
+    "definition": "Brand identity and website work for a travel-services business, centered on Explore Further."
+  },
+  {
+    "id": "project-golden-teeth-ortho-dental-center",
+    "group": "creative",
+    "title": "Golden Teeth Ortho-Dental Center",
+    "category": "Dental clinic branding",
+    "status": "Design work",
+    "definition": "Brand and social creative work around the positioning Your smile, our golden standard."
+  },
+  {
+    "id": "project-dulce-banana-cafe",
+    "group": "creative",
+    "title": "Dulce & Banana Café",
+    "category": "Café branding",
+    "status": "In development",
+    "definition": "A café brand and online storefront concept combining visual identity and e-commerce."
+  },
+  {
+    "id": "project-knit-with-olive",
+    "group": "creative",
+    "title": "Knit with Olive",
+    "category": "Creative tutorials",
+    "status": "Concept",
+    "definition": "A craft and knitting tutorial brand for accessible creative learning."
+  },
+  {
+    "id": "project-tatayo",
+    "group": "creative",
+    "title": "TATAYO",
+    "category": "Fatherhood brand",
+    "status": "Concept",
+    "definition": "A Filipino fatherhood community and lifestyle brand concept, including a Dad Club."
+  },
+  {
+    "id": "project-getsemane",
+    "group": "creative",
+    "title": "Getsemane",
+    "category": "Brand identity",
+    "status": "Design work",
+    "definition": "A minimalist identity exploration centered on an olive-toned G monogram."
+  },
+  {
+    "id": "project-mylittleone",
+    "group": "creative",
+    "title": "MyLittleOne",
+    "category": "Family branding",
+    "status": "Design work",
+    "definition": "A family-centered visual branding project."
+  },
+  {
+    "id": "project-digital-product-shops",
+    "group": "creative",
+    "title": "Digital Product Shops",
+    "category": "Digital templates",
+    "status": "Status to verify",
+    "definition": "A digital-products direction for planners, calendars and templates across online marketplaces."
+  },
+  {
+    "id": "project-balangayos",
+    "group": "civic",
+    "title": "BalangayOS",
+    "category": "Barangay services",
+    "status": "In development",
+    "definition": "A proposed barangay operating system for resident requests, public services and local workflows. Not a deployed government platform.",
+    "featured": true
+  },
+  {
+    "id": "project-ciudados",
+    "group": "civic",
+    "title": "CiudadOS",
+    "category": "City services",
+    "status": "In development",
+    "definition": "A city-scale civic experience concept for public information, services and a more understandable view of city operations.",
+    "featured": true
+  },
+  {
+    "id": "project-lingkode",
+    "group": "civic",
+    "title": "LingKode",
+    "category": "Civic technology",
+    "status": "In development",
+    "definition": "A civic technology brand and proposed services that help residents access useful digital public services.",
+    "featured": true
+  }
+];
