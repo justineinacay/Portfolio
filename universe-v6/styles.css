@@ -69,7 +69,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #c4d6
 .anchor .star-core{position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 3px 1px #f1f4ff,0 0 8px 2px var(--star-color),0 0 21px 3px color-mix(in srgb,var(--star-color) 35%,transparent);transform:translate(-50%,-50%);transition:transform .4s var(--ui-ease)}
 .anchor:hover .star-core,.anchor:focus-visible .star-core{transform:translate(-50%,-50%) scale(1.45)}
 .anchor:hover .star-halo,.anchor:focus-visible .star-halo,.anchor.is-selected .star-halo{transform:scale(1.4);opacity:.93}
-.anchor .anchor-copy{position:absolute;left:calc(100% + 21px);top:18px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:5px;width:210px;max-width:210px;pointer-events:none;color:#e9edf8;line-height:1.35;text-shadow:0 2px 8px #000}
+.anchor .anchor-copy{position:absolute;left:calc(100% + 21px);top:18px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:5px;width:210px;max-width:210px;pointer-events:auto;color:#e9edf8;line-height:1.35;text-shadow:0 2px 8px #000}
 .anchor .anchor-title{font:750 17px/1.35 "Manrope",system-ui,sans-serif;letter-spacing:-.045em}
 .anchor .anchor-subtitle{font:400 12px/1.52 "DM Sans",system-ui,sans-serif;color:#a4adc2;max-width:180px;white-space:normal}
 .anchor[data-id="corporate"] .anchor-copy{left:calc(100% + 16px);top:14px}
