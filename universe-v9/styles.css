@@ -243,3 +243,64 @@ body.touring .story-panel{display:none!important}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+
+/* Connected products: real stars backed by a readable project directory. */
+.project-list-heading{
+  margin:12px 0 10px;
+  color:#b9c7e4;
+  font:750 9px/1.5 "Manrope",sans-serif;
+  letter-spacing:.16em;
+}
+.project-list-heading:first-child{margin-top:0}
+.project-card{
+  --project-color:#a8b8dc;
+  position:relative;
+  display:block;
+  width:100%;
+  margin:0 0 9px;
+  padding:14px 15px 13px 17px;
+  border:1px solid rgba(144,164,208,.21);
+  border-radius:11px;
+  background:rgba(18,29,52,.53);
+  color:#e8efff;
+  text-align:left;
+  transition:border-color .2s ease,background .2s ease,transform .2s ease;
+}
+.project-card::before{
+  content:"";position:absolute;left:0;top:17px;bottom:17px;width:2px;
+  border-radius:0 2px 2px 0;background:var(--project-color);
+  box-shadow:0 0 10px color-mix(in srgb,var(--project-color) 35%,transparent);
+  opacity:.65;
+}
+.project-card:hover,.project-card:focus-visible,.project-card.is-current{
+  border-color:color-mix(in srgb,var(--project-color) 63%,rgba(180,190,220,.2));
+  background:rgba(29,42,68,.84);
+}
+.project-card:hover{transform:translateY(-1px)}
+.project-card:focus-visible{outline-offset:2px}
+.project-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.project-card-top strong{font:700 12px/1.5 "Manrope",sans-serif;letter-spacing:-.01em;color:#f2f6ff}
+.project-status{
+  flex:none;max-width:125px;padding:3px 7px;border:1px solid rgba(164,179,216,.23);
+  border-radius:99px;color:#bdcce6;font:600 9px/1.4 "DM Sans",sans-serif;
+  white-space:normal;text-align:center;background:rgba(0,0,0,.18)
+}
+.project-category{display:block;margin-top:3px;color:color-mix(in srgb,var(--project-color) 72%,white);
+  font:600 10px/1.5 "DM Sans",sans-serif}
+.project-definition{
+  margin:8px 0 0;color:#b9c7df;
+  font:400 11px/1.6 "DM Sans",sans-serif;
+}
+.project-empty{font-size:11px;line-height:1.7;color:#9cabca}
+.story-related{scrollbar-gutter:stable}
+@media(max-width:800px){
+ .project-card{padding:13px 14px}
+ .project-card-top strong{font-size:11px}
+ .project-definition{font-size:10.5px}
+ .project-status{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){
+ .project-card{transition:none}
+ .project-card:hover{transform:none}
+}
