@@ -396,6 +396,18 @@ export function makeGalaxy({aspect,mobile=false,data,cameraZ=42,fov=45,pixelRati
  }
  const products=addFactNodes(scene,groups,data,sharedGlow,hotspots,mobile,shapePoints);
  const projectStars=addProjectStars(scene,groups,data,sharedGlow,hotspots,mobile,shapePoints);
+ // The supporting infrastructure forms its own identifiable micro-constellation
+ // beside Orbit: Nexus and Atmosphere share one fine, slightly feathered link.
+ const nexus=projectStars.find(p=>p.project.id==='project-nexus');
+ const atmosphere=projectStars.find(p=>p.project.id==='project-atmosphere-sdk');
+ if(nexus&&atmosphere){
+  const mid=nexus.position.clone().lerp(atmosphere.position,.5);
+  mid.z+=.35;
+  strand(scene,new THREE.CatmullRomCurve3(
+   [nexus.position.clone(),mid,atmosphere.position.clone()],false,'centripetal'
+  ),'#bfa9ff',.20,mobile?22:41,shapePoints);
+  createRing(scene,atmosphere.position,.36,'#bb9bff',.24,.20);
+ }
  const shader=stellarMaterial();
  const points=[
   makePoints(ambientPoints,shader),
