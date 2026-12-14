@@ -304,3 +304,72 @@ body.touring .story-panel{display:none!important}
  .project-card{transition:none}
  .project-card:hover{transform:none}
 }
+
+
+/* V9.1 — secondary stellar names.
+   Project labels stay intentionally much smaller than Corporate and Collectives. */
+.anchor-label{z-index:4}
+.anchor-label[data-id="corporate"] .anchor-title{
+  font-size:26px;
+  color:#f6f8ff;
+  text-shadow:0 0 12px rgba(226,235,255,.32),0 2px 15px #000;
+}
+.anchor-label[data-id="job"] .anchor-title,
+.anchor-label[data-id="code"] .anchor-title,
+.anchor-label[data-id="creative"] .anchor-title,
+.anchor-label[data-id="civic"] .anchor-title{
+  font-size:22px;
+  font-weight:500;
+  text-shadow:0 0 13px rgba(205,220,255,.20),0 2px 13px #000;
+}
+.project-label{
+  --color:#cbd7ef;
+  position:absolute;z-index:2;pointer-events:auto;
+  display:inline-flex;align-items:center;gap:7px;
+  min-height:27px;max-width:150px;
+  padding:4px 3px;border:0;border-radius:5px;background:transparent;
+  color:#aabbd7;text-shadow:0 1px 8px rgba(0,0,0,.98);
+  font:550 9px/1.2 "DM Sans",sans-serif;letter-spacing:.025em;
+  white-space:nowrap;cursor:pointer;opacity:.75;
+  transition:color .2s ease,opacity .3s ease,filter .2s ease;
+}
+.project-label::before{
+  content:"";width:3px;height:3px;flex:none;border-radius:50%;
+  background:#f7faff;
+  box-shadow:0 0 5px 1px var(--color),0 0 11px 2px color-mix(in srgb,var(--color) 28%,transparent);
+}
+.project-label:hover,.project-label:focus-visible,.project-label.in-focus{
+  color:#e9f1ff;opacity:1;
+}
+.project-label:hover::before,.project-label:focus-visible::before{
+  box-shadow:0 0 5px 2px #fff,0 0 14px 4px var(--color);
+}
+.project-label.in-focus{font-weight:600}
+.project-label[hidden]{display:none!important}
+@media(max-width:1150px){
+ .anchor-label[data-id="corporate"] .anchor-title{font-size:22px}
+ .anchor-label[data-id="job"] .anchor-title,
+ .anchor-label[data-id="code"] .anchor-title,
+ .anchor-label[data-id="creative"] .anchor-title,
+ .anchor-label[data-id="civic"] .anchor-title{font-size:19px}
+}
+@media(max-width:800px){
+ .project-label{font-size:8.5px;gap:5px;max-width:125px;opacity:.82}
+ .project-label::before{width:2.5px;height:2.5px}
+ .anchor-label[data-id="corporate"] .anchor-title{font-size:16px}
+ .anchor-label[data-id="job"] .anchor-title,
+ .anchor-label[data-id="code"] .anchor-title,
+ .anchor-label[data-id="creative"] .anchor-title,
+ .anchor-label[data-id="civic"] .anchor-title{font-size:14px}
+}
+@media(max-width:500px){
+ .project-label{font-size:8px;min-height:25px}
+ .anchor-label[data-id="corporate"] .anchor-title{font-size:12px}
+ .anchor-label[data-id="job"] .anchor-title,
+ .anchor-label[data-id="code"] .anchor-title,
+ .anchor-label[data-id="creative"] .anchor-title,
+ .anchor-label[data-id="civic"] .anchor-title{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+ .project-label{transition:none}
+}
