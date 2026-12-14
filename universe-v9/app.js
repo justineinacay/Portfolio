@@ -153,6 +153,7 @@ function updateTour(time){
  if(t>=1)stopTour();
 }
 function configureRenderer(){
+ mobile=window.innerWidth<=760;
  renderer=new THREE.WebGLRenderer({
   antialias:!matchMedia('(max-width: 760px)').matches,
   alpha:false,depth:true,stencil:false,
@@ -206,6 +207,7 @@ function refreshScene(){
 function resize(){
  if(!renderer)return;
  width=Math.max(1,stage.clientWidth);height=Math.max(1,stage.clientHeight);
+ mobile=width<=760;
  renderer.setPixelRatio(pixelRatio());renderer.setSize(width,height,false);
  camera.aspect=width/height;camera.updateProjectionMatrix();
  refreshScene();
