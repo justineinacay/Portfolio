@@ -7,7 +7,7 @@ const words=s=>plain(s).split(' ').filter(w=>w.length>2&&!stopwords.has(w));
 
 export function buildInterface(data,callbacks){
  const groups=Object.fromEntries(data.groups.map(g=>[g.id,g]));
- const labels=new Map(),projectLabels=new Map(),seen=new Set();
+ const labels=new Map(),projectLabels=new Map(),brandLabels=new Map(),seen=new Set();
  let open=null,chatOpen=false,lastFocus=null,touring=false;
  const ids=data.anchorOrder;
  const safeText=(parent,tag,value,cls)=>{
@@ -48,6 +48,14 @@ export function buildInterface(data,callbacks){
   el.addEventListener('click',()=>showProject(project,el));
   $('labels').appendChild(el);
   projectLabels.set(project.id,el);
+ }
+
+ for(const brand of (data.brands||[])){
+  const el=document.createElement('button');el.type='button';el.className='brand-label';el.hidden=true;
+  el.textContent=brand.title;el.title=brand.role;el.dataset.brand=brand.id;
+  el.setAttribute('aria-label','Explore corporate brand '+brand.title);
+  el.addEventListener('click',()=>showBrand(brand,el));
+  $('labels').appendChild(el);brandLabels.set(brand.id,el);
  }
  for(const id of ids){
   const el=document.createElement('button');el.type='button';el.title=groups[id].title;
@@ -120,6 +128,29 @@ export function buildInterface(data,callbacks){
    occupied.push(rect);
   }
  }
+
+ function placeBrandLabels(items,width,height,focusedGroup,anchors=[]){
+  const curated=new Set(['brand-kovatron','brand-chainsmoker','brand-remoteline','brand-suzuki']);
+  const mobile=width<760;
+  const occupied=anchors.filter(a=>a.visible).map(a=>({x:a.x-40,y:a.y-28,w:mobile?105:170,h:56}));
+  for(const item of items){
+   const label=brandLabels.get(item.id);if(!label)continue;
+   const show=focusedGroup==='corporate'||(!mobile&&curated.has(item.id));
+   if(!show||!item.visible||item.x<30||item.x>width-30||item.y<90||item.y>height-(mobile?160:110)){
+    label.hidden=true;continue;
+   }
+   const left=item.x>width*.34;
+   const w=Math.min(160,Math.max(50,item.title.length*(mobile?4.8:5.3)+14));
+   const rect={x:left?item.x-w-15:item.x+13,y:item.y-12,w,h:26};
+   if(occupied.some(o=>rect.x<o.x+o.w+5&&rect.x+rect.w+5>o.x&&rect.y<o.y+o.h+5&&rect.y+rect.h+5>o.y)){
+    label.hidden=true;continue;
+   }
+   label.hidden=false;label.style.left=item.x+'px';label.style.top=item.y+'px';
+   label.style.transform=left?'translate(calc(-100% - 13px),-50%)':'translate(13px,-50%)';
+   label.classList.toggle('in-focus',focusedGroup==='corporate');
+   occupied.push(rect);
+  }
+ }
  function closeStory(restore=true){
   if($('storyPanel').hidden)return;
   $('storyPanel').hidden=true;open=null;
@@ -132,8 +163,27 @@ export function buildInterface(data,callbacks){
   if(id==='visitor')return {url:'mailto:'+data.email+'?subject=Discuss%20a%20project',title:'Discuss a project'};
   return {url:'../portfolio.html',title:'View professional portfolio'};
  }
- function renderRelated(facts=[],projects=[],active=null){
+ function renderRelated(facts=[],projects=[],active=null,brands=[]){
   const container=$('panelFacts');container.replaceChildren();
+
+  if(brands.length){
+   const head=safeText(container,'div','BRANDS & ORGANIZATIONS  ·  '+brands.length,'project-list-heading');
+   head.setAttribute('role','heading');head.setAttribute('aria-level','3');
+   const list=document.createElement('div');list.className='brand-card-list';
+   for(const brand of brands){
+    const button=document.createElement('button');button.type='button';button.className='brand-card';
+    if(brand.id===active)button.classList.add('is-current');
+    safeText(button,'span',brand.title.slice(0,1),'brand-card-initial');
+    const copy=safeText(button,'span','','brand-card-copy');
+    safeText(copy,'strong',brand.title);
+    safeText(copy,'small',brand.role+' · '+brand.period);
+    button.title=brand.description;
+    button.addEventListener('click',()=>showBrand(brand,button));
+    list.appendChild(button);
+   }
+   container.appendChild(list);
+  }
+
   const sorted=[...projects].sort((a,b)=>Number(!!b.featured)-Number(!!a.featured)||a.title.localeCompare(b.title));
   if(sorted.length){
    const heading=safeText(container,'div','PROJECTS  ·  '+sorted.length,'project-list-heading');
@@ -163,7 +213,7 @@ export function buildInterface(data,callbacks){
     container.appendChild(card);
    }
   }
-  if(!sorted.length&&!facts.length){
+  if(!sorted.length&&!facts.length&&!brands.length){
    const p=safeText(container,'p','A new collaboration could become the next star. Start a conversation to learn more.');
    p.className='project-empty';
   }
@@ -185,7 +235,7 @@ export function buildInterface(data,callbacks){
   const projects=(data.projects||[]).filter(p=>p.group===id);
   const facts=data.facts.filter(f=>g.factGroups?.includes(f.group) &&
     !projects.some(p=>plain(p.title)===plain(f.title)));
-  renderRelated(facts,projects);
+  renderRelated(facts,projects,null,id==='corporate'?(data.brands||[]):[]);
   const link=linkFor(id),a=$('panelLink');
   a.href=link.url;a.replaceChildren(document.createTextNode(link.title+' '));
   const arrow=safeText(a,'span','↗');arrow.setAttribute('aria-hidden','true');
@@ -214,6 +264,28 @@ export function buildInterface(data,callbacks){
   callbacks.focusFact?.(f.id,id);
   $('closeStory').focus({preventScroll:true});
   $('liveStatus').textContent='Opened '+f.title;
+ }
+
+ function showBrand(brand,source){
+  if(touring)callbacks.stopTour?.();
+  closeChat(false);
+  lastFocus=source||document.activeElement;open=brand.id;seen.add('corporate');progress();
+  const panel=$('storyPanel');panel.hidden=false;
+  $('panelKicker').textContent='CORPORATE / BRAND EXPERIENCE';
+  $('panelStatus').textContent=brand.period;
+  $('panelTitle').textContent=brand.title;
+  $('panelSubtitle').textContent=brand.role;
+  $('panelSummary').textContent=brand.description;
+  panel.style.setProperty('--story-color','#d2e2ff');
+  panel.querySelector('.story-orb').style.setProperty('--star-color','#d2e2ff');
+  renderRelated([],[],brand.id,(data.brands||[]).filter(b=>b.id!==brand.id));
+  const link=$('panelLink');link.href='../experience.html';
+  link.replaceChildren(document.createTextNode('View professional experience '));
+  const glyph=safeText(link,'span','↗');glyph.setAttribute('aria-hidden','true');
+  labels.forEach((el,key)=>el.classList.toggle('selected',key==='corporate'));
+  callbacks.focusBrand?.(brand.id,'corporate');
+  $('closeStory').focus({preventScroll:true});
+  $('liveStatus').textContent='Opened corporate brand '+brand.title;
  }
  function showProject(p,source){
   if(touring)callbacks.stopTour?.();
@@ -274,6 +346,13 @@ export function buildInterface(data,callbacks){
    return {text:data.name+' is a marketing and growth strategist and venture builder in Metro Manila, Philippines. The Corporate galaxy maps published professional experience; Orbit connects the businesses and products being developed.',group:'corporate'};
   if(/collectives|four divisions|my ventures|the ventures|ecosystem/.test(s)&&!/\b(job|code|creative|civic)\b/.test(s))
    return {text:'The Collectives is organized into four divisions: Job (talent and workforce services), Code (software and systems), Creative (design and experiences), and Civic (public-service technology concepts). Orbit connects the four divisions; it is not a fifth.',group:'orbit'};
+  const directBrand=(data.brands||[]).find(b=>plain(b.title).length>=4&&s.includes(plain(b.title)));
+  if(directBrand)return {text:directBrand.title+' · '+directBrand.period+'\n'+directBrand.role+'\n\n'+directBrand.description,group:'corporate'};
+  if(/brands|companies|employers|clients/i.test(s)){
+   return {text:'Corporate brands and organizations in the professional portfolio:\n\n'+
+     (data.brands||[]).map(b=>b.title+' — '+b.role).join('\n')+
+     '\n\nSelect Corporate to explore each connected star.',group:'corporate'};
+  }
   const projectDivisions=['job','code','creative','civic','orbit'];
   const requested=projectDivisions.find(g=>s.includes(g));
   if(requested&&/projects|products|list|everything|all|building/.test(s)){
@@ -380,7 +459,7 @@ export function buildInterface(data,callbacks){
   }
   status(reason);
  }
- return {labels,projectLabels,placeLabel,placeProjectLabels,showGroup,showFact,showProject,closeStory,setLoaded,fallback,progress,status,setTourState,
+ return {labels,projectLabels,brandLabels,placeLabel,placeProjectLabels,placeBrandLabels,showGroup,showFact,showProject,showBrand,closeStory,setLoaded,fallback,progress,status,setTourState,
    setTourBeat:(text,chapter)=>{$('narrationLine').textContent=text;$('narrationChapter').textContent=chapter},
    current:()=>open,isTouring:()=>touring};
 }
