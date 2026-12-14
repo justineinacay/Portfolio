@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#020308">
+<meta name="description" content="The JL Universe: an immersive 3D constellation connecting Justine Inacay's marketing career, the Collectives and future collaborations.">
+<title>The JL Universe — Into the Starlight</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./styles.css?v=1">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#explore">Skip 3D animation and explore the portfolio</a>
+<div id="shell" class="shell">
+ <div id="stage" class="stage" aria-label="3D universe with connected career and venture stars">
+   <div id="webgl" class="webgl"></div>
+   <div class="vignette" aria-hidden="true"></div>
+   <div id="labels" class="labels" aria-label="Constellation stories"></div>
+   <div id="loading" class="loading" role="status"><span class="loading-core"></span><span>Arranging the stars</span></div>
+   <div id="fallback" class="fallback" hidden role="status">
+     <p>3D rendering is unavailable in this browser. You can still explore every story.</p>
+     <div id="fallbackNav" class="fallback-nav"></div>
+   </div>
+ </div>
+
+ <header class="header">
+   <div class="header-left">
+     <a href="../portfolio.html" class="wordmark" aria-label="Go to Justine Inacay portfolio">
+       <img src="../jl-town/assets/buildings/JL_Town_Buildings/Official_JL_Monogram_Transparent.png" alt="" width="28" height="28">
+       <span>JL <em>UNIVERSE</em></span>
+     </a>
+     <span class="nav-label">Explore</span>
+   </div>
+   <div class="journey" aria-label="Seven discoverable story constellations">
+     <div id="progressDots" class="progress-dots"></div>
+     <span id="progressLabel">0 of 7 stories</span>
+   </div>
+   <div class="header-right">
+     <button id="tourButton" class="ghost-button" type="button"><span class="icon-small">✦</span> Guided flight</button>
+     <button id="resetButton" class="ghost-button" type="button">Overview</button>
+     <button id="atmosButton" class="icon-button" type="button" aria-expanded="false" aria-controls="atmosPanel" aria-label="Open universe visual settings">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="#020308"/><circle cx="15" cy="17" r="3" fill="#020308"/></svg>
+     </button>
+   </div>
+ </header>
+
+ <main id="explore" class="explore" tabindex="-1" aria-label="Explore Justine's universe">
+   <div id="atmosPanel" class="atmos-panel" hidden>
+     <div class="atmos-top"><strong>Starlight</strong><button id="closeAtmos" type="button" aria-label="Close starlight settings">×</button></div>
+     <label for="glowSlider">Glow intensity <output id="glowValue">50%</output></label>
+     <input id="glowSlider" type="range" min="0" max="100" step="5" value="50">
+     <label class="atmos-check"><input id="depthToggle" type="checkbox" checked> Cinematic depth of field</label>
+     <label class="atmos-check"><input id="twinkleToggle" type="checkbox" checked> Subtle stellar shimmer</label>
+     <p>Sharp stars remain crisp; only rare luminous stars bloom.</p>
+   </div>
+   <div id="focusHint" class="focus-hint" aria-live="polite">SELECT A STAR TO DISCOVER ITS STORY</div>
+   <div class="corner-key" aria-hidden="true">DRAG TO ORBIT <span>·</span> SCROLL TO ZOOM <span>·</span> SELECT TO DISCOVER</div>
+   <div class="zoom-controls" aria-label="Camera controls">
+      <button id="zoomIn" type="button" aria-label="Zoom in">+</button>
+      <button id="zoomOut" type="button" aria-label="Zoom out">−</button>
+   </div>
+ </main>
+
+ <aside id="storyPanel" class="story-panel" hidden role="dialog" aria-modal="false" aria-labelledby="panelTitle">
+   <div class="story-top"><span id="panelKicker">A STORY IN THE UNIVERSE</span><button id="closeStory" class="close-button" type="button" aria-label="Close story">×</button></div>
+   <div class="story-orb" aria-hidden="true"><span class="story-orb-core"></span><span class="story-ring story-ring-one"></span><span class="story-ring story-ring-two"></span></div>
+   <span class="status-pill" id="panelStatus">THE FOUNDATION</span>
+   <h1 id="panelTitle">Corporate</h1>
+   <p id="panelSubtitle" class="panel-subtitle"></p>
+   <p id="panelSummary" class="panel-summary"></p>
+   <div class="story-resources">
+     <span>RELATED STORIES</span>
+     <div id="panelFacts" class="panel-facts"></div>
+   </div>
+   <div class="story-bottom">
+      <a id="panelLink" href="../portfolio.html" class="panel-link">View portfolio <span aria-hidden="true">↗</span></a>
+   </div>
+ </aside>
+
+ <div id="narration" class="narration" hidden aria-live="polite">
+   <span id="narrationChapter">THE JL UNIVERSE</span><p id="narrationLine"></p>
+   <button id="skipTour" type="button">Skip guided flight</button>
+ </div>
+
+ <div id="chatPanel" class="chat-panel" hidden role="dialog" aria-modal="false" aria-labelledby="chatTitle">
+   <div class="chat-heading"><div class="assistant-icon" aria-hidden="true">✦</div><div><strong id="chatTitle">Ask JL Universe</strong><small>Answers from published portfolio content</small></div><button id="closeChat" class="close-button" type="button" aria-label="Close chat">×</button></div>
+   <div id="chatMessages" class="chat-messages" role="log" aria-live="polite"></div>
+   <div class="chat-disclaimer">This is a source-backed portfolio guide, not a live generative AI service.</div>
+ </div>
+
+ <footer class="bottom-ui">
+   <form id="chatForm" class="chat-input" autocomplete="off">
+     <span aria-hidden="true" class="chat-spark">✦</span>
+     <label for="chatQuestion" class="sr-only">Ask a question about Justine's career or ventures</label>
+     <input id="chatQuestion" name="question" type="text" maxlength="400" placeholder="Ask about my work, projects, or ideas…" required>
+     <button id="chatSend" type="submit" aria-label="Ask question"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+   </form>
+   <div class="prompt-row">
+     <button type="button" data-prompt="What marketing results has Justine achieved?">Marketing results</button>
+     <button type="button" data-group="orbit">The Collectives</button>
+     <button type="button" data-group="code">Software & products</button>
+     <a href="mailto:justineluisinacay@gmail.com?subject=Discuss%20a%20project">Discuss a project</a>
+   </div>
+ </footer>
+ <div id="liveStatus" class="sr-only" aria-live="polite"></div>
+</div>
+<script src="./content.js?v=1"></script>
+<script type="module" src="./universe.js?v=1"></script>
+</body>
+</html>
