@@ -5,8 +5,8 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { makeGalaxy } from './galaxy.js?v=1';
-import { buildInterface } from './ui.js?v=3';
+import { makeGalaxy } from './galaxy.js?v=2';
+import { buildInterface } from './ui.js?v=4';
 
 const $=id=>document.getElementById(id);
 const data=window.JL_V9_DATA;
@@ -321,6 +321,11 @@ function frameStep(time){
  if(!loaded){
   loaded=true;window.JL_V9_READY=true;
   $('fallback').hidden=true;ui.setLoaded();
+  const params=new URLSearchParams(location.search);
+  const project=(data.projects||[]).find(p=>p.id===params.get('project'));
+  const collective=params.get('collective');
+  if(project)ui.showProject(project);
+  else if(data.groups.some(g=>g.id===collective))ui.showGroup(collective);
  }
  avgFPS=avgFPS?avgFPS*.975+(1/dt)*.025:1/dt;
  if(dt>.028)lowFrames++;else lowFrames=Math.max(0,lowFrames-2);
