@@ -7,7 +7,9 @@ const words=s=>plain(s).split(' ').filter(w=>w.length>2&&!stopwords.has(w));
 
 export function buildInterface(data,callbacks){
  const groups=Object.fromEntries(data.groups.map(g=>[g.id,g]));
- const labels=new Map(),projectLabels=new Map(),brandLabels=new Map(),seen=new Set();
+ let priorDiscoveries=[];
+ try{const saved=JSON.parse(localStorage.getItem('jl-universe-v11-passport')||'[]');if(Array.isArray(saved))priorDiscoveries=saved.filter(x=>data.anchorOrder.includes(x))}catch(_){}
+ const labels=new Map(),projectLabels=new Map(),brandLabels=new Map(),seen=new Set(priorDiscoveries);
  let open=null,chatOpen=false,lastFocus=null,touring=false;
  const ids=data.anchorOrder;
  const safeText=(parent,tag,value,cls)=>{
@@ -67,6 +69,8 @@ export function buildInterface(data,callbacks){
  function progress(){
   $('progressLabel').textContent=seen.size+' of '+ids.length+' stories';
   for(const b of $('progressDots').children)b.classList.toggle('seen',seen.has(b.dataset.id));
+  try{localStorage.setItem('jl-universe-v11-passport',JSON.stringify([...seen]))}catch(_){}
+  document.dispatchEvent(new CustomEvent('jl:progress',{detail:{seen:[...seen],total:ids.length,current:open}}));
  }
  function placeLabel(id,x,y,visible,w,h){
   const el=labels.get(id);if(!el)return;
@@ -218,7 +222,7 @@ export function buildInterface(data,callbacks){
    p.className='project-empty';
   }
  }
- function showGroup(id,source){
+ function showGroup(id,source,skipFocus=false){
   if(touring)callbacks.stopTour?.();
   const g=groups[id];if(!g)return;
   closeChat(false);
@@ -240,7 +244,7 @@ export function buildInterface(data,callbacks){
   a.href=link.url;a.replaceChildren(document.createTextNode(link.title+' '));
   const arrow=safeText(a,'span','↗');arrow.setAttribute('aria-hidden','true');
   labels.forEach((el,key)=>el.classList.toggle('selected',key===id));
-  callbacks.focus?.(id);
+  if(!skipFocus)callbacks.focus?.(id);
   $('closeStory').focus({preventScroll:true});
   $('liveStatus').textContent='Opened '+g.title+' portfolio story';
  }
@@ -448,6 +452,7 @@ export function buildInterface(data,callbacks){
   document.body.classList.toggle('touring',value);
  }
  function setLoaded(){
+  progress();
   $('loading').hidden=true;
   $('focusHint').classList.add('show');setTimeout(()=>$('focusHint').classList.remove('show'),4500);
  }
