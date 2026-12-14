@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>The JL Universe: Step inside my mind</title>
+<title>JL Universe V5 | Curiosity Has a Shape — Justine Inacay</title>
 <meta name="claude:search" content="Cinematic 3D interactive portfolio of Justine Luis Inacay, a Philippine marketing manager and venture builder. His portrait forms from stars, becomes a mind and then a galaxy: a corporate career chain, and four Collectives (Job, Code, Creative, Civic) joined by Orbit. Visitors fly around and open each star.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
@@ -41,17 +41,35 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 @media(max-width:760px){#card{left:3vw;right:3vw;top:auto;bottom:calc(3vh + env(safe-area-inset-bottom,0px));width:auto;transform:translateY(20px)}#card.open{transform:none}#sub{bottom:20vh}}
 </style>
+<link rel="stylesheet" href="v5.css?v=1">
 </head>
 <body>
 <canvas id="c" aria-label="Interactive 3D universe of Justine Luis Inacay’s work"></canvas>
-<div id="brand" class="ui">JL</div>
+<a id="brand" class="ui" href="../portfolio.html" aria-label="Open Justine Inacay portfolio"><b>JL</b><span class="brand-rule"></span><span>UNIVERSE</span></a>
 <div id="top" class="ui"><button class="sm" id="snd" type="button">Sound on</button><button class="sm" id="skip" type="button" hidden>Skip story</button><button class="sm" id="replay" type="button" hidden>Replay story</button></div>
 <div id="sub" class="ui" aria-live="polite"></div>
+<div id="filmHud" class="ui" hidden aria-label="Film progress"><span>JL UNIVERSE <i>·</i> FOUR CHAPTERS</span><span><b id="filmSeconds">00</b> / 45S</span><div class="film-track"><span id="filmProgress"></span></div></div>
 <div id="dock" class="ui"><div id="chips"></div><div id="hint">Drag to look around. Select a star to read its story.</div></div>
 <aside id="card" class="ui" role="dialog"><span class="tag"></span><h3></h3><p></p><div class="lk"></div><button class="sm" id="ls" type="button">Listen</button> <button class="sm" id="cx" type="button">Close</button></aside>
-<div id="gate" class="ui"><p style="color:var(--gold);font-weight:600;margin:0">The JL Universe</p><h1>Every star here is a decision.</h1><p>A chart of the work I’ve done, the results behind it, and the worlds I’m building. About a minute. Best with sound.</p><button class="btn" id="go" type="button">Begin the chart</button><div class="alt"><button id="gq" type="button">Begin without sound</button><button id="gx" type="button">Skip to the universe</button></div></div>
+<div id="loadWarning" role="alert" hidden style="position:fixed;z-index:99;top:82px;left:15px;right:15px;padding:15px;background:#101c38;color:white;border:1px solid #9eb3ef;border-radius:12px;font:14px system-ui">The 3D library could not load. <a href="../portfolio.html" style="color:#ccd8ff;text-decoration:underline">Open the professional portfolio</a>.</div>
+<div id="gate" class="ui" role="region" aria-labelledby="gateTitle">
+ <div class="gate-content">
+  <div class="gate-eyebrow"><span class="signal-dot"></span> THE JL UNIVERSE <span class="slash">/</span> AN INTERACTIVE STORY</div>
+  <p class="gate-chapter">01 / THE SPARK</p>
+  <h1 id="gateTitle"><span>Curiosity</span><span>has a shape.</span><em>This is mine.</em></h1>
+  <p class="gate-description">I'm <strong>Justine Inacay</strong> — a marketing strategist and venture builder. Follow one idea as it becomes work, results, and the worlds I'm building.</p>
+  <div class="gate-actions">
+   <button id="go" class="primary-action" type="button"><span class="button-spark"></span>Follow the spark <span aria-hidden="true">↗</span></button>
+   <button id="gx" class="secondary-action" type="button">Explore the universe <span aria-hidden="true">↗</span></button>
+  </div>
+  <button id="gq" class="quiet-action" type="button">Experience without sound</button>
+  <p class="gate-note">45 SECONDS · SUBTITLED · SKIPPABLE</p>
+ </div>
+ <button id="gateSeed" class="gate-seed" type="button" aria-label="Begin Justine's story by following the single spark"><span class="orbit"></span><span class="core"></span><span class="seed-caption"><b>THE SPARK</b><small>One idea can change everything.</small></span></button>
+ <div class="gate-footer"><span>JUSTINE LUIS INACAY</span><span>MARKETING · GROWTH · VENTURES</span><span>PHILIPPINES / WORLDWIDE</span></div>
+</div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="document.getElementById('loadWarning').hidden=false"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s),V3=a=>new THREE.Vector3(...a),mob=innerWidth<760,calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
