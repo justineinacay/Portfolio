@@ -44,6 +44,24 @@ All portfolio story records and division summaries are in `content.js`. Keep sta
 The four files can be committed directly to `universe-v6/` in the existing GitHub Pages repository. No build tools required. Preview:
 https://justineinacay.github.io/Portfolio/universe-v6/
 
+## V7 celestial-lighting pass
+
+The V6 page now uses `stellar-atmosphere-v7.js`, a two-layer Canvas renderer beneath the existing portrait morph and SVG constellation atlas.
+
+- Approximately 1,420 distant points and 350 middle-distance points on desktop, in addition to concentrated supporting particles attached to Corporate, Orbit, the four Collectives and the visitor's star.
+- Dense regions use spiral/filament sampling with a heavily weighted luminosity distribution, so most points remain extremely faint and only rare stars get bright optical cores.
+- Rare bright stars receive tight cached halos and short diffraction spikes, rather than broad blurry light blobs.
+- Distant stars have mild parallax while supporting particles follow their associated real story anchors.
+- Thin connecting routes now carry both a traveling core and a subdued light aura.
+- Mobile uses fewer points, capped pixel density, and a smaller glow treatment.
+- Reduced motion stops twinkling and animated lighting; the atlas remains usable.
+
+**Inspect the new sky directly:** https://justineinacay.github.io/Portfolio/universe-v6/?explore=1
+
+**Play the film:** https://justineinacay.github.io/Portfolio/universe-v6/?film=1
+
+These changes improve visual depth and star-light composition. They do not convert the map into a fully volumetric 3D star simulation; full 3D camera and GPU-selective bloom remain a separate production milestone.
+
 ## Quality and limitations
 
 Source syntax, data wiring, 8,000 portrait points, film beats and static paths have been checked. **Live GPU/browser screenshot testing and frame-rate measurement were not possible in the authoring environment.** The film uses a persistent 8,000-point WebGL2 particle renderer (4,000 on mobile) with a Canvas2D fallback. The constellation world uses smooth 2.5D camera pan/zoom; this is not yet a full Three.js depth-based spline flight or a verified Kerago-level production rendering. Text answer quality is limited to the published portfolio facts; questions outside the data are answered with an explicit uncertainty disclaimer.
