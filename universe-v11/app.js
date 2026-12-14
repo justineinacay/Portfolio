@@ -25,7 +25,7 @@ let renderer=null,camera=null,controls=null,composer=null,bloom=null,galaxy=null
 let width=1,height=1,mobile=false,frame=0,lastTime=0,paused=false,loaded=false;
 let fly=null,tour=null,resizeTimer=0,lowFrames=0,avgFPS=0,qualityReduced=false;
 let audio=null,audioOn=false;
-let settings={glow:.60,density:.73,blur:true,twinkle:true};
+let settings={glow:.60,density:.73,blur:true,twinkle:true,core:true,performance:false};
 const camDrag={x:0,y:0,active:false};
 const narrations={
  corporate:['THE FOUNDATION','The experience that shaped my approach to marketing and growth.'],
@@ -42,6 +42,7 @@ function pixelRatio(){return Math.min(window.devicePixelRatio||1,qualityReduced?
 function applySettings(s){
  settings={...settings,...s};
  if(galaxy){
+  galaxy.setCoreVisible?.(settings.core);
   galaxy.configure({
    glow:settings.glow,density:settings.density,blur:settings.blur,
    motion:settings.twinkle&&!reduceMotion.matches,
@@ -50,7 +51,7 @@ function applySettings(s){
   });
  }
  if(bloom){
-  bloom.strength=(mobile?.16:.23)+(mobile?.30:.52)*settings.glow;
+  bloom.strength=(mobile?.16:.23)+(mobile?.30:.52)*settings.glow*(settings.performance?.68:1);
   bloom.threshold=.90;
   bloom.radius=.17;
  }
@@ -366,6 +367,7 @@ function frameStep(time){
   if(brand)ui.showBrand(brand);
   else if(project)ui.showProject(project);
   else if(data.groups.some(g=>g.id===collective))ui.showGroup(collective);
+  else if(width>=1180 && !new URLSearchParams(location.search).has('tour'))ui.showGroup('corporate',null,true);
  }
  avgFPS=avgFPS?avgFPS*.975+(1/dt)*.025:1/dt;
  if(dt>.028)lowFrames++;else lowFrames=Math.max(0,lowFrames-2);
@@ -409,6 +411,7 @@ function start(){
    depthOfField:settings.blur,selected:ui.current(),mobile
   }),
   focus:id=>ui.showGroup(id),
+  setAppearance:s=>applySettings(s),
   overview
  };
  if(new URLSearchParams(location.search).get('tour')==='1'&&!reduceMotion.matches)
