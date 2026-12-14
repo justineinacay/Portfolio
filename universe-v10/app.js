@@ -90,6 +90,14 @@ function focusProject(id,group){
  const p=star.position;
  flyTo(p.clone().add(new THREE.Vector3(mobile?.15:2.15,.35,mobile?10.7:11.8)),p,1200);
 }
+function focusBrand(id,group){
+ if(!galaxy)return;
+ const star=galaxy.brandStars?.find(item=>item.brand.id===id);
+ if(!star){focusGroup(group);return}
+ if(tour)stopTour(false);
+ const p=star.position;
+ flyTo(p.clone().add(new THREE.Vector3(mobile?.13:1.95,.25,mobile?10.6:11.7)),p,1200);
+}
 function overview(){
  if(tour)stopTour(false);
  ui.closeStory(false);
@@ -132,6 +140,12 @@ function renderLabelPositions(){
   });
  }
  ui.placeProjectLabels(projected,width,height,focusedGroup,anchorPixels);
+ const brandProjected=(galaxy.brandStars||[]).map(star=>{
+  const p=star.position.clone().project(camera);
+  return {id:star.brand.id,title:star.brand.title,x:(p.x+1)*.5*width,
+   y:(1-p.y)*.5*height,visible:p.z>=-1&&p.z<=1&&p.x>=-1&&p.x<=1&&p.y>=-1&&p.y<=1};
+ });
+ ui.placeBrandLabels(brandProjected,width,height,focusedGroup,anchorPixels);
 }
 function updateFly(time){
  if(!fly)return;
@@ -261,6 +275,7 @@ function identifyStar(x,y){
  if(hit.kind==='group')ui.showGroup(hit.group,renderer.domElement);
  else if(hit.kind==='fact')ui.showFact(hit.fact,renderer.domElement);
  else if(hit.kind==='project')ui.showProject(hit.project,renderer.domElement);
+ else if(hit.kind==='brand')ui.showBrand(hit.brand,renderer.domElement);
 }
 function interaction(){
  const el=renderer.domElement;
@@ -312,7 +327,7 @@ function toggleFullscreen(){
  }catch(error){ui.status('Fullscreen is not supported by this browser')}
 }
 const ui=buildInterface(data,{
- focus:focusGroup,focusFact,focusProject,reset:overview,zoom,tour:startTour,stopTour,settings:applySettings
+ focus:focusGroup,focusFact,focusProject,focusBrand,reset:overview,zoom,tour:startTour,stopTour,settings:applySettings
 });
 function frameStep(time){
  if(paused){frame=0;return}
@@ -346,8 +361,10 @@ function frameStep(time){
   $('fallback').hidden=true;ui.setLoaded();
   const params=new URLSearchParams(location.search);
   const project=(data.projects||[]).find(p=>p.id===params.get('project'));
+  const brand=(data.brands||[]).find(b=>b.id===params.get('brand'));
   const collective=params.get('collective');
-  if(project)ui.showProject(project);
+  if(brand)ui.showBrand(brand);
+  else if(project)ui.showProject(project);
   else if(data.groups.some(g=>g.id===collective))ui.showGroup(collective);
  }
  avgFPS=avgFPS?avgFPS*.975+(1/dt)*.025:1/dt;
