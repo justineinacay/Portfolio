@@ -41,7 +41,7 @@ export function buildInterface(data,callbacks){
   el.hidden=!visible;
   if(!visible)return;
   el.style.left=x+'px';el.style.top=y+'px';
-  const flipped=x>w*.67;
+  const flipped=x>w*(w<800?.60:.82);
   el.style.flexDirection=flipped?'row-reverse':'row';
   el.style.textAlign=flipped?'right':'left';
   el.style.transform=flipped?'translate(calc(-100% + 11px),-50%)':'translate(-11px,-50%)';
