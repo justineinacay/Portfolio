@@ -79,3 +79,6 @@
 @media(max-width:390px){#gate h1{font-size:clamp(40px,11.8vw,53px)}#gate .gate-chapter{margin-top:31px}#gate .gate-description{font-size:12px}#gate .gate-footer{font-size:7px}}
 @media(max-width:760px) and (max-height:690px){#gate{justify-content:flex-end;padding-top:65px;padding-bottom:71px}#gate h1{font-size:clamp(37px,10vw,59px)}#gate .gate-chapter{margin-top:8px}#gate .gate-description{margin-top:11px}#gate .gate-actions{margin-top:12px}#gate .gate-note{display:none}.gate-seed,#gate .gate-footer{display:none}}
 @media(prefers-reduced-motion:reduce){#gate *,#gate,.gate-seed::before,.gate-seed .orbit{animation:none!important;transition:none!important}}
+
+#brand img{display:block;width:30px;height:30px;object-fit:contain;filter:drop-shadow(0 0 10px rgba(172,192,255,.16))}
+@media(max-width:760px){#brand img{width:27px;height:27px}}
