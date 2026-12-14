@@ -273,3 +273,99 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #c4d6
  .cinema-particles{transition:none!important}
  #spaceSvg,.anchor-layer,.bottom-ui,.map-controls,.story-counter,.map-help{transition:none!important}
 }
+
+/* V7 / CELESTIAL OPTICS — light should have rarity, spatial falloff and sharp cores. */
+.cluster-atmosphere{
+  display:block;position:absolute;inset:0;width:100%;height:100%;z-index:2;
+  pointer-events:none;mix-blend-mode:screen;
+  opacity:.97;transition:opacity 1.45s cubic-bezier(.22,1,.36,1);
+}
+#spaceSvg{z-index:4;mix-blend-mode:screen}
+.anchor-layer{z-index:7}
+#spaceBackdrop{mix-blend-mode:screen}
+.anchor{isolation:isolate}
+.anchor .star-halo{
+  inset:-11px;
+  background:radial-gradient(circle,
+    rgba(255,255,255,.52) 0%,
+    color-mix(in srgb,var(--star-color) 60%,transparent) 8%,
+    color-mix(in srgb,var(--star-color) 21%,transparent) 17%,
+    color-mix(in srgb,var(--star-color) 3%,transparent) 38%,
+    transparent 68%);
+  opacity:.88;
+}
+.anchor .star-halo::before{
+  content:"";position:absolute;inset:-45px;pointer-events:none;border-radius:50%;
+  background:radial-gradient(circle,
+    color-mix(in srgb,var(--star-color) 10%,transparent) 0%,
+    color-mix(in srgb,var(--star-color) 3%,transparent) 28%,
+    transparent 70%);
+}
+.anchor .star-halo::after{
+  content:"";position:absolute;inset:16px;
+  background:
+    linear-gradient(90deg,transparent,rgba(243,247,255,.40) 49.1%,#fff 50%,rgba(243,247,255,.40) 50.9%,transparent),
+    linear-gradient(0deg,transparent,rgba(243,247,255,.34) 49.1%,#fff 50%,rgba(243,247,255,.34) 50.9%,transparent);
+  filter:drop-shadow(0 0 4px var(--star-color));
+  opacity:.62;
+}
+.anchor .star-core{
+  background:#fff;width:4px;height:4px;
+  box-shadow:
+    0 0 1px 1px #fff,
+    0 0 6px 2px rgba(244,248,255,.8),
+    0 0 12px 3px color-mix(in srgb,var(--star-color) 78%,transparent),
+    0 0 30px 7px color-mix(in srgb,var(--star-color) 24%,transparent);
+}
+.anchor[data-id="corporate"] .star-core{
+  width:5px;height:5px;
+  box-shadow:0 0 2px 1px #fff,0 0 9px 3px #e1eaff,0 0 25px 6px #acbfffa3,0 0 60px 12px #a9beff24;
+}
+.anchor[data-id="orbit"] .star-core{
+  width:5px;height:5px;
+  box-shadow:0 0 2px 1px #fff,0 0 9px 3px #cfbeff,0 0 26px 7px #8b51f59e,0 0 70px 17px #8b51f527;
+}
+.anchor[data-id="visitor"] .star-core{
+  width:6px;height:6px;
+  box-shadow:0 0 2px 1px #fff,0 0 10px 4px #b7d0ff,0 0 35px 10px #4f93ffb8,0 0 92px 22px #3b75ff29;
+}
+.anchor[data-id="visitor"] .star-halo{
+  background:radial-gradient(circle,
+    rgba(255,255,255,.85) 0%,
+    #b4caff7b 9%,#4187ff29 25%,transparent 69%);
+}
+.anchor[data-id="corporate"] .star-halo,
+.anchor[data-id="visitor"] .star-halo,
+.anchor[data-id="orbit"] .star-halo{animation:core-breathe 7.4s ease-in-out infinite}
+@keyframes core-breathe{
+  0%,100%{opacity:.72}
+  48%{opacity:1}
+}
+.route-stroke{stroke-width:.6;opacity:.32}
+.route-stroke.secondary{stroke-width:.47;opacity:.19}
+.route-stroke.bright{stroke-width:.8;opacity:.48}
+.route-dot{opacity:.72}
+.route-dot.is-luminous{
+  opacity:.93;
+  filter:drop-shadow(0 0 2px #a8c3ff);
+}
+.satellite-path{stroke-width:.48;opacity:.31}
+.satellite-core{opacity:1}
+.orbit-ring,.corporate-ring{stroke-width:.61}
+.wire-line{stroke-width:.65}
+.travel-aura{opacity:.50;filter:url(#tightGlow)}
+.travel-light{filter:drop-shadow(0 0 5px #a6c7ff)}
+.cinema-active .cluster-atmosphere{opacity:var(--galaxy-reveal,0)}
+/* Keep the optical treatment lightweight on phones. */
+@media(max-width:850px){
+ .anchor .star-halo::before{inset:-29px}
+ .anchor .star-halo::after{opacity:.35}
+ .anchor[data-id="corporate"] .star-core,
+ .anchor[data-id="orbit"] .star-core{box-shadow:0 0 2px 1px #fff,0 0 8px 3px var(--star-color),0 0 23px 5px color-mix(in srgb,var(--star-color) 36%,transparent)}
+ .route-dot.is-luminous{filter:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .anchor[data-id="corporate"] .star-halo,
+ .anchor[data-id="visitor"] .star-halo,
+ .anchor[data-id="orbit"] .star-halo{animation:none!important}
+}
