@@ -29,7 +29,8 @@ export function buildInterface(data,callbacks){
     civic:'Technology for the common good',
     visitor:'A new spark'
   };
-  safeText(title,'small',displaySubtitles[g.id]||g.subtitle);
+  const projectCount=(data.projects||[]).filter(p=>p.group===g.id).length;
+  safeText(title,'small',(projectCount?projectCount+' projects · ':'')+(displaySubtitles[g.id]||g.subtitle));
   el.setAttribute('aria-label','Explore '+g.title+' constellation');
   el.addEventListener('click',()=>showGroup(g.id,el));
   $('labels').appendChild(el);labels.set(g.id,el);
@@ -90,7 +91,7 @@ export function buildInterface(data,callbacks){
    }
   }
   if(facts.length){
-   const heading=safeText(container,'div','PROFESSIONAL & PORTFOLIO NOTES  ·  '+facts.length,'project-list-heading');
+   const heading=safeText(container,'div','ADDITIONAL PORTFOLIO NOTES  ·  '+facts.length,'project-list-heading');
    heading.setAttribute('role','heading');heading.setAttribute('aria-level','3');
    for(const f of facts){
     const card=document.createElement('div');card.className='fact-card';
@@ -119,8 +120,10 @@ export function buildInterface(data,callbacks){
   $('panelSummary').textContent=g.summary;
   panel.style.setProperty('--story-color',g.color);
   panel.querySelector('.story-orb').style.setProperty('--star-color',g.color);
-  renderRelated(data.facts.filter(f=>g.factGroups?.includes(f.group)),
-   (data.projects||[]).filter(p=>p.group===id));
+  const projects=(data.projects||[]).filter(p=>p.group===id);
+  const facts=data.facts.filter(f=>g.factGroups?.includes(f.group) &&
+    !projects.some(p=>plain(p.title)===plain(f.title)));
+  renderRelated(facts,projects);
   const link=linkFor(id),a=$('panelLink');
   a.href=link.url;a.replaceChildren(document.createTextNode(link.title+' '));
   const arrow=safeText(a,'span','↗');arrow.setAttribute('aria-hidden','true');
@@ -213,9 +216,9 @@ export function buildInterface(data,callbacks){
   const requested=projectDivisions.find(g=>s.includes(g));
   if(requested&&/projects|products|list|everything|all|building/.test(s)){
    const entries=(data.projects||[]).filter(p=>p.group===requested);
-   return {text:groups[requested].title+' includes '+entries.length+' project entries.\\n\\n'+
+   return {text:groups[requested].title+' includes '+entries.length+' project entries.\n\n'+
       entries.map(p=>p.title+' ('+p.status+')').join(' · ')+
-      '\\n\\nSelect the constellation to read definitions and individual project stories.',group:requested};
+      '\n\nSelect the constellation to read definitions and individual project stories.',group:requested};
   }
   const projectCandidates=(data.projects||[]).map(p=>{
    const name=plain(p.title),description=plain(p.definition);
@@ -225,8 +228,8 @@ export function buildInterface(data,callbacks){
   }).sort((a,b)=>b.score-a.score);
   if(projectCandidates[0]?.score>=6){
    const p=projectCandidates[0].project;
-   return {text:p.title+' · '+p.status+'\\n'+p.category+'\\n\\n'+p.definition+
-    '\\n\\nThis is a project description, not a claim of public launch.',group:p.group,project:p.id};
+   return {text:p.title+' · '+p.status+'\n'+p.category+'\n\n'+p.definition+
+    '\n\nThis is a project description, not a claim of public launch.',group:p.group,project:p.id};
   }
   const candidates=data.facts.map(f=>{
    const name=plain(f.title),detail=plain(f.description);
