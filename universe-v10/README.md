@@ -1,71 +1,44 @@
-# JL Universe V9 — Starlight
+# JL Universe V10 — Living Starlight
 
-The reference is the approved cinematic star-atlas render: silver Corporate at left, violet Orbit near center, the four Collectives on the right, and a bright blue visitor star at lower left.
+This is the next iteration of the existing V9 3D universe portfolio, deployed as an independent directory to preserve V9.
 
-Preview: https://justineinacay.github.io/Portfolio/universe-v9/
+Preview: https://justineinacay.github.io/Portfolio/universe-v10/
 
-V9 is independent of JL Town and previous universe versions. It renders a real 3D starfield instead of displaying the approved image as a flat backdrop.
+## What changed
 
-## Source files
-- index.html: page shell, accessible controls, text and fallback.
-- styles.css: cinematic type, labels, panel, mobile dock.
-- content.js: seven primary constellations and 23 existing portfolio facts.
-- galaxy.js: 3D geometry and shader for deep sharp stars, selected bokeh, spiral regions, semantic constellations and links.
-- ui.js: content-grounded portfolio Q&A and interactive star panels.
-- app.js: perspective camera, controls, curved guided flight, bloom, focus, optional audio and adaptive performance.
+- 12 named corporate employers/client brands, including Kovatron, Millscope, Chainsmoker, Sweet Heart Café, RemoteLineUS, IdeaHub Solutions, W. Bridges, Suzuki, MG, Jetour, DongFeng, and Estetika.
+- Each brand has its own navigable stellar node, contextual label, detail panel, 3D camera focus and deep link such as `?brand=brand-kovatron`.
+- The original 47 Collectives projects, 7 primary constellation anchors, interactive portfolio chat, and guided flight remain intact.
+- Continuous multi-frequency stellar breathing and rare flares, plus a higher background star density, diffuse dust, wispy nebula filaments, and foreground depth.
+- Original Atmosphere three-circle official mark, moved to a bottom-left hover-expand control; appearance controls remain functional.
+- Universal Collectives Access at bottom right with the official 2026 Collectives master mark. Opens the real Collectives website.
+- Semi-transparent glass panels with reduced opacity and blur so star light remains visible through them. Specular highlights respond to pointer position, and the night sky has a subtle, lagged, optical follow-light.
+- Adaptive performance and reduced-motion guards remain.
 
-## Visual differences from V8
-- Deliberate 7-node art direction based on the reference, but mapped into real X/Y/Z space.
-- Brightness follows a long-tailed distribution; most stars are almost invisible, with exceptional rare luminous points.
-- Camera-dependent focus distance softens selected foreground and background points; regular stellar cores remain sharp.
-- The background now samples 22,500 candidate desktop points (6,500 mobile), plus 120 selectively defocused desktop stars, 7,600 spiral-galaxy points and brighter local concentrations. Actual retained background count is lower because deep voids intentionally remain empty.
-- Curved 3D trails, traveling light signals, fine corporate rings and the violet Orbit polyhedron.
-- Appearance sliders for glow and density, plus focus and shimmer toggles.
+## Travelers through the universe
 
-## V9.1 refinement: light, hierarchy and project labels
+The subtle header counter is prepared to show **recorded browser sessions**, not an estimated count of individual human beings. It never invents a number. It currently displays an em dash while the analytics API is unavailable.
 
-- **Softer constellation lines:** Each connecting line uses a crisp, thinner core and two extremely faint spatially displaced strands. Additional travel dots use slight defocus, so the line gains a subtle feathered edge without turning into a thick neon beam.
-- **More stars, not more noise:** The candidate deep-space field increases from 13,900 to 22,500 on desktop and from 4,600 to 6,500 on mobile. Spiral-galaxy particles and star density around Corporate and the four Collectives have also increased. Most new stars remain extremely faint.
-- **Brighter primary narratives:** Corporate and the four Collectives have larger white stellar cores, stronger localized glow and a separate low-intensity atmospheric halo. Orbit retains its own violet color and central connector role.
-- **Smaller project labels:** All 47 products have actual keyboard-accessible HTML labels mapped to their real 3D positions. On overview, a small curated set is visible; more appear when the camera focuses on a division, with basic collision avoidance so the seven primary constellation names remain visually dominant. Mobile defaults to a very small number of project labels.
-- **Orbit infrastructure cluster:** Nexus, Atmosphere SDK and Constellation are deliberately positioned near Orbit, with a fine violet connection specifically linking Nexus and Atmosphere SDK. The global Atmosphere settings control remains in the header.
-- The star counts and optical improvements are static implementation facts, **not measured browser rendering or FPS results**. Visually compare with the approved render and check 390×844 mobile before release.
+The existing first-party analytics script (`../assets/portfolio-analytics.js`) uses `../assets/analytics-config.js`. In this repository, its endpoint is currently blank. To activate the counter, first configure and deploy a dedicated analytics service on an authorized server. The existing Supabase `portfolio-analytics` edge function and `portfolio_events` schema can be used; see the existing project setup guides.
 
-## Project catalogue added
+The endpoint's public `?mode=count` response must contain a non-negative `unique_sessions` field. This can be computed as `count(distinct visitor_hash)` across events where `event_name = 'page_view'`. Such a count reflects browser sessions, **not reliably unique people**. Frontend only reads this aggregate, while event recording honors Do Not Track, Global Privacy Control, and local opt-out. Do not expose raw visitor identifiers, service role credentials, or row-level tables.
 
-Each Collective now includes a scrollable project directory with a short definition, project category, development status and individual selectable cards. Project details also exist as distinct **3D stars** around their parent constellation; selecting one flies the camera toward it. Some stars glow more brightly because they are featured projects, but brightness does **not** imply launch status.
+If no analytics endpoint is connected, the counter stays visibly unavailable instead of showing fictional totals. The existing public portfolio total page views may still be displayed elsewhere, but they must not be mislabeled as people.
 
-The catalogue is defined in `content.js` as `window.JL_V9_DATA.projects`. It is separate from legacy résumé and case-study `facts` so the distinction between professional evidence and product concepts remains clear.
+## Files
 
-Projects by division:
-- Orbit (connector, not a fifth division): 12
-- Job Collectives: 3
-- Code Collectives: 18
-- Creative Collectives: 11
-- Civic Collectives: 3
+- `index.html`: structure and headers.
+- `content.js`: original groups/facts/projects plus a separate `brands` registry.
+- `galaxy.js`: 3D geometry, shader, bloom stars, nebulous dust and brand nodes.
+- `ui.js`: dynamic labels and navigation.
+- `app.js`: camera, raycaster, animation loop and linked star fly-to behavior.
+- `styles.css`: stable V9 interface foundation.
+- `immersive-v10.css`: glass, controls and responsive refinements.
+- `immersive-v10.js`: pointer-responsive glass and true traveler count bindings.
+- `collectives-mark.svg`: official Collectives 2026 master mark, not substitute art.
 
-**47 projects total.** The data deliberately uses conservative labels such as In development, Concept, Vision, Design work, Prototype reported, and Status to verify. Do not interpret them as independently verified live deployments or financial outcomes.
+## Testing notes
 
-The project-aware question guide now answers individual project-name queries and lists projects within a selected division. Direct, shareable links are supported, such as:
-- `?collective=code`
-- `?collective=civic`
-- `?project=project-axis`
-- `?project=project-balangayos`
+Check at desktop 1920×1080 and 1440×900, tablet 768×1024 and mobile 390×844. Verify mobile bottom floating controls are above the chat form, the starfield moves while idle, light transmits through open panels, reduced-motion disables autonomous breathing, and the 3D project/brand labels remain reachable.
 
-Only add an external project URL if its destination is known to belong to that project. Otherwise, panel actions link to the parent division.
-
-## Controls
-Drag to orbit; scroll or pinch to zoom. Select stars or their accessible text labels. Explore resets the overview. Intro launches a guided flight with subtitles. Atmosphere opens appearance controls. The portfolio question field responds from published facts rather than a generative AI service. The contact action uses mailto:justineluisinacay@gmail.com.
-
-Keyboard interaction supports Tab, Enter, Home, Left/Right and Escape. Reduced-motion preferences disable autonomous shimmer and guided flight. Ambient sound begins only after a deliberate click.
-
-## Deployment
-Static GitHub Pages build with relative local paths and Three.js ESM pinned to 0.187.0 from jsDelivr. Browsers require import map support, WebGL and network access for the Three.js modules. A future Vite production package should install locally pinned dependencies and include a lockfile.
-
-## Performance
-Desktop DPR cap: 1.85. Mobile DPR cap: 1.45. Sustained slow frames trigger a lower quality DPR. Rendering pauses on hidden tabs. These are implementation provisions, not benchmark evidence.
-
-## Verification
-Source syntax, DOM selectors and local file references are checked. Live GPU output, shader compilation in a browser, frame rate and exact visual fidelity have NOT been measured. Test at 1920×1080, 1440×900, 768×1024, 390×844 with actual screenshots before promoting.
-
-The original photographic portrait-to-mind cinematic morph has not been ported into V9 yet. V9 concentrates on the approved realistic Explore scene. Previous portfolio versions remain untouched.
+Requires WebGL and Three.js 0.187.0 imported from the existing CDN. Live visual tests and actual FPS measurements are necessary before replacing an existing production portfolio URL.
