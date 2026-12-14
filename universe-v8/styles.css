@@ -180,3 +180,13 @@ body.touring .story-panel{display:none!important}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{animation:none!important;scroll-behavior:auto!important;transition:none!important}
 }
+
+/* Graceful fallback retains navigation when WebGL is unavailable. */
+.fallback-nav a{display:inline-flex;align-items:center;min-height:41px;border:1px solid #7586ad;border-radius:22px;padding:10px 15px;color:#d9e5ff;background:#13233f;font-size:11px}
+.fallback-nav a:hover{background:#273f66}
+.noscript{position:absolute;inset:auto 12px 12px;z-index:100;background:#13233f;border:1px solid #7586ad;border-radius:10px;padding:12px;color:#dce5ff}
+.noscript a{text-decoration:underline;color:#cfe0ff}
+@media(max-width:680px){
+ .fallback{top:41%;padding:17px}
+ .fallback-nav a{font-size:10px}
+}
