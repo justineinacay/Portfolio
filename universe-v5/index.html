@@ -42,7 +42,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
 @media(max-width:760px){#card{left:3vw;right:3vw;top:auto;bottom:calc(3vh + env(safe-area-inset-bottom,0px));width:auto;transform:translateY(20px)}#card.open{transform:none}#sub{bottom:20vh}}
 </style>
 <link rel="stylesheet" href="v5.css?v=2">
-<link rel="stylesheet" href="chat-v5.css?v=1">
+<link rel="stylesheet" href="chat-v5.css?v=2">
 </head>
 <body>
 <canvas id="c" aria-label="Interactive 3D universe of Justine Luis Inacay’s work"></canvas>
@@ -300,6 +300,7 @@ function frame(now){requestAnimationFrame(frame);if(document.hidden){last=now;re
 requestAnimationFrame(frame);
 })();
 </script>
-<script src="chat-v5.js?v=1"></script>
+<script src="chat-config.js?v=1"></script>
+<script src="chat-v5.js?v=2"></script>
 </body>
 </html>
