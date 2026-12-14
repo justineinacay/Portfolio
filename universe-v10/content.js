@@ -666,3 +666,103 @@ window.JL_V9_DATA.projects = [
     "featured": true
   }
 ];
+
+/* Corporate brands and employers are distinct from Collectives projects. */
+window.JL_V9_DATA.brands = [
+  {
+    "id": "brand-kovatron",
+    "title": "Kovatron LLC",
+    "role": "Head of Growth",
+    "description": "MAaaS platform · growth strategy and marketing infrastructure.",
+    "period": "Current · 2026",
+    "featured": true
+  },
+  {
+    "id": "brand-millscope",
+    "title": "Millscope Markets LLC",
+    "role": "Campaign Lead",
+    "description": "Biotechnology campaign strategy, professional audience positioning and outreach.",
+    "period": "2026",
+    "featured": true
+  },
+  {
+    "id": "brand-chainsmoker",
+    "title": "Chainsmoker Urban Halal BBQ",
+    "role": "Marketing Manager",
+    "description": "Restaurant marketing, Ramadan campaigns, local launches and social creative.",
+    "period": "2025–2026",
+    "featured": true
+  },
+  {
+    "id": "brand-sweetheart",
+    "title": "Sweet Heart Café",
+    "role": "Marketing Manager",
+    "description": "Hospitality campaigns, seasonal product marketing and digital creative.",
+    "period": "2025–2026",
+    "featured": false
+  },
+  {
+    "id": "brand-remoteline",
+    "title": "RemoteLineUS",
+    "role": "Marketing Manager",
+    "description": "Lead generation, paid-media systems and marketing operations for a US business.",
+    "period": "2026",
+    "featured": true
+  },
+  {
+    "id": "brand-wbridges",
+    "title": "W. Bridges Manpower Corporation",
+    "role": "Head of Marketing & Creatives",
+    "description": "Recruitment marketing, employer branding and campaign leadership.",
+    "period": "2025",
+    "featured": true
+  },
+  {
+    "id": "brand-suzuki",
+    "title": "Suzuki",
+    "role": "Automotive marketing · Autohub",
+    "description": "Dealership campaigns, regional activations and promotional programs.",
+    "period": "2024–2025",
+    "featured": false
+  },
+  {
+    "id": "brand-mg",
+    "title": "MG",
+    "role": "Automotive marketing · Autohub",
+    "description": "Showroom marketing and dealer-level campaign support.",
+    "period": "2024–2025",
+    "featured": false
+  },
+  {
+    "id": "brand-jetour",
+    "title": "Jetour",
+    "role": "Multi-brand marketing · Autoflare",
+    "description": "Paid campaigns and brand positioning within an automotive portfolio.",
+    "period": "2023–2024",
+    "featured": false
+  },
+  {
+    "id": "brand-dongfeng",
+    "title": "DongFeng",
+    "role": "Multi-brand marketing · Autoflare",
+    "description": "Vehicle marketing and coordinated promotional execution.",
+    "period": "2023–2024",
+    "featured": false
+  },
+  {
+    "id": "brand-estetika",
+    "title": "Estetika",
+    "role": "Lifestyle brand marketing · Autoflare",
+    "description": "Brand positioning and coordinated marketing programs.",
+    "period": "2023–2024",
+    "featured": false
+  },
+  {
+    "id": "brand-ideahub",
+    "title": "IdeaHub Solutions LLC",
+    "role": "Social Media & Paid Ads Lead",
+    "description": "Creative testing, campaign management, websites and AI-assisted marketing operations.",
+    "period": "2026",
+    "featured": false
+  }
+];
