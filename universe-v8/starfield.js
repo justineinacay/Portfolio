@@ -155,6 +155,7 @@ function clusterDust(anchors,mobile){
 }
 export function makeUniverse({mobile,aspect,data,dpr=1}){
  const scene=new THREE.Scene();scene.background=new THREE.Color(0x010207);
+ scene.fog=new THREE.FogExp2(0x010207,.007);
  const posList=positionsFor(mobile),texture=glowTexture(),anchors={},pickables=[];
  for(const g of data.groups){
   const pos=posList[g.id];if(!pos)continue;
