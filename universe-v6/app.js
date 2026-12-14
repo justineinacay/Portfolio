@@ -321,6 +321,7 @@
   function onResize(){
     const oldMobile=mobile;layout();
     if(oldMobile!==mobile){camera={x:0,y:0,z:1};target={x:0,y:0,z:1}}
+    window.JL_CINEMATIC_PARTICLES?.resize();
     const r=canvas.getBoundingClientRect();
     dpr=Math.min(2,window.devicePixelRatio||1);
     canvas.width=Math.max(1,Math.round(r.width*dpr));canvas.height=Math.max(1,Math.round(r.height*dpr));
@@ -389,6 +390,7 @@
       }
     }
     drawBackground(time);
+    updateCinema(time,dt);
     ticker+=dt;
   }
   function animate(time){
@@ -400,12 +402,14 @@
   function beginRendering(){
     if(playing&&frame)return;
     playing=true;prevTime=0;
+    window.JL_CINEMATIC_PARTICLES?.resume();
     if(!frame)frame=requestAnimationFrame(animate);
   }
   function suspendRendering(){
     playing=false;
     if(frame)cancelAnimationFrame(frame);
     frame=0;prevTime=0;
+    window.JL_CINEMATIC_PARTICLES?.pause();
   }
 
   function dragInteractions(){
@@ -488,7 +492,7 @@
     $('resetView').onclick=()=>resetCamera();
     $('exploreTop').onclick=()=>resetCamera();
     $('detailsClose').onclick=()=>cleanPanel();
-    $('introToggle').onclick=()=>startCinema();
+    $('introToggle').onclick=()=>cinema?stopCinema(true):startCinema();
     $('cinemaSkip').onclick=()=>stopCinema(true);
     for(const b of $('quickNav').querySelectorAll('button[data-group]')){
       b.onclick=()=>openStory(b.dataset.group,b);
@@ -634,68 +638,143 @@
     });
   }
 
-  async function startCinema(){
-    stopCinema();
-    if(reduceMotion.matches){resetCamera();return}
-    const chapters=[
-      {id:'visitor',label:'THE BEGINNING',text:'Every great story begins with one spark.',duration:3400},
-      {id:'corporate',label:'THE FOUNDATION',text:'Ideas became strategies. Strategies became meaningful work.',duration:4200},
-      {id:'orbit',label:'THE CONNECTION',text:'One idea led to another, and the worlds began to connect.',duration:4100},
-      {id:'job',label:'OPPORTUNITY',text:'Job Collectives connects people with opportunity.',duration:3300},
-      {id:'code',label:'POSSIBILITY',text:'Code Collectives builds tools and systems.',duration:3300},
-      {id:'creative',label:'CREATIVITY',text:'Creative Collectives designs experiences worth remembering.',duration:3700},
-      {id:'civic',label:'PURPOSE',text:'Civic Collectives imagines technology for the common good.',duration:3800},
-      {id:'visitor',label:'THE NEXT CHAPTER',text:'The next story could begin with you.',duration:3500}
-    ];
-    cinema={cancelled:false,index:0};
-    const run=cinema;
-    $('cinemaText').hidden=false;
-    $('cinemaSkip').focus({preventScroll:true});
-    for(let i=0;i<chapters.length;i++){
-      if(run.cancelled)break;
-      const ch=chapters[i];run.index=i;
-      $('cinemaChapter').textContent=ch.label;
-      $('cinemaSubtitle').textContent=ch.text;
-      focusNode(ch.id);
-      // Spoken narration uses the same beat as the camera and subtitle.
-      const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-      if(audio&&$('soundToggle').getAttribute('aria-pressed')==='true'&&'speechSynthesis'in window){
-        try{
-          await new Promise(resolve=>{
-            const voice=new SpeechSynthesisUtterance(ch.text);
-            voice.rate=.93;voice.pitch=1;voice.volume=.82;
-            let done=false;
-            const finish=()=>{if(done)return;done=true;resolve()};
-            voice.onend=finish;voice.onerror=finish;
-            speechSynthesis.speak(voice);
-            setTimeout(finish,Math.max(5200,ch.duration+1400));
-          });
-          await sleep(340);
-        }catch(e){await sleep(ch.duration)}
-      }else await sleep(ch.duration);
+  // One shared timeline directs portrait particles, camera travel, subtitles and speech.
+  const filmBeats=[
+    {at:0.0,model:'spark',title:'THE SPARK',text:'Curiosity has a shape. This is mine.',reveal:0},
+    {at:3.4,model:'portrait',title:'THE PERSON',text:"Hi, I'm Justine.",reveal:0},
+    {at:6.7,model:'portrait',title:'THE PERSON',text:"I'm a marketing strategist and a builder.",reveal:0},
+    {at:10.0,model:'mind',title:'THE THINKING',text:'Questions became strategies.',reveal:0},
+    {at:13.5,model:'mind',title:'THE THINKING',text:'Strategies became meaningful work.',reveal:0},
+    {at:16.9,model:'galaxy',title:'THE CONNECTION',text:'And slowly, the sparks began to connect.',reveal:.17},
+    {at:20.3,model:'galaxy',title:'CORPORATE',text:'Experience gave those ideas direction.',focus:'corporate',reveal:1},
+    {at:24.0,model:'galaxy',title:'THE VENTURES',text:'Then I started building connected worlds.',focus:'orbit',reveal:1},
+    {at:27.8,model:'galaxy',title:'JOB COLLECTIVES',text:'Connecting talent with opportunity.',focus:'job',reveal:1},
+    {at:31.1,model:'galaxy',title:'CODE COLLECTIVES',text:'Building tools for everyday challenges.',focus:'code',reveal:1},
+    {at:34.3,model:'galaxy',title:'CREATIVE COLLECTIVES',text:'Turning ideas into experiences.',focus:'creative',reveal:1},
+    {at:37.2,model:'galaxy',title:'CIVIC COLLECTIVES',text:'Imagining technology for the common good.',focus:'civic',reveal:1},
+    {at:40.7,model:'galaxy',title:'THE NEXT CHAPTER',text:'Every star has a story.',focus:'visitor',reveal:1},
+    {at:43.0,model:'galaxy',title:'A NEW SPARK',text:'The next one could begin with you.',focus:'visitor',reveal:1}
+  ];
+  const FILM_LENGTH=45;
+  function narrateBeat(beat){
+    if(!cinema||!window.speechSynthesis||
+       $('soundToggle').getAttribute('aria-pressed')!=='true')return;
+    try{
+      speechSynthesis.cancel();
+      const token=++cinema.voiceToken;
+      cinema.voiceBusy=true;cinema.voiceStartedAt=performance.now();
+      const utterance=new SpeechSynthesisUtterance(beat.text);
+      const voices=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
+      if(voices.length)utterance.voice=voices.find(v=>/natural|enhanced/i.test(v.name))||voices[0];
+      utterance.lang=utterance.voice?.lang||'en-US';utterance.rate=.97;utterance.pitch=1;
+      const done=()=>{if(cinema&&token===cinema.voiceToken)cinema.voiceBusy=false};
+      utterance.onend=done;utterance.onerror=done;
+      speechSynthesis.speak(utterance);
+    }catch(error){if(cinema)cinema.voiceBusy=false}
+  }
+  function enterBeat(i,time){
+    if(!cinema)return;
+    const beat=filmBeats[i];cinema.beat=i;cinema.hold=0;
+    $('cinemaChapter').textContent=beat.title;
+    $('cinemaSubtitle').textContent=beat.text;
+    if(beat.model!==cinema.model){
+      cinema.model=beat.model;
+      const morphLength=beat.model==='portrait'?2900:beat.model==='mind'?2700:beat.model==='galaxy'?3500:900;
+      window.JL_CINEMATIC_PARTICLES?.morph(beat.model,morphLength,time);
     }
-    if(!run.cancelled)stopCinema(true);
+    if(beat.focus)focusNode(beat.focus);
+    root.style.setProperty('--galaxy-reveal',String(beat.reveal));
+    narrateBeat(beat);
+  }
+  function updateCinema(time,dt){
+    const particles=window.JL_CINEMATIC_PARTICLES;
+    if(!cinema){particles?.tick(time);return}
+    if(cinema.lastTick===0){cinema.lastTick=time}
+    const proposed=cinema.elapsed+dt;
+    const nextIndex=cinema.beat+1;
+    const boundary=nextIndex<filmBeats.length?filmBeats[nextIndex].at:FILM_LENGTH;
+    // An active browser voice may extend its beat by up to four seconds.
+    const speaking=cinema.voiceBusy&&time-cinema.voiceStartedAt<7500;
+    if(proposed>=boundary&&speaking&&cinema.hold<4){
+      cinema.hold+=dt;
+      cinema.elapsed=Math.max(0,boundary-.02);
+    }else{
+      cinema.elapsed=proposed;
+    }
+    if(cinema.voiceBusy&&time-cinema.voiceStartedAt>7500)cinema.voiceBusy=false;
+    if(nextIndex<filmBeats.length&&cinema.elapsed>=boundary){
+      enterBeat(nextIndex,time);
+    }
+    if(cinema.elapsed>=FILM_LENGTH){
+      stopCinema(true);
+      particles?.tick(time);
+      return;
+    }
+    // Particles stay allocated throughout the film and remain as sparse dust afterward.
+    if(cinema.model==='galaxy'){
+      const spread=clamp((cinema.elapsed-16.9)/4.2,0,1);
+      particles?.setAlpha(.65-.31*spread);
+    }else particles?.setAlpha(1);
+    particles?.tick(time);
+  }
+  function startCinema(){
+    if(reduceMotion.matches){stopCinema(true);return}
+    if(cinema)stopCinema();
+    closeChat(false);
+    $('details').hidden=true;
+    resetCamera();
+    root.classList.add('cinema-active');
+    root.style.setProperty('--galaxy-reveal','0');
+    $('cinemaText').hidden=false;
+    $('introToggle').textContent='Skip film';
+    $('introToggle').setAttribute('aria-label','Skip cinematic film');
+    cinema={elapsed:0,beat:-1,model:null,hold:0,lastTick:0,voiceBusy:false,voiceToken:0,voiceStartedAt:0};
+    const particles=window.JL_CINEMATIC_PARTICLES;
+    particles?.resume();
+    particles?.morph('spark',1,performance.now());
+    particles?.setAlpha(1);
+    enterBeat(0,performance.now());
+    $('liveStatus').textContent='Cinematic portfolio story playing. Select Skip film to explore immediately.';
+    try{sessionStorage.setItem('jl-v6-cinematic-seen','1')}catch(error){}
   }
   function stopCinema(reset=false){
-    if(!cinema)return;
-    cinema.cancelled=true;cinema=null;
+    const wasPlaying=!!cinema;
+    if(cinema){cinema.voiceToken++;cinema.voiceBusy=false}
+    cinema=null;
+    root.classList.remove('cinema-active');
+    root.style.setProperty('--galaxy-reveal','1');
     $('cinemaText').hidden=true;
-    try{speechSynthesis.cancel()}catch(e){}
+    $('introToggle').textContent='Replay film';
+    $('introToggle').setAttribute('aria-label','Replay cinematic film');
+    if(wasPlaying){try{speechSynthesis.cancel()}catch(error){}}
+    const particles=window.JL_CINEMATIC_PARTICLES;
+    particles?.morph('galaxy',1300,performance.now());
+    particles?.setAlpha(.30);
     if(reset)resetCamera();
+    $('liveStatus').textContent='Cinematic finished. Explore the seven constellations.';
   }
 
   function init(){
     initProgress();layout();onResize();
     dragInteractions();cameraControls();chatInteractions();soundControls();
     window.addEventListener('resize',()=>onResize(),{passive:true});
-    document.addEventListener('visibilitychange',()=>document.hidden?suspendRendering():beginRendering());
-    if(reduceMotion.matches){playing=false;drawBackground(0);applyCamera()}
+    document.addEventListener('visibilitychange',()=>{
+      if(document.hidden){suspendRendering();if(cinema&&window.speechSynthesis)speechSynthesis.pause()}
+      else{if(!reduceMotion.matches)beginRendering();if(cinema&&window.speechSynthesis)speechSynthesis.resume()}
+    });
+    if(reduceMotion.matches){playing=false;drawBackground(0);applyCamera();window.JL_CINEMATIC_PARTICLES?.disableMotion();}
     else frame=requestAnimationFrame(animate);
     if(reduceMotion.addEventListener)reduceMotion.addEventListener('change',event=>{
-      if(event.matches){suspendRendering();stopCinema(true);drawBackground(0)}
-      else{beginRendering();if(!frame)frame=requestAnimationFrame(animate)}
+      if(event.matches){suspendRendering();stopCinema(true);window.JL_CINEMATIC_PARTICLES?.disableMotion();drawBackground(0)}
+      else{window.JL_CINEMATIC_PARTICLES?.resume();beginRendering()}
     });
-    $('liveStatus').textContent='JL Universe loaded. Seven stories are available to explore.';
+    $('liveStatus').textContent='JL Universe loaded. Play film for the particle story or explore seven constellations.';
+    // First visit shows the animation. Replays are available at any time.
+    let hasSeen=false;
+    try{hasSeen=sessionStorage.getItem('jl-v6-cinematic-seen')==='1'}catch(error){}
+    if(!reduceMotion.matches&&!hasSeen){
+      setTimeout(()=>{if(!cinema&&!chatOpen&&!selected&&!document.hidden)startCinema()},850);
+    }
   }
   init();
 })();
