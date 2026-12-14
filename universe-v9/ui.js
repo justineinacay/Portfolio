@@ -7,7 +7,7 @@ const words=s=>plain(s).split(' ').filter(w=>w.length>2&&!stopwords.has(w));
 
 export function buildInterface(data,callbacks){
  const groups=Object.fromEntries(data.groups.map(g=>[g.id,g]));
- const labels=new Map(),seen=new Set();
+ const labels=new Map(),projectLabels=new Map(),seen=new Set();
  let open=null,chatOpen=false,lastFocus=null,touring=false;
  const ids=data.anchorOrder;
  const safeText=(parent,tag,value,cls)=>{
@@ -35,6 +35,20 @@ export function buildInterface(data,callbacks){
   el.addEventListener('click',()=>showGroup(g.id,el));
   $('labels').appendChild(el);labels.set(g.id,el);
  }
+ // Every project has a keyboard-accessible label. Only featured labels show
+ // from the overview; more appear contextually when a constellation is focused.
+ for(const project of (data.projects||[])){
+  const el=document.createElement('button');
+  el.type='button';el.className='project-label';el.hidden=true;
+  el.dataset.project=project.id;el.dataset.group=project.group;
+  el.style.setProperty('--color',groups[project.group]?.color||'#b4c5ea');
+  el.textContent=project.title;
+  el.title=project.category+' · '+project.status;
+  el.setAttribute('aria-label',project.title+', '+project.status+'. Explore project.');
+  el.addEventListener('click',()=>showProject(project,el));
+  $('labels').appendChild(el);
+  projectLabels.set(project.id,el);
+ }
  for(const id of ids){
   const el=document.createElement('button');el.type='button';el.title=groups[id].title;
   el.setAttribute('aria-label','Open '+groups[id].title+' story');
@@ -57,6 +71,53 @@ export function buildInterface(data,callbacks){
   el.style.transform=flipped?'translate(calc(-100% + 11px),-50%)':'translate(-11px,-50%)';
   const cramped=w<690;
   if(cramped && (y<75||y>h-112))el.style.opacity='.60';else el.style.opacity='1';
+ }
+ function placeProjectLabels(items,width,height,focusedGroup,anchors=[]){
+  // Collision-aware billboard labels: main constellations always take precedence.
+  const overviewDesktop=new Set([
+   'project-nexus','project-atmosphere-sdk','project-constellation',
+   'project-the-job-collectives','project-axis','project-naknak',
+   'project-prism','project-confetti-live',
+   'project-balangayos','project-ciudados'
+  ]);
+  const overviewMobile=new Set(['project-nexus','project-atmosphere-sdk']);
+  const leftSide=new Set(['project-nexus','project-atmosphere-sdk','project-superyouman']);
+  const isMobile=width<760;
+  const occupied=anchors.filter(a=>a.visible).map(a=>({
+   x:a.x-19,y:a.y-26,w:isMobile?92:155,h:isMobile?41:54
+  }));
+  const sorted=[...items].sort((a,b)=>{
+   const rank=p=>{
+    if(p.id==='project-nexus'||p.id==='project-atmosphere-sdk')return 5;
+    if(p.featured)return 3;
+    return 1;
+   };
+   return rank(b)-rank(a)||a.title.localeCompare(b.title);
+  });
+  for(const item of sorted){
+   const el=projectLabels.get(item.id);
+   if(!el)continue;
+   const selected=focusedGroup===item.group;
+   const eligible=selected||(isMobile?overviewMobile:overviewDesktop).has(item.id);
+   const x=item.x,y=item.y;
+   if(!eligible||!item.visible||x<22||x>width-22||y<(isMobile?105:84)||y>height-(isMobile?144:112)){
+    el.hidden=true;continue;
+   }
+   const left=leftSide.has(item.id)||(x>width*.74);
+   const textWidth=Math.min(135,Math.max(38,item.title.length*(isMobile?4.6:5.4)+16));
+   const rect={x:left?x-textWidth-12:x+12,y:y-20,w:textWidth,h:23};
+   const pad=selected?4:10;
+   const overlaps=occupied.some(o=>
+    rect.x<o.x+o.w+pad&&rect.x+rect.w+pad>o.x&&
+    rect.y<o.y+o.h+pad&&rect.y+rect.h+pad>o.y
+   );
+   if(overlaps){el.hidden=true;continue;}
+   el.hidden=false;
+   el.style.left=x+'px';el.style.top=y+'px';
+   el.style.transform=left?'translate(calc(-100% - 11px),-17px)':'translate(12px,-17px)';
+   el.classList.toggle('in-focus',selected);
+   occupied.push(rect);
+  }
  }
  function closeStory(restore=true){
   if($('storyPanel').hidden)return;
@@ -318,7 +379,7 @@ export function buildInterface(data,callbacks){
   }
   status(reason);
  }
- return {labels,placeLabel,showGroup,showFact,showProject,closeStory,setLoaded,fallback,progress,status,setTourState,
+ return {labels,projectLabels,placeLabel,placeProjectLabels,showGroup,showFact,showProject,closeStory,setLoaded,fallback,progress,status,setTourState,
    setTourBeat:(text,chapter)=>{$('narrationLine').textContent=text;$('narrationChapter').textContent=chapter},
    current:()=>open,isTouring:()=>touring};
 }
