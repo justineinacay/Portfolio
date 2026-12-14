@@ -2,7 +2,7 @@
 :root{
   color-scheme:dark;--bg:#020409;--ink:#f1f4fb;--muted:#a2abc1;--dim:#63708e;
   --hair:rgba(145,163,205,.16);--silver:#e5edff;--job:#2474ED;--code:#10AD89;
-  --creative:#FFC400;--civic:#CE1126;--orbit:#9e7dff;--ui-ease:cubic-bezier(.22,1,.36,1);
+  --creative:#FFC400;--civic:#CE1126;--orbit:#8B51F5;--ui-ease:cubic-bezier(.22,1,.36,1);
   --map-width:1663;--map-height:945
 }
 *,*::before,*::after{box-sizing:border-box}
