@@ -134,17 +134,28 @@ function hiddenHit(scene,p,userData,size=.49){
  mesh.material.depthWrite=false;mesh.position.copy(p);
  mesh.userData=userData;scene.add(mesh);return mesh;
 }
+// Subpixel filaments: crisp center line and two faint displaced lines
+// create a lightly feathered edge without blurring anchor stars.
+function featheredLine(scene,coords,color,opacity=.2){
+ const geometry=new THREE.BufferGeometry().setFromPoints(coords);
+ const make=(o,dx,dy,dz)=>{
+  const line=new THREE.Line(geometry,new THREE.LineBasicMaterial({
+   color,transparent:true,opacity:o,depthWrite:false,depthTest:true
+  }));
+  line.position.set(dx,dy,dz);scene.add(line);return line;
+ };
+ const core=make(opacity*.60,0,0,0);
+ make(opacity*.16,-.050,.034,-.08);
+ make(opacity*.12,.061,-.029,.11);
+ return core;
+}
 function strand(scene,curve,color,opacity=.2,count=120,points=[]){
- const solid=new THREE.Line(
-  new THREE.BufferGeometry().setFromPoints(curve.getPoints(170)),
-  new THREE.LineBasicMaterial({color,transparent:true,opacity,depthWrite:false})
- );
- scene.add(solid);
+ const solid=featheredLine(scene,curve.getPoints(170),color,opacity);
  for(let i=1;i<count;i++){
   const p=curve.getPoint(i/count);
   const peak=i%19===0;
   points.push({x:p.x,y:p.y,z:p.z,color,
-   lum:peak?.88:i%5===0?.39:.14,size:peak?2.6:1.2,bokeh:0});
+   lum:peak?.84:i%5===0?.34:.10,size:peak?2.5:1.25,bokeh:peak?0:.42});
  }
  return solid;
 }
@@ -230,7 +241,8 @@ function constellationDust(parent,id,count,mobile){
   const x=parent.x+Math.cos(angle)*radius+filament;
   const y=parent.y+Math.sin(angle)*radius*.66;
   const z=parent.z+(rnd(i*13+id.length)-.5)*(mobile?2.5:6.4);
-  const lum=k>.997?.78:k>.961?.32:k>.75?.09:.013+rnd(i*5+81)*.026;
+  const primary=id==='corporate'||id==='job'||id==='code'||id==='creative'||id==='civic';
+  const lum=k>.997?(primary?.88:.73):k>.961?(primary?.38:.29):k>.75?(primary?.11:.075):.012+rnd(i*5+81)*.021;
   records.push({x,y,z,color:i%12===0?temp:'#d8e6ff',lum,
    size:k>.997?2.6:k>.96?1.55:1.0,bokeh:k>.996?.15:0});
  }
@@ -251,9 +263,7 @@ function addFactNodes(scene,groups,data,glowTexture,hotspots,mobile,stellarPoint
   if(i%4===0)addHalo(scene,point,hex[id],.60,.19,glowTexture);
   const hit=hiddenHit(scene,point,{kind:'fact',group:id,fact:f,id:f.id},mobile?.34:.27);
   hotspots.push(hit);
-  const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([parent.position,point]),
-   new THREE.LineBasicMaterial({color:hex[id],transparent:true,opacity:.13,depthWrite:false}));
-  scene.add(line);
+  featheredLine(scene,[parent.position,point],hex[id],.14);
   stellarPoints.push({x:point.x,y:point.y,z:point.z,lum:.64,size:1.7,color:hex[id],bokeh:0});
   results.push({fact:f,position:point,hit,core});
  }
@@ -261,6 +271,12 @@ function addFactNodes(scene,groups,data,glowTexture,hotspots,mobile,stellarPoint
 }
 function addProjectStars(scene,groups,data,glowTexture,hotspots,mobile,stellarPoints){
  const results=[],counts={};
+ // Nexus, Atmosphere SDK and Constellation cluster in the same Orbit neighborhood.
+ const orbitCluster={
+  'project-nexus':[-3.15,-1.25,.8],
+  'project-atmosphere-sdk':[-1.35,-3.25,1.35],
+  'project-constellation':[1.85,-2.15,-.65]
+ };
  for(const project of (data.projects||[])){
   const group=project.group,parent=groups[group];
   if(!parent)continue;
@@ -269,20 +285,20 @@ function addProjectStars(scene,groups,data,glowTexture,hotspots,mobile,stellarPo
   const spread=mobile?1.10:2.9;
   const step=mobile?.23:.56;
   const radius=spread+Math.sqrt(i+.45)*step;
-  const p=parent.position.clone().add(new THREE.Vector3(
-   Math.cos(angle)*radius,
-   Math.sin(angle)*radius*.70,
-   Math.cos(i*1.95+group.length)*(.63+(mobile?.19:.44)*Math.sqrt(i+.5))
-  ));
+  const reserved=group==='orbit'?orbitCluster[project.id]:null;
+  const p=parent.position.clone().add(reserved
+   ?new THREE.Vector3(...reserved).multiplyScalar(mobile?.67:1)
+   :new THREE.Vector3(
+     Math.cos(angle)*radius,
+     Math.sin(angle)*radius*.70,
+     Math.cos(i*1.95+group.length)*(.63+(mobile?.19:.44)*Math.sqrt(i+.5))
+   ));
   const featured=!!project.featured;
   const core=addCore(scene,p,featured?'#ffffff':hex[group],featured?.071:.037);
   const halo=featured?addHalo(scene,p,hex[group],mobile?.66:.96,.24,glowTexture):null;
   const hit=hiddenHit(scene,p,{kind:'project',group,id:project.id,project},mobile?.30:.30);
   hotspots.push(hit);
-  scene.add(new THREE.Line(
-   new THREE.BufferGeometry().setFromPoints([parent.position,p]),
-   new THREE.LineBasicMaterial({color:hex[group],transparent:true,opacity:featured?.18:.075,depthWrite:false})
-  ));
+  featheredLine(scene,[parent.position,p],hex[group],featured?.16:.065);
   stellarPoints.push({x:p.x,y:p.y,z:p.z,color:hex[group],lum:featured?.91:.46,size:featured?2.1:1.15,bokeh:0});
   results.push({project,position:p,hit,core,halo});
  }
@@ -295,21 +311,26 @@ export function makeGalaxy({aspect,mobile=false,data,cameraZ=42,fov=45,pixelRati
  const sharedGlow=glowSpriteTexture(),groups={},hotspots=[],rotatables=[];
  for(const group of data.groups){
   const id=group.id,p=positions[id];if(!p)continue;
-  const core=addCore(scene,p,'#ffffff',id==='visitor'?.12:id==='corporate'?.105:id==='orbit'?.094:.074);
-  const halo=addHalo(scene,p,hex[id],id==='visitor'?4.4:id==='corporate'?3.3:id==='orbit'?3.1:2.2,
-   id==='visitor'?.65:id==='corporate'?.57:id==='orbit'?.52:.30,sharedGlow);
+  const primary=id==='corporate'||['job','code','creative','civic'].includes(id);
+  const core=addCore(scene,p,'#ffffff',
+    id==='visitor'?.12:id==='corporate'?.145:primary?.113:id==='orbit'?.108:.074);
+  const halo=addHalo(scene,p,hex[id],
+    id==='visitor'?4.4:id==='corporate'?4.3:primary?3.35:id==='orbit'?3.45:2.2,
+    id==='visitor'?.65:id==='corporate'?.69:primary?.48:id==='orbit'?.57:.30,sharedGlow);
+  const atmosphere=addHalo(scene,p,hex[id],primary?7.2:id==='orbit'?6.1:4.9,
+    primary?.105:.075,sharedGlow);
   const hit=hiddenHit(scene,p,{kind:'group',group:id,id},mobile?.45:.58);
-  groups[id]={position:p,core,halo,hit};hotspots.push(hit);
+  groups[id]={position:p,core,halo,atmosphere,hit};hotspots.push(hit);
  }
- const ambientPoints=generateBackground(mobile?4600:13900,aspect,cameraZ,fov);
- const foregroundPoints=generateForeground(mobile?34:105,aspect,cameraZ,fov);
+ const ambientPoints=generateBackground(mobile?6500:22500,aspect,cameraZ,fov);
+ const foregroundPoints=generateForeground(mobile?43:120,aspect,cameraZ,fov);
  const softGalaxies=[];
  const w=2*Math.tan(THREE.MathUtils.degToRad(fov/2))*cameraZ*aspect;
  const h=w/aspect;
  const galSpec=[
-  {x:.096,y:.20,z:-51,size:mobile?1.45:4.15,count:mobile?540:1800,from:'#ffe0b6',to:'#829bff'},
-  {x:.41,y:.77,z:-32,size:mobile?1.75:5.2,count:mobile?650:2200,from:'#cbaeff',to:'#6096ff'},
-  {x:.92,y:.87,z:-68,size:mobile?1.5:6.1,count:mobile?520:1950,from:'#ffe0b2',to:'#96b1ff'}
+  {x:.096,y:.20,z:-51,size:mobile?1.45:4.15,count:mobile?660:2300,from:'#ffe0b6',to:'#829bff'},
+  {x:.41,y:.77,z:-32,size:mobile?1.75:5.2,count:mobile?760:2800,from:'#cbaeff',to:'#6096ff'},
+  {x:.92,y:.87,z:-68,size:mobile?1.5:6.1,count:mobile?620:2500,from:'#ffe0b2',to:'#96b1ff'}
  ];
  for(const g of galSpec){
   const center=positionFromFraction([g.x,g.y,g.z],cameraZ,fov,aspect);
@@ -317,7 +338,8 @@ export function makeGalaxy({aspect,mobile=false,data,cameraZ=42,fov=45,pixelRati
  }
  const dustPoints=[];
  for(const [id,obj] of Object.entries(groups)){
-  const amount=mobile?(id==='visitor'?200:500):(id==='corporate'?1900:id==='orbit'?1600:id==='visitor'?500:1100);
+  const amount=mobile?(id==='visitor'?235:id==='corporate'?720:600):
+   (id==='corporate'?2900:id==='orbit'?2050:id==='visitor'?580:1720);
   dustPoints.push(...constellationDust(obj.position,id,amount,mobile));
  }
  const shapePoints=[],trails=[];
@@ -394,8 +416,10 @@ export function makeGalaxy({aspect,mobile=false,data,cameraZ=42,fov=45,pixelRati
   shader.uniforms.uFocusDistance.value=focusDist;
   shader.uniforms.uTwinkle.value=twinkle?1:0;
   for(const [id,o] of Object.entries(groups)){
-   const baseline=id==='visitor'?.65:id==='corporate'?.57:id==='orbit'?.52:.30;
-   o.halo.material.opacity=baseline*(.30+glow*1.07);
+   const primary=['corporate','job','code','creative','civic'].includes(id);
+   const baseline=id==='visitor'?.65:id==='corporate'?.69:primary?.48:id==='orbit'?.57:.30;
+   o.halo.material.opacity=baseline*(.31+glow*.96);
+   o.atmosphere.material.opacity=(primary?.10:.067)*(.38+glow*.64);
   }
  }
  function update(time){
