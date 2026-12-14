@@ -50,7 +50,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
 <div id="sub" class="ui" aria-live="polite"></div>
 <div id="filmHud" class="ui" hidden aria-label="Film progress"><span>JL UNIVERSE <i>·</i> FOUR CHAPTERS</span><span><b id="filmSeconds">00</b> / 45S</span><div class="film-track"><span id="filmProgress"></span></div></div>
 <div id="dock" class="ui"><div id="chips"></div><div id="hint">Drag to look around. Select a star to read its story.</div></div>
-<aside id="card" class="ui" role="dialog"><span class="tag"></span><h3></h3><p></p><div class="lk"></div><button class="sm" id="ls" type="button">Listen</button> <button class="sm" id="cx" type="button">Close</button></aside>
+<aside id="card" class="ui" role="dialog" aria-label="Selected star story" aria-hidden="true" inert><span class="tag"></span><h3></h3><p></p><div class="lk"></div><button class="sm" id="ls" type="button">Listen</button> <button class="sm" id="cx" type="button">Close</button></aside>
 <div id="loadWarning" role="alert" hidden style="position:fixed;z-index:99;top:82px;left:15px;right:15px;padding:15px;background:#101c38;color:white;border:1px solid #9eb3ef;border-radius:12px;font:14px system-ui">The 3D library could not load. <a href="../portfolio.html" style="color:#ccd8ff;text-decoration:underline">Open the professional portfolio</a>.</div>
 <div id="gate" class="ui" role="region" aria-labelledby="gateTitle">
  <div class="gate-content">
@@ -148,10 +148,10 @@ S.add(new THREE.Points(geo,mk(.7,0,1,.45)));
   T[2][j]=x2;T[2][j+1]=y2;T[2][j+2]=z2;CT[2].set([c2.r,c2.g,c2.b],j);TS[2][i]=s2}})();
 /* ---- labels, chips, panel ---- */
 STR.forEach(s=>{const b=document.createElement('button');b.className='lbl';b.type='button';b.textContent=s.h;b.setAttribute('aria-label',s.h+': '+s.t);b.onclick=()=>openCard(s);document.body.appendChild(b);s.el=b});
-const card=$('#card'),foc=V3([-5,8,-100]),ft=foc.clone();let dT=230,dist=230;
-function openCard(s){card.style.setProperty('--c',s.c);card.querySelector('.tag').textContent=s.t;card.querySelector('h3').textContent=s.h;card.querySelector('p').textContent=s.p;
- card.querySelector('.lk').innerHTML=s.l?`<p><a href="${s.l[0]}" target="_blank" rel="noopener">${s.l[1]}</a></p>`:'';card.classList.add('open');ft.copy(s.pos);dT=24;chime(NOTE[s.g]||523.3,.15,2.2);stopVO()}
-const closeCard=()=>{card.classList.remove('open');if(typeof mode!='undefined'&&mode=='x')stopVO()};$('#cx').onclick=closeCard;addEventListener('keydown',e=>{if(e.key=='Escape')closeCard()});
+const card=$('#card'),foc=V3([-5,8,-100]),ft=foc.clone();let dT=230,dist=230,lastStoryFocus=null;
+function openCard(s){lastStoryFocus=document.activeElement;card.removeAttribute('inert');card.setAttribute('aria-hidden','false');card.style.setProperty('--c',s.c);card.querySelector('.tag').textContent=s.t;card.querySelector('h3').textContent=s.h;card.querySelector('p').textContent=s.p;
+ card.querySelector('.lk').innerHTML=s.l?`<p><a href="${s.l[0]}" target="_blank" rel="noopener">${s.l[1]}</a></p>`:'';card.classList.add('open');$('#cx').focus({preventScroll:true});ft.copy(s.pos);dT=24;chime(NOTE[s.g]||523.3,.15,2.2);stopVO()}
+const closeCard=()=>{const wasOpen=card.classList.contains('open');card.classList.remove('open');card.setAttribute('aria-hidden','true');card.setAttribute('inert','');if(wasOpen&&lastStoryFocus?.isConnected)lastStoryFocus.focus({preventScroll:true});if(typeof mode!='undefined'&&mode=='x')stopVO()};$('#cx').onclick=closeCard;addEventListener('keydown',e=>{if(e.key=='Escape')closeCard()});
 const chips=$('#chips');[['Discuss a project'],['All',[-5,8,-100],230],['Corporate',GC.corp,62],['Ventures',GC.orb,125],['Job',GC.job,48],['Code',GC.code,48],['Creative',GC.cre,48],['Civic',GC.civ,40],['Vision',GC.vis,55]].forEach(([n,c,d])=>{
  const e=document.createElement(c?'button':'a');e.className='btn';e.textContent=n;if(c){e.type='button';e.onclick=()=>{closeCard();ft.copy(V3(c));dT=d;whoosh(1.1,250,2200,.14)}}else e.href='mailto:justineluisinacay@gmail.com?subject=Let%E2%80%99s%20talk%20about%20a%20project';chips.appendChild(e)});
 /* ---- sound: synthesized score, effects and voice-over ---- */
@@ -212,7 +212,7 @@ cv.addEventListener('pointerup',()=>drag=0);cv.addEventListener('wheel',e=>{if(m
 /* ---- loop ---- */
 function frame(now){requestAnimationFrame(frame);if(document.hidden){last=now;return}const dt=Math.min(.05,(now-last)/1000);last=now;
  if(mode=='gate'){cam.position.set(Math.sin(now*.0003)*2,4,104);cam.lookAt(0,4,0)}
- else if(mode=='film'){tl+=dt;$('#filmProgress').style.transform='scaleX('+Math.min(1,tl/45)+')';$('#filmSeconds').textContent=String(Math.min(45,Math.max(0,Math.floor(tl)))).padStart(2,'0');if(sndOn&&speaking&&bi>=0&&bi+1<B.length&&tl>=B[bi+1].t-.02&&holdT<3){tl=B[bi+1].t-.02;holdT+=dt}let k=0;while(k+1<B.length&&tl>=B[k+1].t)k++;if(k!==bi)setBeat(k);
+ else if(mode=='film'){tl+=dt;$('#filmProgress').style.transform='scaleX('+Math.min(1,tl/45)+')';$('#filmSeconds').textContent=String(Math.min(45,Math.max(0,Math.floor(tl)))).padStart(2,'0');let k=0;while(k+1<B.length&&tl>=B[k+1].t)k++;if(k!==bi)setBeat(k);
   if(k>=B.length-1)toExplore();else{const raw=(tl-B[k].t)/(B[k+1].t-B[k].t),u=raw*.8+sm(raw)*.2,pr=(k+u)/(B.length-1);cpC.getPoint(pr,cp);clC.getPoint(pr,cl);cp.x+=Math.sin(tl*.3);cp.y+=Math.cos(tl*.25)*.6;cam.position.copy(cp);cam.lookAt(cl)}}
  else{if(!drag&&!calm)yaw+=dt*.025;const k=1-Math.exp(-dt*3);foc.lerp(ft,k);dist+=(dT-dist)*k;cam.position.set(foc.x+Math.sin(yaw)*Math.cos(pitch)*dist,foc.y+Math.sin(pitch)*dist,foc.z+Math.cos(yaw)*Math.cos(pitch)*dist);cam.lookAt(foc)}
  const gk=Math.min(1,dt*1.8),ck=Math.min(1,dt*2),Tt=T[mi],Ct=CT[mi],Ts=TS[mi],ph=now*.001;
