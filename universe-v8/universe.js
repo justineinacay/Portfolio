@@ -5,8 +5,8 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { makeUniverse } from './starfield.js';
-import { buildInterface } from './ui.js';
+import { makeUniverse } from './starfield.js?v=2';
+import { buildInterface } from './ui.js?v=2';
 
 const $=id=>document.getElementById(id);
 const data=window.JL_V8_DATA;
