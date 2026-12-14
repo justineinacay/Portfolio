@@ -103,7 +103,8 @@ export function buildInterface(data,callbacks){
    if(!eligible||!item.visible||x<22||x>width-22||y<(isMobile?105:84)||y>height-(isMobile?144:112)){
     el.hidden=true;continue;
    }
-   const left=leftSide.has(item.id)||(x>width*.74);
+   const parentAnchor=anchors.find(a=>a.id===item.group);
+   const left=leftSide.has(item.id)||(parentAnchor&&x<parentAnchor.x-17)||(x>width*.79);
    const textWidth=Math.min(135,Math.max(38,item.title.length*(isMobile?4.6:5.4)+16));
    const rect={x:left?x-textWidth-12:x+12,y:y-20,w:textWidth,h:23};
    const pad=selected?4:10;
