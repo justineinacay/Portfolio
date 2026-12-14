@@ -116,5 +116,31 @@
 </div>
 <script src="./content.js?v=1"></script>
 <script type="module" src="./universe.js?v=1"></script>
+<script>
+window.addEventListener('DOMContentLoaded',()=>{
+  setTimeout(()=>{
+    if(window.JL_V8_READY)return;
+    const loading=document.getElementById('loading');
+    const fallback=document.getElementById('fallback');
+    if(loading)loading.hidden=true;
+    if(!fallback)return;
+    fallback.hidden=false;
+    const nav=document.getElementById('fallbackNav');
+    if(nav&&!nav.children.length){
+      const options=[
+        ['Professional portfolio','../portfolio.html'],
+        ['The Collectives','https://ourcollectives.github.io/home/'],
+        ['Job Collectives','https://jobcollectives.github.io/home/'],
+        ['Previous universe','../universe-v6/?explore=1']
+      ];
+      for(const [title,url] of options){
+        const a=document.createElement('a');
+        a.href=url;a.textContent=title;nav.appendChild(a);
+      }
+    }
+  },9000);
+});
+</script>
+<noscript><p class="noscript">This 3D portfolio requires JavaScript. <a href="../portfolio.html">Open the professional portfolio instead.</a></p></noscript>
 </body>
 </html>
