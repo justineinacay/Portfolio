@@ -69,19 +69,40 @@ export function buildInterface(data,callbacks){
   if(id==='visitor')return {url:'mailto:'+data.email+'?subject=Discuss%20a%20project',title:'Discuss a project'};
   return {url:'../portfolio.html',title:'View professional portfolio'};
  }
- function renderFacts(list){
+ function renderRelated(facts=[],projects=[],active=null){
   const container=$('panelFacts');container.replaceChildren();
-  if(!list.length){
-   const item=document.createElement('div');item.className='fact-card';
-   safeText(item,'p','This is an invitation to collaborate. Contact Justine to begin the next story.');
-   container.appendChild(item);return;
+  const sorted=[...projects].sort((a,b)=>Number(!!b.featured)-Number(!!a.featured)||a.title.localeCompare(b.title));
+  if(sorted.length){
+   const heading=safeText(container,'div','PROJECTS  ·  '+sorted.length,'project-list-heading');
+   heading.setAttribute('role','heading');heading.setAttribute('aria-level','3');
+   for(const p of sorted){
+    const card=document.createElement('button');card.type='button';card.className='project-card';
+    card.style.setProperty('--project-color',groups[p.group]?.color||'#a8b8dc');
+    card.setAttribute('aria-label','Explore '+p.title+'. '+p.status);
+    if(p.id===active)card.classList.add('is-current');
+    const upper=safeText(card,'span','','project-card-top');
+    safeText(upper,'strong',p.title);
+    safeText(upper,'span',p.status,'project-status');
+    safeText(card,'small',p.category,'project-category');
+    safeText(card,'p',p.definition,'project-definition');
+    card.addEventListener('click',()=>showProject(p,card));
+    container.appendChild(card);
+   }
   }
-  for(const f of list){
-   const card=document.createElement('div');card.className='fact-card';
-   safeText(card,'span',f.status||'Status to verify');
-   safeText(card,'strong',f.title);
-   safeText(card,'p',f.description);
-   container.appendChild(card);
+  if(facts.length){
+   const heading=safeText(container,'div','PROFESSIONAL & PORTFOLIO NOTES  ·  '+facts.length,'project-list-heading');
+   heading.setAttribute('role','heading');heading.setAttribute('aria-level','3');
+   for(const f of facts){
+    const card=document.createElement('div');card.className='fact-card';
+    safeText(card,'span',f.status||'Status to verify');
+    safeText(card,'strong',f.title);
+    safeText(card,'p',f.description);
+    container.appendChild(card);
+   }
+  }
+  if(!sorted.length&&!facts.length){
+   const p=safeText(container,'p','A new collaboration could become the next star. Start a conversation to learn more.');
+   p.className='project-empty';
   }
  }
  function showGroup(id,source){
@@ -98,7 +119,8 @@ export function buildInterface(data,callbacks){
   $('panelSummary').textContent=g.summary;
   panel.style.setProperty('--story-color',g.color);
   panel.querySelector('.story-orb').style.setProperty('--star-color',g.color);
-  renderFacts(data.facts.filter(f=>g.factGroups?.includes(f.group)));
+  renderRelated(data.facts.filter(f=>g.factGroups?.includes(f.group)),
+   (data.projects||[]).filter(p=>p.group===id));
   const link=linkFor(id),a=$('panelLink');
   a.href=link.url;a.replaceChildren(document.createTextNode(link.title+' '));
   const arrow=safeText(a,'span','↗');arrow.setAttribute('aria-hidden','true');
@@ -119,7 +141,8 @@ export function buildInterface(data,callbacks){
   $('panelSubtitle').textContent=g.title;
   $('panelSummary').textContent=f.description;
   $('storyPanel').querySelector('.story-orb').style.setProperty('--star-color',g.color);
-  renderFacts(data.facts.filter(x=>x.group===f.group&&x.id!==f.id).slice(0,4));
+  renderRelated(data.facts.filter(x=>x.group===f.group&&x.id!==f.id).slice(0,4),
+    (data.projects||[]).filter(p=>p.group===id).slice(0,5));
   const a=$('panelLink');const link=linkFor(id);
   a.href=link.url;a.replaceChildren(document.createTextNode(link.title+' '));
   const span=safeText(a,'span','↗');span.setAttribute('aria-hidden','true');
@@ -127,15 +150,42 @@ export function buildInterface(data,callbacks){
   $('closeStory').focus({preventScroll:true});
   $('liveStatus').textContent='Opened '+f.title;
  }
+ function showProject(p,source){
+  if(touring)callbacks.stopTour?.();
+  const id=p.group,g=groups[id];if(!g)return;
+  closeChat(false);
+  lastFocus=source||document.activeElement;
+  open=p.id;seen.add(id);progress();
+  const panel=$('storyPanel');panel.hidden=false;
+  $('panelKicker').textContent=g.title.toUpperCase()+' / PROJECT STAR';
+  $('panelStatus').textContent=p.status||'Status to verify';
+  $('panelTitle').textContent=p.title;
+  $('panelSubtitle').textContent=p.category+' · '+g.title;
+  $('panelSummary').textContent=p.definition;
+  panel.style.setProperty('--story-color',g.color);
+  panel.querySelector('.story-orb').style.setProperty('--star-color',g.color);
+  renderRelated([], (data.projects||[]).filter(x=>x.group===id&&x.id!==p.id).slice(0,7),p.id);
+  const a=$('panelLink');
+  const link=p.url?{url:p.url,title:'Open project website'}:linkFor(id);
+  a.href=link.url;a.replaceChildren(document.createTextNode(link.title+' '));
+  const arrow=safeText(a,'span','↗');arrow.setAttribute('aria-hidden','true');
+  labels.forEach((label,key)=>label.classList.toggle('selected',key===id));
+  callbacks.focusProject?.(p.id,id);
+  $('closeStory').focus({preventScroll:true});
+  $('liveStatus').textContent='Opened '+p.title+' in '+g.title;
+ }
  function closeChat(restore=true){
   if(!chatOpen)return;
   chatOpen=false;$('chatPanel').hidden=true;
   if(restore&&lastFocus?.isConnected)lastFocus.focus({preventScroll:true});
  }
- function appendChat(content,role='guide',link=null){
+ function appendChat(content,role='guide',link=null,projectId=null){
   const m=document.createElement('div');m.className='bubble '+role;
   safeText(m,'span',content);
-  if(link&&groups[link]){
+  if(projectId){
+   const project=(data.projects||[]).find(p=>p.id===projectId);
+   if(project){const b=safeText(m,'button','Open '+project.title+' ↗');b.type='button';b.addEventListener('click',()=>showProject(project,b));}
+  }else if(link&&groups[link]){
    const b=safeText(m,'button','Visit '+groups[link].title+' constellation ↗');
    b.type='button';b.addEventListener('click',()=>showGroup(link,b));
   }
@@ -159,6 +209,25 @@ export function buildInterface(data,callbacks){
    return {text:data.name+' is a marketing and growth strategist and venture builder in Metro Manila, Philippines. The Corporate galaxy maps published professional experience; Orbit connects the businesses and products being developed.',group:'corporate'};
   if(/collectives|four divisions|my ventures|the ventures|ecosystem/.test(s)&&!/\b(job|code|creative|civic)\b/.test(s))
    return {text:'The Collectives is organized into four divisions: Job (talent and workforce services), Code (software and systems), Creative (design and experiences), and Civic (public-service technology concepts). Orbit connects the four divisions; it is not a fifth.',group:'orbit'};
+  const projectDivisions=['job','code','creative','civic','orbit'];
+  const requested=projectDivisions.find(g=>s.includes(g));
+  if(requested&&/projects|products|list|everything|all|building/.test(s)){
+   const entries=(data.projects||[]).filter(p=>p.group===requested);
+   return {text:groups[requested].title+' includes '+entries.length+' project entries.\\n\\n'+
+      entries.map(p=>p.title+' ('+p.status+')').join(' · ')+
+      '\\n\\nSelect the constellation to read definitions and individual project stories.',group:requested};
+  }
+  const projectCandidates=(data.projects||[]).map(p=>{
+   const name=plain(p.title),description=plain(p.definition);
+   let score=name.length>=4&&s.includes(name)?30:0;
+   for(const token of w){if(name.split(' ').includes(token))score+=7;else if(name.includes(token))score+=3;if(description.includes(token))score+=.4;}
+   return {project:p,score};
+  }).sort((a,b)=>b.score-a.score);
+  if(projectCandidates[0]?.score>=6){
+   const p=projectCandidates[0].project;
+   return {text:p.title+' · '+p.status+'\\n'+p.category+'\\n\\n'+p.definition+
+    '\\n\\nThis is a project description, not a claim of public launch.',group:p.group,project:p.id};
+  }
   const candidates=data.facts.map(f=>{
    const name=plain(f.title),detail=plain(f.description);
    let score=s.includes(name)&&name.length>4?22:0;
@@ -183,7 +252,7 @@ export function buildInterface(data,callbacks){
  $('chatForm').addEventListener('submit',e=>{
   e.preventDefault();const input=$('chatQuestion'),question=input.value.trim().slice(0,400);
   if(!question)return;openChat();appendChat(question,'user');input.value='';
-  const result=answer(question);appendChat(result.text,'guide',result.group);
+  const result=answer(question);appendChat(result.text,'guide',result.group,result.project);
  });
  document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>{
   $('chatQuestion').value=b.dataset.prompt;$('chatForm').requestSubmit();
@@ -246,7 +315,7 @@ export function buildInterface(data,callbacks){
   }
   status(reason);
  }
- return {labels,placeLabel,showGroup,showFact,closeStory,setLoaded,fallback,progress,status,setTourState,
+ return {labels,placeLabel,showGroup,showFact,showProject,closeStory,setLoaded,fallback,progress,status,setTourState,
    setTourBeat:(text,chapter)=>{$('narrationLine').textContent=text;$('narrationChapter').textContent=chapter},
    current:()=>open,isTouring:()=>touring};
 }
