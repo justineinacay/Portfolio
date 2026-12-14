@@ -1,0 +1,362 @@
+/* JL Universe V9 · cinematic camera, physically staged starlight, accessible interactions */
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { makeGalaxy } from './galaxy.js?v=1';
+import { buildInterface } from './ui.js?v=2';
+
+const $=id=>document.getElementById(id);
+const data=window.JL_V9_DATA;
+if(!data)throw Error('Portfolio facts are unavailable');
+const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t*t*(3-2*t);
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const stage=$('renderer');
+const INITIAL_Z=42,FOV=45;
+const homePosition=new THREE.Vector3(0,0,INITIAL_Z);
+const homeTarget=new THREE.Vector3();
+const pointer=new THREE.Vector2();
+const raycaster=new THREE.Raycaster();
+let renderer=null,camera=null,controls=null,composer=null,bloom=null,galaxy=null;
+let width=1,height=1,mobile=false,frame=0,lastTime=0,paused=false,loaded=false;
+let fly=null,tour=null,resizeTimer=0,lowFrames=0,avgFPS=0,qualityReduced=false;
+let audio=null,audioOn=false;
+let settings={glow:.60,density:.73,blur:true,twinkle:true};
+const camDrag={x:0,y:0,active:false};
+const narrations={
+ corporate:['THE FOUNDATION','The experience that shaped my approach to marketing and growth.'],
+ orbit:['THE CONNECTION','Different worlds, connected by one purpose.'],
+ job:['JOB COLLECTIVES','Connecting talent and opportunity.'],
+ code:['CODE COLLECTIVES','Building tools and systems for everyday challenges.'],
+ creative:['CREATIVE COLLECTIVES','Turning ideas into memorable experiences.'],
+ civic:['CIVIC COLLECTIVES','Imagining technology for the common good.'],
+ visitor:['A NEW SPARK','Every star has a story. The next one could begin with you.']
+};
+const journeyOrder=['corporate','orbit','job','code','creative','civic','visitor'];
+
+function pixelRatio(){return Math.min(window.devicePixelRatio||1,qualityReduced?(mobile?1:1.18):(mobile?1.45:1.85))}
+function applySettings(s){
+ settings={...settings,...s};
+ if(galaxy){
+  galaxy.configure({
+   glow:settings.glow,density:settings.density,blur:settings.blur,
+   motion:settings.twinkle&&!reduceMotion.matches,
+   pixelRatio:renderer?.getPixelRatio()||1,
+   focusDistance:camera?.position.distanceTo(controls.target)||INITIAL_Z
+  });
+ }
+ if(bloom){
+  bloom.strength=(mobile?.16:.23)+(mobile?.30:.52)*settings.glow;
+  bloom.threshold=.90;
+  bloom.radius=.17;
+ }
+}
+function clearFlight(){
+ fly=null;
+ if(controls)controls.enabled=true;
+}
+function flyTo(position,target,ms=1350){
+ if(!camera||!controls)return;
+ fly={
+  from:camera.position.clone(),to:position.clone(),lookFrom:controls.target.clone(),
+  lookTo:target.clone(),start:performance.now(),ms:reduceMotion.matches?1:ms
+ };
+ controls.enabled=false;
+}
+function focusGroup(id){
+ if(!galaxy?.groups[id])return;
+ if(tour)stopTour(false);
+ const p=galaxy.groups[id].position;
+ const offset=new THREE.Vector3(mobile?.2:3.6,.7,mobile?12.5:15.8);
+ flyTo(p.clone().add(offset),p,1300);
+}
+function focusFact(id,group){
+ if(!galaxy)return;
+ const product=galaxy.products.find(item=>item.fact.id===id);
+ if(!product){focusGroup(group);return}
+ if(tour)stopTour(false);
+ const p=product.position;
+ flyTo(p.clone().add(new THREE.Vector3(mobile?.1:2.0,.3,mobile?10.8:12.2)),p,1200);
+}
+function overview(){
+ if(tour)stopTour(false);
+ ui.closeStory(false);
+ flyTo(homePosition,homeTarget,1400);
+}
+function zoom(scale){
+ if(!controls||!camera)return;
+ const v=camera.position.clone().sub(controls.target);
+ v.setLength(clamp(v.length()/scale,8,90));
+ flyTo(controls.target.clone().add(v),controls.target,reduceMotion.matches?1:520);
+}
+function renderLabelPositions(){
+ if(!galaxy||!camera)return;
+ for(const [id,group] of Object.entries(galaxy.groups)){
+  const v=group.position.clone().project(camera);
+  const sx=(v.x+1)*.5*width,sy=(1-v.y)*.5*height;
+  const inside=v.z>=-1&&v.z<=1&&v.x>=-1.1&&v.x<=1.1&&v.y>=-1.08&&v.y<=1.08;
+  ui.placeLabel(id,sx,sy,inside,width,height);
+ }
+}
+function updateFly(time){
+ if(!fly)return;
+ const t=clamp((time-fly.start)/fly.ms,0,1),e=ease(t);
+ camera.position.lerpVectors(fly.from,fly.to,e);
+ controls.target.lerpVectors(fly.lookFrom,fly.lookTo,e);
+ camera.lookAt(controls.target);
+ if(t>=1)clearFlight();
+}
+function stopTour(returnHome=true){
+ if(!tour)return;
+ tour=null;ui.setTourState(false);
+ controls.enabled=true;
+ if(returnHome)flyTo(homePosition,homeTarget,1200);
+}
+function tourPos(id){
+ const p=galaxy.groups[id].position;
+ return p.clone().add(new THREE.Vector3(mobile?.4:3.0,.6,mobile?14.6:16));
+}
+function startTour(){
+ if(reduceMotion.matches){ui.status('Motion reduction is enabled. All constellations are available through the navigation.');return}
+ if(!galaxy)return;
+ if(tour)stopTour(false);
+ ui.closeStory(false);
+ clearFlight();
+ const path=[camera.position.clone()],looks=[controls.target.clone()];
+ journeyOrder.forEach(id=>{path.push(tourPos(id));looks.push(galaxy.groups[id].position.clone())});
+ path.push(homePosition.clone());looks.push(homeTarget.clone());
+ tour={
+  start:performance.now(),duration:34500,
+  curve:new THREE.CatmullRomCurve3(path,false,'centripetal'),
+  looks,chapter:-1
+ };
+ controls.enabled=false;
+ ui.setTourState(true,'Follow the stars that shaped my work, ideas, and ventures.','THE JL UNIVERSE');
+}
+function updateTour(time){
+ if(!tour)return;
+ const t=clamp((time-tour.start)/tour.duration,0,1);
+ camera.position.copy(tour.curve.getPointAt(t));
+ const pos=t*(tour.looks.length-1),index=Math.min(tour.looks.length-2,Math.floor(pos));
+ controls.target.lerpVectors(tour.looks[index],tour.looks[index+1],ease(pos-index));
+ camera.lookAt(controls.target);
+ const current=Math.min(journeyOrder.length-1,Math.max(0,Math.round(pos-1)));
+ if(current!==tour.chapter){
+  tour.chapter=current;
+  const ch=narrations[journeyOrder[current]];
+  if(ch)ui.setTourBeat(ch[1],ch[0]);
+ }
+ if(t>=1)stopTour();
+}
+function configureRenderer(){
+ renderer=new THREE.WebGLRenderer({
+  antialias:!matchMedia('(max-width: 760px)').matches,
+  alpha:false,depth:true,stencil:false,
+  powerPreference:'high-performance',preserveDrawingBuffer:false
+ });
+ renderer.setClearColor('#010309',1);
+ renderer.outputColorSpace=THREE.SRGBColorSpace;
+ renderer.toneMapping=THREE.ACESFilmicToneMapping;
+ renderer.toneMappingExposure=1.07;
+ renderer.setPixelRatio(pixelRatio());
+ renderer.domElement.setAttribute('tabindex','0');
+ renderer.domElement.setAttribute('aria-label','Three-dimensional constellation map. Drag to orbit, scroll to zoom or select a star.');
+ stage.appendChild(renderer.domElement);
+ camera=new THREE.PerspectiveCamera(FOV,1,.05,680);
+ camera.position.copy(homePosition);
+ controls=new OrbitControls(camera,renderer.domElement);
+ controls.enableDamping=!reduceMotion.matches;
+ controls.dampingFactor=.045;
+ controls.enablePan=true;
+ controls.enableZoom=true;
+ controls.enableRotate=true;
+ controls.minDistance=7.5;controls.maxDistance=90;
+ controls.minPolarAngle=.50;controls.maxPolarAngle=2.60;
+ controls.zoomSpeed=.71;controls.rotateSpeed=.35;controls.panSpeed=.55;
+ controls.target.copy(homeTarget);
+ controls.update();
+}
+function setupPostprocess(){
+ if(composer){try{composer.dispose?.()}catch(e){}composer=null}
+ bloom=null;
+ try{
+  composer=new EffectComposer(renderer);
+  composer.addPass(new RenderPass(galaxy.scene,camera));
+  bloom=new UnrealBloomPass(new THREE.Vector2(width,height),.48,.17,.90);
+  composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+  composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(width,height);
+ }catch(error){
+  console.warn('Postprocessing unavailable. Falling back to the 3D renderer.',error);
+  composer=null;bloom=null;
+ }
+}
+function refreshScene(){
+ const old=galaxy;
+ mobile=width<=760;
+ galaxy=makeGalaxy({aspect:width/height,mobile,data,cameraZ:INITIAL_Z,fov:FOV,pixelRatio:renderer.getPixelRatio()});
+ if(old)old.dispose();
+ setupPostprocess();
+ applySettings(settings);
+}
+function resize(){
+ if(!renderer)return;
+ width=Math.max(1,stage.clientWidth);height=Math.max(1,stage.clientHeight);
+ renderer.setPixelRatio(pixelRatio());renderer.setSize(width,height,false);
+ camera.aspect=width/height;camera.updateProjectionMatrix();
+ refreshScene();
+ camera.position.copy(homePosition);controls.target.copy(homeTarget);controls.update();
+ clearFlight();
+}
+function scheduleResize(){
+ clearTimeout(resizeTimer);
+ resizeTimer=setTimeout(resize,150);
+}
+function identifyStar(x,y){
+ if(!galaxy||!camera)return;
+ const rect=renderer.domElement.getBoundingClientRect();
+ pointer.x=(x-rect.left)/rect.width*2-1;
+ pointer.y=-(y-rect.top)/rect.height*2+1;
+ raycaster.setFromCamera(pointer,camera);
+ const intersections=raycaster.intersectObjects(galaxy.hotspots,false);
+ if(!intersections.length)return;
+ const hit=intersections[0].object.userData;
+ if(hit.kind==='group')ui.showGroup(hit.group,renderer.domElement);
+ else if(hit.kind==='fact')ui.showFact(hit.fact,renderer.domElement);
+}
+function interaction(){
+ const el=renderer.domElement;
+ el.addEventListener('pointerdown',e=>{camDrag.active=true;camDrag.x=e.clientX;camDrag.y=e.clientY});
+ el.addEventListener('pointerup',e=>{
+  if(!camDrag.active)return;
+  const displacement=Math.hypot(e.clientX-camDrag.x,e.clientY-camDrag.y);
+  camDrag.active=false;
+  if(displacement<5&&!tour)identifyStar(e.clientX,e.clientY);
+ });
+ el.addEventListener('pointercancel',()=>{camDrag.active=false});
+ el.addEventListener('dblclick',e=>{e.preventDefault();overview()});
+ el.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!ui.current()){e.preventDefault();ui.showGroup('corporate',el)}
+ });
+ $('exploreTop').addEventListener('click',overview);
+ $('soundToggle').addEventListener('click',toggleAudio);
+ $('fullscreenToggle').addEventListener('click',toggleFullscreen);
+ document.addEventListener('fullscreenchange',()=>{
+  $('fullscreenToggle').setAttribute('aria-label',document.fullscreenElement?'Exit fullscreen':'Enter fullscreen');
+ });
+}
+function toggleAudio(){
+ const btn=$('soundToggle');
+ if(!audio){
+  try{
+   const Ctx=window.AudioContext||window.webkitAudioContext;
+   if(!Ctx)throw Error('Audio unavailable');
+   const ctx=new Ctx(),volume=ctx.createGain();volume.gain.value=0;volume.connect(ctx.destination);
+   const oscillators=[110,164.81,220].map((frequency,i)=>{
+    const o=ctx.createOscillator(),tone=ctx.createGain();
+    o.type='sine';o.frequency.value=frequency;
+    tone.gain.value=[.42,.20,.09][i];o.connect(tone);tone.connect(volume);o.start();return o;
+   });
+   audio={ctx,volume,oscillators};
+  }catch(e){btn.title='Audio is unavailable';return}
+ }
+ audioOn=!audioOn;
+ if(audio.ctx.state==='suspended')audio.ctx.resume();
+ audio.volume.gain.setTargetAtTime(audioOn?.007:0,audio.ctx.currentTime,.4);
+ btn.setAttribute('aria-pressed',String(audioOn));
+ btn.setAttribute('aria-label',audioOn?'Mute ambient sound':'Enable ambient sound');
+ btn.title=audioOn?'Mute ambient sound':'Enable ambient sound';
+}
+function toggleFullscreen(){
+ try{
+  if(document.fullscreenElement)document.exitFullscreen();
+  else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen();
+ }catch(error){ui.status('Fullscreen is not supported by this browser')}
+}
+const ui=buildInterface(data,{
+ focus:focusGroup,focusFact,reset:overview,zoom,tour:startTour,stopTour,settings:applySettings
+});
+function frameStep(time){
+ if(paused){frame=0;return}
+ frame=requestAnimationFrame(frameStep);
+ const dt=lastTime?clamp((time-lastTime)/1000,.001,.07):.016;lastTime=time;
+ if(tour)updateTour(time);
+ else if(fly)updateFly(time);
+ else controls.update();
+ if(galaxy){
+  galaxy.update(time*.001);
+  // Focus follows the currently observed constellation; near and far stars defocus naturally.
+  const focalDistance=camera.position.distanceTo(controls.target);
+  galaxy.configure({glow:settings.glow,density:settings.density,blur:settings.blur,
+   motion:settings.twinkle&&!reduceMotion.matches,
+   pixelRatio:renderer.getPixelRatio(),focusDistance:focalDistance});
+ }
+ renderLabelPositions();
+ try{
+  if(composer)composer.render();
+  else renderer.render(galaxy.scene,camera);
+ }catch(error){
+  console.warn('3D postprocess failed',error);
+  if(composer){
+   composer=null;bloom=null;
+   try{renderer.render(galaxy.scene,camera)}
+   catch(fatal){ui.fallback('Graphics rendering is unavailable. Portfolio stories remain accessible.');pause();return}
+  }else{ui.fallback('Graphics rendering is unavailable. Portfolio stories remain accessible.');pause();return}
+ }
+ if(!loaded){
+  loaded=true;window.JL_V9_READY=true;
+  $('fallback').hidden=true;ui.setLoaded();
+ }
+ avgFPS=avgFPS?avgFPS*.975+(1/dt)*.025:1/dt;
+ if(dt>.028)lowFrames++;else lowFrames=Math.max(0,lowFrames-2);
+ if(lowFrames>95&&!qualityReduced){
+  qualityReduced=true;renderer.setPixelRatio(pixelRatio());renderer.setSize(width,height,false);
+  composer?.setPixelRatio(renderer.getPixelRatio());composer?.setSize(width,height);
+  if(bloom)bloom.strength*=.72;
+  galaxy.configure({glow:settings.glow,density:settings.density,blur:settings.blur,
+   motion:settings.twinkle&&!reduceMotion.matches,pixelRatio:renderer.getPixelRatio(),
+   focusDistance:camera.position.distanceTo(controls.target)});
+  ui.status('Adaptive quality enabled to maintain smooth camera motion.');
+ }
+}
+function pause(){
+ paused=true;if(frame)cancelAnimationFrame(frame);frame=0;lastTime=0;
+ if(audio&&audio.ctx.state==='running')audio.ctx.suspend();
+}
+function resume(){
+ if(!paused)return;
+ paused=false;lastTime=0;
+ if(audioOn&&audio?.ctx.state==='suspended')audio.ctx.resume();
+ frame=requestAnimationFrame(frameStep);
+}
+function start(){
+ try{configureRenderer();resize();interaction()}
+ catch(error){console.error('Unable to start Three.js',error);
+  ui.fallback('3D initialization failed. Portfolio stories remain accessible.');return}
+ frame=requestAnimationFrame(frameStep);
+ window.addEventListener('resize',scheduleResize,{passive:true});
+ document.addEventListener('visibilitychange',()=>document.hidden?pause():resume());
+ reduceMotion.addEventListener?.('change',()=>{
+  if(reduceMotion.matches&&tour)stopTour(false);
+  controls.enableDamping=!reduceMotion.matches;
+  applySettings(settings);
+ });
+ window.JL_V9_DIAGNOSTICS={
+  status:()=>({
+   renderer:'Three.js 0.187.0',fpsEstimate:Math.round(avgFPS),qualityReduced,
+   counts:galaxy?.counts,starlight:settings.glow,density:settings.density,
+   realCamera:camera?.position.toArray(),bloom:!!composer,
+   depthOfField:settings.blur,selected:ui.current(),mobile
+  }),
+  focus:id=>ui.showGroup(id),
+  overview
+ };
+ if(new URLSearchParams(location.search).get('tour')==='1'&&!reduceMotion.matches)
+  setTimeout(startTour,950);
+ ui.status('The JL Universe 3D scene is initializing.');
+}
+start();
