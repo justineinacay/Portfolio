@@ -41,7 +41,8 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 @media(max-width:760px){#card{left:3vw;right:3vw;top:auto;bottom:calc(3vh + env(safe-area-inset-bottom,0px));width:auto;transform:translateY(20px)}#card.open{transform:none}#sub{bottom:20vh}}
 </style>
-<link rel="stylesheet" href="v5.css?v=1">
+<link rel="stylesheet" href="v5.css?v=2">
+<link rel="stylesheet" href="chat-v5.css?v=1">
 </head>
 <body>
 <canvas id="c" aria-label="Interactive 3D universe of Justine Luis Inacay’s work"></canvas>
@@ -49,7 +50,31 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
 <div id="top" class="ui"><button class="sm" id="snd" type="button">Sound on</button><button class="sm" id="skip" type="button" hidden>Skip story</button><button class="sm" id="replay" type="button" hidden>Replay story</button></div>
 <div id="sub" class="ui" aria-live="polite"></div>
 <div id="filmHud" class="ui" hidden aria-label="Film progress"><span>JL UNIVERSE <i>·</i> FOUR CHAPTERS</span><span><b id="filmSeconds">00</b> / 45S</span><div class="film-track"><span id="filmProgress"></span></div></div>
-<div id="dock" class="ui"><div id="chips"></div><div id="hint">Drag to look around. Select a star to read its story.</div></div>
+<div id="dock" class="ui"><div id="chips"></div><div id="hint">Drag to explore. Tap a star for details or ask the portfolio guide.</div></div>
+<div id="askDock" class="ui" hidden>
+  <button id="askLauncher" type="button" aria-haspopup="dialog" aria-controls="askPanel" aria-expanded="false">
+    <span class="ask-spark" aria-hidden="true">✦</span><span>Ask about Justine’s work, projects, or experience</span><span class="ask-enter" aria-hidden="true">↗</span>
+  </button>
+</div>
+<section id="askPanel" class="ui" role="dialog" aria-label="Ask the JL Universe portfolio guide" aria-modal="false" hidden>
+  <header class="ask-header">
+    <div class="ask-identity"><span class="ask-logo" aria-hidden="true">✦</span><div><strong>Ask JL Universe</strong><small>Portfolio guide · Answers from verified site content</small></div></div>
+    <button id="askClose" type="button" aria-label="Close chat">×</button>
+  </header>
+  <div id="askMessages" class="ask-messages" role="log" aria-live="polite" aria-relevant="additions"></div>
+  <div class="ask-prompts" id="askPrompts" role="group" aria-label="Suggested questions">
+    <button type="button" data-ask="What does Justine do?">What does Justine do?</button>
+    <button type="button" data-ask="What marketing results are documented?">Marketing results</button>
+    <button type="button" data-ask="What are the four Collectives?">The Collectives</button>
+  </div>
+  <form id="askForm" autocomplete="off">
+    <label class="sr-only" for="askInput">Ask about Justine’s portfolio</label>
+    <input id="askInput" type="text" inputmode="text" maxlength="500" placeholder="Ask about his work…" required>
+    <button id="askMic" type="button" aria-label="Dictate your question" title="Dictate question" hidden>◉</button>
+    <button type="submit" id="askSend" aria-label="Send question">↑</button>
+  </form>
+  <p class="ask-disclosure">Answers are limited to published portfolio facts. Live AI responses are available only when securely connected.</p>
+</section>
 <aside id="card" class="ui" role="dialog" aria-label="Selected star story" aria-hidden="true" inert><span class="tag"></span><h3></h3><p></p><div class="lk"></div><button class="sm" id="ls" type="button">Listen</button> <button class="sm" id="cx" type="button">Close</button></aside>
 <div id="loadWarning" role="alert" hidden style="position:fixed;z-index:99;top:82px;left:15px;right:15px;padding:15px;background:#101c38;color:white;border:1px solid #9eb3ef;border-radius:12px;font:14px system-ui">The 3D library could not load. <a href="../portfolio.html" style="color:#ccd8ff;text-decoration:underline">Open the professional portfolio</a>.</div>
 <div id="gate" class="ui" role="region" aria-labelledby="gateTitle">
@@ -111,6 +136,10 @@ const STR=[
 ['jlt','vis',[26,2,6],'Vision','JL Town','A pixel world where visitors keep exploring the story. The destination the whole universe points to.',0,1]
 ].map(r=>({id:r[0],g:r[1],c:r[1]=='vis'?({cc:'#2474ed',col:'#ffc400',jlt:'#8b51f5'})[r[0]]:CL[r[1]],t:r[3],h:r[4],p:r[5],l:r[6]||null,dev:r[7]||0,pos:V3(A(GC[r[1]],r[2])),sz:r[0]=='orb'?5:(r[1]!='corp'&&/^(tjc|nak|shp|civ)$/.test(r[0])?4:3.2)}));
 const BY={};STR.forEach(s=>BY[s.id]=s);
+window.JLUniverseFacts=Object.freeze(STR.map(s=>Object.freeze({
+ id:s.id,group:s.g,status:s.t,title:s.h,description:s.p,
+ link:s.l?.[0]||null
+})));
 const SG=new THREE.Group();S.add(SG);
 const sm_=mk(1.5,.6,0,1.3),trm=mk(.25,0,0,.2);
 const sg=new THREE.BufferGeometry(),sp_=new Float32Array(STR.length*3),sc_=new Float32Array(STR.length*3),ss_=new Float32Array(STR.length);
@@ -154,6 +183,11 @@ function openCard(s){lastStoryFocus=document.activeElement;card.removeAttribute(
 const closeCard=()=>{const wasOpen=card.classList.contains('open');card.classList.remove('open');card.setAttribute('aria-hidden','true');card.setAttribute('inert','');if(wasOpen&&lastStoryFocus?.isConnected)lastStoryFocus.focus({preventScroll:true});if(typeof mode!='undefined'&&mode=='x')stopVO()};$('#cx').onclick=closeCard;addEventListener('keydown',e=>{if(e.key=='Escape')closeCard()});
 const chips=$('#chips');[['Discuss a project'],['All',[-5,8,-100],230],['Corporate',GC.corp,62],['Ventures',GC.orb,125],['Job',GC.job,48],['Code',GC.code,48],['Creative',GC.cre,48],['Civic',GC.civ,40],['Vision',GC.vis,55]].forEach(([n,c,d])=>{
  const e=document.createElement(c?'button':'a');e.className='btn';e.textContent=n;if(c){e.type='button';e.onclick=()=>{closeCard();ft.copy(V3(c));dT=d;whoosh(1.1,250,2200,.14)}}else e.href='mailto:justineluisinacay@gmail.com?subject=Let%E2%80%99s%20talk%20about%20a%20project';chips.appendChild(e)});
+window.JLUniverseFocus=(id)=>{
+ const item=BY[id];if(!item)return false;
+ if(mode!=='x')toExplore();
+ openCard(item);return true;
+};
 /* ---- sound: synthesized score, effects and voice-over ---- */
 let AC=null,MG,DRY,REV,NZ,AMBF,sndOn=true,VO=null,speaking=false,holdT=0,narrationBusy=false,narrationToken=0,narrationRequestedAt=0,narrationStarted=false;
 const NOTE={corp:587.3,job:523.3,code:659.3,cre:784,civ:392,orb:440,vis:880};
@@ -226,9 +260,9 @@ function setBeat(k){
  if(B[k].m!==mi){mi=B[k].m;mT=tl}
  if(mode==='film'){sfxBeat(k);speak(B[k].s)}
 }
-function toExplore(){stopVO();$('#filmHud').hidden=true;mode='x';tl=B[B.length-1].t+1;const e=B[B.length-1];foc.copy(V3(e.l));ft.copy(foc);const o=V3(e.p).sub(foc);dist=dT=o.length();yaw=Math.atan2(o.x,o.z);pitch=Math.asin(o.y/dist);
+function toExplore(){stopVO();$('#filmHud').hidden=true;$('#askDock').hidden=false;mode='x';tl=B[B.length-1].t+1;const e=B[B.length-1];foc.copy(V3(e.l));ft.copy(foc);const o=V3(e.p).sub(foc);dist=dT=o.length();yaw=Math.atan2(o.x,o.z);pitch=Math.asin(o.y/dist);
  setBeat(B.length-1);mi=2;if(AC&&sndOn)AMBF.frequency.setTargetAtTime(900,AC.currentTime,1.5);$('#dock').classList.add('on');$('#skip').hidden=true;$('#replay').hidden=false}
-function start(skip){$('#filmHud').hidden=!!(skip||calm);$('#filmProgress').style.transform='scaleX(0)';$('#filmSeconds').textContent='00';$('#gate').classList.add('off');closeCard();stopVO();if(skip||calm){toExplore();mT=-99}else{scatter();mode='film';tl=0;bi=-1;mi=0;mT=0;$('#dock').classList.remove('on');$('#skip').hidden=false;$('#replay').hidden=true}}
+function start(skip){$('#askDock').hidden=true;window.dispatchEvent(new Event('jl-cinema-start'));$('#filmHud').hidden=!!(skip||calm);$('#filmProgress').style.transform='scaleX(0)';$('#filmSeconds').textContent='00';$('#gate').classList.add('off');closeCard();stopVO();if(skip||calm){toExplore();mT=-99}else{scatter();mode='film';tl=0;bi=-1;mi=0;mT=0;$('#dock').classList.remove('on');$('#skip').hidden=false;$('#replay').hidden=true}}
 const fonts=()=>document.fonts?document.fonts.ready:Promise.resolve();
 const begin=(skip,snd)=>{sndOn=snd;$('#snd').textContent=snd?'Sound on':'Sound off';if(snd)initAudio();fonts().then(()=>start(skip))};
 $('#go').onclick=()=>begin(0,1);$('#gateSeed').onclick=()=>begin(0,1);$('#gq').onclick=()=>begin(0,0);$('#gx').onclick=()=>begin(1,0);$('#skip').onclick=()=>{stopVO();toExplore()};$('#replay').onclick=()=>start(0);
@@ -266,5 +300,6 @@ function frame(now){requestAnimationFrame(frame);if(document.hidden){last=now;re
 requestAnimationFrame(frame);
 })();
 </script>
+<script src="chat-v5.js?v=1"></script>
 </body>
 </html>
