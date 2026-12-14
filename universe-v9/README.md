@@ -18,9 +18,18 @@ V9 is independent of JL Town and previous universe versions. It renders a real 3
 - Deliberate 7-node art direction based on the reference, but mapped into real X/Y/Z space.
 - Brightness follows a long-tailed distribution; most stars are almost invisible, with exceptional rare luminous points.
 - Camera-dependent focus distance softens selected foreground and background points; regular stellar cores remain sharp.
-- About 13,900 desktop background points, 105 bokeh points, 5,950 spiral-galaxy points and regional concentrations. Mobile reduces those counts.
+- The background now samples 22,500 candidate desktop points (6,500 mobile), plus 120 selectively defocused desktop stars, 7,600 spiral-galaxy points and brighter local concentrations. Actual retained background count is lower because deep voids intentionally remain empty.
 - Curved 3D trails, traveling light signals, fine corporate rings and the violet Orbit polyhedron.
 - Appearance sliders for glow and density, plus focus and shimmer toggles.
+
+## V9.1 refinement: light, hierarchy and project labels
+
+- **Softer constellation lines:** Each connecting line uses a crisp, thinner core and two extremely faint spatially displaced strands. Additional travel dots use slight defocus, so the line gains a subtle feathered edge without turning into a thick neon beam.
+- **More stars, not more noise:** The candidate deep-space field increases from 13,900 to 22,500 on desktop and from 4,600 to 6,500 on mobile. Spiral-galaxy particles and star density around Corporate and the four Collectives have also increased. Most new stars remain extremely faint.
+- **Brighter primary narratives:** Corporate and the four Collectives have larger white stellar cores, stronger localized glow and a separate low-intensity atmospheric halo. Orbit retains its own violet color and central connector role.
+- **Smaller project labels:** All 47 products have actual keyboard-accessible HTML labels mapped to their real 3D positions. On overview, a small curated set is visible; more appear when the camera focuses on a division, with basic collision avoidance so the seven primary constellation names remain visually dominant. Mobile defaults to a very small number of project labels.
+- **Orbit infrastructure cluster:** Nexus, Atmosphere SDK and Constellation are deliberately positioned near Orbit, with a fine violet connection specifically linking Nexus and Atmosphere SDK. The global Atmosphere settings control remains in the header.
+- The star counts and optical improvements are static implementation facts, **not measured browser rendering or FPS results**. Visually compare with the approved render and check 390×844 mobile before release.
 
 ## Project catalogue added
 
