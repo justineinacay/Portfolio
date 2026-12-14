@@ -29,7 +29,7 @@ window.JL_V6_DATA = {
     },
     {
       "id": "orbit",
-      "color": "#9e7dff",
+      "color": "#8B51F5",
       "title": "Orbit",
       "subtitle": "The Connective Core",
       "eyebrow": "THE CONNECTOR",
