@@ -7,9 +7,9 @@ const rnd=n=>{const k=Math.sin(n*127.13+91.7)*43758.54531;return k-Math.floor(k)
 const hex={corporate:'#e5edff',orbit:'#8B51F5',job:'#2474ED',code:'#10AD89',creative:'#FFC400',civic:'#CE1126',visitor:'#76A6FF'};
 const identity={corporate:'corp',orbit:'orb',job:'job',code:'code',creative:'cre',civic:'civ',visitor:'vis'};
 const anchorsDesktop={
- corporate:[.255,.269,1.1],orbit:[.483,.451,2.4],job:[.696,.178,.7],
- code:[.740,.324,-.3],creative:[.715,.502,1.0],civic:[.715,.696,-1.2],
- visitor:[.126,.770,3.4]
+ corporate:[.388,.258,1.1],orbit:[.642,.260,2.4],job:[.793,.407,.7],
+ code:[.796,.579,-.3],creative:[.667,.746,1.0],civic:[.439,.784,-1.2],
+ visitor:[.175,.723,3.4]
 };
 const anchorsMobile={
  corporate:[.24,.215,1.3],orbit:[.45,.420,2.2],job:[.74,.210,.3],
@@ -209,7 +209,9 @@ function makeNebulaWisps(aspect,mobile,cameraZ,fov){
  const veins=[
   {u:.13,v:.60,z:-86,span:mobile?4:13,tilt:.23,a:'#5d8cce',b:'#9b68d2',count:mobile?250:1050},
   {u:.50,v:.13,z:-102,span:mobile?3.7:12,tilt:-.30,a:'#7486d9',b:'#6ac0ce',count:mobile?210:950},
-  {u:.86,v:.81,z:-96,span:mobile?4:12,tilt:.45,a:'#ae7eae',b:'#688fc7',count:mobile?220:900}
+  {u:.86,v:.81,z:-96,span:mobile?4:12,tilt:.45,a:'#ae7eae',b:'#688fc7',count:mobile?220:900},
+  {u:.74,v:.12,z:-74,span:mobile?3.1:10,tilt:.18,a:'#6f8cdd',b:'#ad74ce',count:mobile?155:740},
+  {u:.28,v:.86,z:-72,span:mobile?2.7:11,tilt:-.34,a:'#c28aac',b:'#6b93ce',count:mobile?155:740}
  ];
  const ca=new THREE.Color(),cb=new THREE.Color(),mix=new THREE.Color();
  for(const vein of veins){
@@ -462,6 +464,17 @@ export function makeGalaxy({aspect,mobile=false,data,cameraZ=42,fov=45,pixelRati
   createRing(scene,atmosphere.position,.36,'#bb9bff',.24,.20);
  }
  const shader=stellarMaterial();
+ // A real, slowly rotating THREE.Points spiral — not a baked screenshot.
+ // Positioned behind interactive stars so raycast targets remain usable.
+ const coreCenter=positionFromFraction([mobile?.53:.515,mobile?.54:.535,-25],cameraZ,fov,aspect);
+ const centralGroup=new THREE.Group();centralGroup.position.copy(coreCenter);
+ const centralSpiral=galaxyCloud([0,0,0],mobile?7.3:17.2,'#ffe1ca','#8c84d8',mobile?2850:14200,1.57);
+ for(const star of centralSpiral)star.lum*=.79;
+ const spiralPoints=makePoints(centralSpiral,shader);
+ if(spiralPoints)centralGroup.add(spiralPoints);
+ scene.add(centralGroup);
+ const centralHalo=addHalo(scene,coreCenter,'#c8a5ff',mobile?6.5:16.2,.23,sharedGlow);
+ const centralWarmHalo=addHalo(scene,coreCenter,'#ffdfb5',mobile?2.0:5.4,.25,sharedGlow);
  const points=[
   makePoints(ambientPoints,shader),
   makePoints(foregroundPoints,shader),
@@ -490,6 +503,7 @@ export function makeGalaxy({aspect,mobile=false,data,cameraZ=42,fov=45,pixelRati
  }
  function update(time){
   shader.uniforms.uTime.value=time;
+  if(twinkle)centralGroup.rotation.z=time*.0036;
   if(!twinkle)return;
   for(const t of trails){
    const p=t.curve.getPoint((time*t.speed+t.phase)%1);
@@ -512,6 +526,7 @@ export function makeGalaxy({aspect,mobile=false,data,cameraZ=42,fov=45,pixelRati
  }
  configure();
  return {scene,groups,hotspots,products,projectStars,brandStars,update,dispose,configure,
-  counts:{deep:ambientPoints.length,near:foregroundPoints.length,nebula:nebulaPoints.length,galaxies:softGalaxies.length,
+  setCoreVisible:visible=>{centralGroup.visible=!!visible;centralHalo.visible=!!visible;centralWarmHalo.visible=!!visible},
+  counts:{central:centralSpiral.length,deep:ambientPoints.length,near:foregroundPoints.length,nebula:nebulaPoints.length,galaxies:softGalaxies.length,
    constellations:dustPoints.length,trails:shapePoints.length,facts:products.length,projects:projectStars.length,brands:brandStars.length}};
 }
