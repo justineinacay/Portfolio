@@ -103,12 +103,35 @@ function zoom(scale){
 }
 function renderLabelPositions(){
  if(!galaxy||!camera)return;
+ const anchorPixels=[];
  for(const [id,group] of Object.entries(galaxy.groups)){
   const v=group.position.clone().project(camera);
   const sx=(v.x+1)*.5*width,sy=(1-v.y)*.5*height;
   const inside=v.z>=-1&&v.z<=1&&v.x>=-1.1&&v.x<=1.1&&v.y>=-1.08&&v.y<=1.08;
   ui.placeLabel(id,sx,sy,inside,width,height);
+  anchorPixels.push({id,x:sx,y:sy,visible:inside});
  }
+ // Project names are deliberately smaller and contextual. At overview,
+ // only selected high-priority names appear; zooming into a division reveals more.
+ const distance=camera.position.distanceTo(controls.target);
+ let nearest=null,nearestDistance=Infinity;
+ for(const [id,group] of Object.entries(galaxy.groups)){
+  if(id==='visitor')continue;
+  const delta=controls.target.distanceTo(group.position);
+  if(delta<nearestDistance){nearest=id;nearestDistance=delta}
+ }
+ const focusedGroup=distance<25&&nearestDistance<8?nearest:null;
+ const projected=[];
+ for(const star of (galaxy.projectStars||[])){
+  const v=star.position.clone().project(camera);
+  projected.push({
+   id:star.project.id,group:star.project.group,title:star.project.title,
+   featured:!!star.project.featured,
+   x:(v.x+1)*.5*width,y:(1-v.y)*.5*height,
+   visible:v.z>=-1&&v.z<=1&&v.x>=-1.05&&v.x<=1.05&&v.y>=-1.05&&v.y<=1.05
+  });
+ }
+ ui.placeProjectLabels(projected,width,height,focusedGroup,anchorPixels);
 }
 function updateFly(time){
  if(!fly)return;
