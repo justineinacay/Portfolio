@@ -52,10 +52,10 @@
     }else if(viewportWidth<=500){
       W=390;H=844;
       nodes={
-        corporate:{x:89,y:183},orbit:{x:191,y:362},
-        job:{x:304,y:166},code:{x:305,y:269},
-        creative:{x:306,y:478},civic:{x:293,y:583},
-        visitor:{x:54,y:625},'new-spark':{x:95,y:497}
+        corporate:{x:89,y:220},orbit:{x:191,y:364},
+        job:{x:304,y:143},code:{x:305,y:279},
+        creative:{x:306,y:466},civic:{x:293,y:595},
+        visitor:{x:54,y:665},'new-spark':{x:95,y:518}
       };
     }else{
       W=768;H=1024;
