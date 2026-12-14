@@ -240,3 +240,36 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #c4d6
  }
  .anchor[data-id="civic"] .anchor-copy{top:15px}
 }
+
+/* V6 cinematic film: one continuous particle field shares the interactive sky. */
+.cinema-particles{
+  display:block;position:absolute;inset:0;width:100%;height:100%;z-index:6;
+  pointer-events:none;mix-blend-mode:screen;
+}
+#spaceSvg,.anchor-layer,.bottom-ui,.map-controls,.story-counter,.map-help{
+  transition:opacity 1.05s cubic-bezier(.22,1,.36,1);
+}
+.cinema-active #spaceSvg,.cinema-active .anchor-layer{
+  opacity:var(--galaxy-reveal,0);
+}
+.cinema-active .anchor,.cinema-active .bottom-ui{
+  pointer-events:none!important;
+}
+.cinema-active .bottom-ui,.cinema-active .map-controls,
+.cinema-active .story-counter,.cinema-active .map-help{
+  opacity:0;pointer-events:none!important;
+}
+.cinema-active .details-panel,.cinema-active .chat-panel{display:none!important}
+.cinema-active #introToggle{color:#d6e3ff}
+.cinema-active .cinema-text{display:block}
+.cinema-active #cinemaSubtitle{max-width:710px;margin:0 auto}
+.cinema-active #cinemaSkip{box-shadow:0 8px 30px #030a1c6b}
+@media(max-width:850px){
+ .cinema-active .cinema-text{bottom:clamp(100px,17vh,155px)}
+ .cinema-active #cinemaSubtitle{font-size:clamp(16px,4vw,20px);line-height:1.55}
+ .cinema-active #cinemaSkip{min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){
+ .cinema-particles{transition:none!important}
+ #spaceSvg,.anchor-layer,.bottom-ui,.map-controls,.story-counter,.map-help{transition:none!important}
+}
