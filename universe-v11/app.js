@@ -522,7 +522,11 @@ function frameStep(time){
   if(brand)ui.showBrand(brand);
   else if(project)ui.showProject(project);
   else if(data.groups.some(g=>g.id===collective))ui.showGroup(collective);
-  else if(width>=1180 && !new URLSearchParams(location.search).has('tour'))ui.showGroup('corporate',null,true);
+  else if(width>=1180&&!params.has('tour')&&
+   !window.JL_V11_PORTRAIT?.state?.().playing&&
+   !window.JL_V11_STORY_PENDING&&
+   !['story','portrait','film'].some(k=>params.get(k)==='1'))
+   ui.showGroup('corporate',null,true);
  }
  if(window.JL_V11_STORY_PENDING&&loaded){
   window.JL_V11_STORY_PENDING=false;
