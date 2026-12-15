@@ -102,7 +102,7 @@ body.portrait-playing .skip-link{z-index:105}
 }
 /* V11.11: The overlay is a translucent projection screen, not a new scene.
    The 2D portrait fades into the exact same 3D points before those stars
-   disperse. The final caption survives over the emerging live universe. */
+   disperse. The title clears before the galaxy comes into view. */
 #v11PortraitCanvas{will-change:opacity}
 .v11-portrait-intro{will-change:opacity}
 .v11-portrait-intro[data-phase="release"] .v11-portrait-heading{
@@ -111,6 +111,7 @@ body.portrait-playing .skip-link{z-index:105}
 }
 .v11-portrait-intro[data-phase="formed"] .v11-portrait-heading{
  opacity:var(--caption-opacity,1);
+ transition:none;
 }
 .v11-portrait-heading{
  text-shadow:0 2px 26px rgba(0,0,7,.8);
@@ -118,5 +119,23 @@ body.portrait-playing .skip-link{z-index:105}
 @media(prefers-reduced-motion:reduce){
  #v11PortraitCanvas,.v11-portrait-intro,.v11-portrait-heading{
   transition:none!important;
+ }
+}
+
+/* Only the galaxy renderer is visible behind the portrait veil. The shell
+   remains inert and its chrome cannot flash behind the dissolving title. */
+body.portrait-playing #shell > :not(#space){
+ opacity:0!important;
+ visibility:hidden!important;
+ pointer-events:none!important;
+ transition:none!important;
+}
+@media(prefers-reduced-motion:no-preference){
+ body.story-film:not(.portrait-playing) #narration:not([hidden]){
+  animation:v11-story-caption-arrival .42s ease-out both;
+ }
+ @keyframes v11-story-caption-arrival{
+  from{opacity:0}
+  to{opacity:1}
  }
 }
