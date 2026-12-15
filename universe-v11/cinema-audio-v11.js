@@ -16,7 +16,7 @@
   [87.31,130.81,174.61,261.63],
   [65.41,130.81,164.81,196.00]
  ];
- let score=null,scoreTimer=null,scoreStep=0,scoreNext=0,scoreVolume=.40,scoreIntensity=.55,externalMusic=false,narrationActive=false;
+ let score=null,scoreTimer=null,scoreStep=0,scoreNext=0,scoreVolume=.85,scoreIntensity=.55,externalMusic=false,narrationActive=false;
  let lastStarSound=-Infinity;
  function scoreNote(freq,at,duration,level=.022,wave='sine'){
   if(!enabled||!ctx||!score||!Number.isFinite(freq))return;
