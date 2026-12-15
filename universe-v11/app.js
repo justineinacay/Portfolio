@@ -113,6 +113,53 @@ function zoom(scale){
  v.setLength(clamp(v.length()/scale,8,90));
  flyTo(controls.target.clone().add(v),controls.target,reduceMotion.matches?1:520);
 }
+/* The guide stays situated in the same world throughout the film and
+   subsequent free exploration. Facts only come from the local authored data. */
+let presenceKey='',lastPresenceSample=0;
+function readUniverseContext(){
+ const selected=ui?.current?.()||null;
+ const beat=tour?.steps[Math.max(0,tour.index)]||null;
+ const chosenBrand=selected?(data.brands||[]).find(x=>x.id===selected):null;
+ const chosenProject=selected?(data.projects||[]).find(x=>x.id===selected):null;
+ const chosenGroup=selected?(data.groups||[]).find(x=>x.id===selected):null;
+ let region=null,focusName=null,stage='exploring';
+ if(beat){
+  region=beat.target==='brand'?'corporate':beat.target==='home'?null:beat.target;
+  if(beat.brand)focusName=(data.brands||[]).find(x=>x.id===beat.brand)?.title||null;
+  stage='story';
+ }else if(chosenBrand){region='corporate';focusName=chosenBrand.title}
+ else if(chosenProject){region=chosenProject.group;focusName=chosenProject.title}
+ else if(chosenGroup){region=chosenGroup.id;focusName=chosenGroup.title}
+ else if(galaxy&&controls){
+  // Only identify a region when the camera really is looking near its star.
+  let near=null,distance=Infinity;
+  for(const [id,point] of Object.entries(galaxy.groups)){
+   const d=controls.target.distanceTo(point.position);
+   if(d<distance){near=id;distance=d}
+  }
+  if(distance<6.8)region=near;
+ }
+ const group=(data.groups||[]).find(g=>g.id===region)||null;
+ const title=focusName||group?.title||'The Living Universe';
+ const detail=stage==='story'?'Traveling through the story':chosenProject?
+  'A project star in '+(group?.title||'The Collectives'):chosenBrand?
+  'A corporate experience':group?'Exploring this constellation':
+  'Explore at your own pace';
+ return {universe:'JL Universe',stage,region:region||'universe',title,detail,
+  selected:selected||null,section:beat?.section||null,beatId:beat?.id||null,
+  isInsideUniverse:true};
+}
+function updateUniverseContext(time){
+ if(time-lastPresenceSample<180)return;
+ lastPresenceSample=time;
+ const state=readUniverseContext(),key=[state.stage,state.region,state.title,state.selected].join('|');
+ if(key===presenceKey)return;
+ presenceKey=key;
+ if($('v11PresenceName'))$('v11PresenceName').textContent=state.title;
+ if($('v11PresenceDetail'))$('v11PresenceDetail').textContent=state.detail;
+ document.dispatchEvent(new CustomEvent('jl:universe-context',{detail:state}));
+}
+
 function renderLabelPositions(){
  if(!galaxy||!camera)return;
  const anchorPixels=[];
@@ -433,6 +480,7 @@ function frameStep(time){
    pixelRatio:renderer.getPixelRatio(),focusDistance:focalDistance});
  }
  renderLabelPositions();
+ updateUniverseContext(time);
  try{
   if(composer)composer.render();
   else renderer.render(galaxy.scene,camera);
@@ -487,6 +535,7 @@ function resume(){
  frame=requestAnimationFrame(frameStep);
 }
 function start(){
+ window.JL_V11_CONTEXT={getState:readUniverseContext};
  try{configureRenderer();resize();interaction();
   window.JL_V11_CONTINUUM={
    setProgress:t=>galaxy?.continuum?.setProgress(t),
@@ -506,6 +555,11 @@ function start(){
   if(reduceMotion.matches&&tour)stopTour(false);
   controls.enableDamping=!reduceMotion.matches;
   applySettings(settings);
+ });
+ document.addEventListener('jl:story-completed',()=>{
+  // The final shot never leaves the atlas; inviting questions keeps the
+  // visitor in the very same scene with their current camera position.
+  $('chatQuestion').placeholder='You are still in JL Universe. Ask where to explore next…';
  });
  document.addEventListener('jl:portrait-started',()=>{
   if(tour)stopTour(false);
