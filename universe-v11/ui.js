@@ -10,7 +10,7 @@ export function buildInterface(data,callbacks){
  let priorDiscoveries=[];
  try{const saved=JSON.parse(localStorage.getItem('jl-universe-v11-passport')||'[]');if(Array.isArray(saved))priorDiscoveries=saved.filter(x=>data.anchorOrder.includes(x))}catch(_){}
  const labels=new Map(),projectLabels=new Map(),brandLabels=new Map(),seen=new Set(priorDiscoveries);
- let open=null,chatOpen=false,lastFocus=null,touring=false;
+ let open=null,chatOpen=false,lastFocus=null,touring=false,chatOrigin=null;
  const ids=data.anchorOrder;
  const safeText=(parent,tag,value,cls)=>{
   const e=document.createElement(tag);
@@ -317,7 +317,7 @@ export function buildInterface(data,callbacks){
  }
  function closeChat(restore=true){
   if(!chatOpen)return;
-  chatOpen=false;$('chatPanel').hidden=true;
+  chatOpen=false;$('chatPanel').hidden=true;chatOrigin=null;
   if(restore&&lastFocus?.isConnected)lastFocus.focus({preventScroll:true});
  }
  function appendChat(content,role='guide',link=null,projectId=null){
@@ -336,6 +336,8 @@ export function buildInterface(data,callbacks){
  }
  function openChat(){
   if(chatOpen)return;
+  // Keep the exact selected star in context when the panel is put away.
+  chatOrigin=window.JL_V11_CONTEXT?.getState?.()||null;
   closeStory(false);
   lastFocus=document.activeElement;chatOpen=true;$('chatPanel').hidden=false;
   if(!$('chatMessages').children.length){
@@ -346,7 +348,9 @@ export function buildInterface(data,callbacks){
  }
  function answer(query){
   const s=plain(query),w=words(query);
-  const context=window.JL_V11_CONTEXT?.getState?.();
+  const liveContext=window.JL_V11_CONTEXT?.getState?.();
+  const context=liveContext?.selected?liveContext:
+   chatOrigin?.selected&&liveContext?.region===chatOrigin.region?chatOrigin:liveContext;
   const currentGroup=groups[context?.region]||null;
   const currentProject=(data.projects||[]).find(p=>p.id===context?.selected);
   const currentBrand=(data.brands||[]).find(b=>b.id===context?.selected);
