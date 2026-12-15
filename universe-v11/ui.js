@@ -335,7 +335,10 @@ export function buildInterface(data,callbacks){
   a.href=link.url;setLinkNavigation(a,link.url);a.replaceChildren(document.createTextNode(link.title+' '));
   const arrow=safeText(a,'span','↗');arrow.setAttribute('aria-hidden','true');
   labels.forEach((el,key)=>el.classList.toggle('selected',key===id));
-  if(!skipFocus)callbacks.focus?.(id);
+  if(!skipFocus){
+   if(source)window.JL_V11_SOUND?.onStarSelect?.(id,'group');
+   callbacks.focus?.(id);
+  }
   $('closeStory').focus({preventScroll:true});
   $('liveStatus').textContent='Opened '+g.title+' portfolio story';
  }
@@ -357,6 +360,7 @@ export function buildInterface(data,callbacks){
   const a=$('panelLink');const link=linkFor(id);
   a.href=link.url;setLinkNavigation(a,link.url);a.replaceChildren(document.createTextNode(link.title+' '));
   const span=safeText(a,'span','↗');span.setAttribute('aria-hidden','true');
+  if(source)window.JL_V11_SOUND?.onStarSelect?.(id,'fact');
   callbacks.focusFact?.(f.id,id);
   $('closeStory').focus({preventScroll:true});
   $('liveStatus').textContent='Opened '+f.title;
@@ -380,6 +384,7 @@ export function buildInterface(data,callbacks){
   link.replaceChildren(document.createTextNode('View professional experience '));
   const glyph=safeText(link,'span','↗');glyph.setAttribute('aria-hidden','true');
   labels.forEach((el,key)=>el.classList.toggle('selected',key==='corporate'));
+  if(source)window.JL_V11_SOUND?.onStarSelect?.('corporate','brand');
   callbacks.focusBrand?.(brand.id,'corporate');
   $('closeStory').focus({preventScroll:true});
   $('liveStatus').textContent='Opened corporate brand '+brand.title;
@@ -405,6 +410,7 @@ export function buildInterface(data,callbacks){
   a.href=link.url;setLinkNavigation(a,link.url);a.replaceChildren(document.createTextNode(link.title+' '));
   const arrow=safeText(a,'span','↗');arrow.setAttribute('aria-hidden','true');
   labels.forEach((label,key)=>label.classList.toggle('selected',key===id));
+  if(source)window.JL_V11_SOUND?.onStarSelect?.(id,'project');
   callbacks.focusProject?.(p.id,id);
   $('closeStory').focus({preventScroll:true});
   $('liveStatus').textContent='Opened '+p.title+' in '+g.title;
