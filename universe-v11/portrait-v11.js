@@ -126,7 +126,16 @@
    root.dataset.phase=phase;
    const portraitCopy=window.JL_V11_STORY?.portrait;
    const line=phase==='release'?portraitCopy?.release:phase==='formed'?portraitCopy?.formed:portraitCopy?.beginning;
-   if(line)$('v11PortraitDescription').textContent=line;
+   const caption=$('v11PortraitDescription');
+   if(line&&caption){
+    caption.textContent=line;
+    if(!reduced.matches&&typeof caption.animate==='function'){
+     caption.animate([
+      {opacity:.20,transform:'translateY(6px)'},
+      {opacity:1,transform:'translateY(0)'}
+     ],{duration:560,easing:'cubic-bezier(.22,1,.36,1)'});
+    }
+   }
    window.JL_V11_SOUND?.onPortraitPhase?.(phase);
   }
   paint(elapsed);
