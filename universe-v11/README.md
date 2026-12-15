@@ -6,6 +6,27 @@ https://justineinacay.github.io/Portfolio/universe-v11/
 
 Previous versions remain untouched at `../universe-v10/` and `../universe-v9/`.
 
+## Authentic spoken narration (V11.12)
+
+The cinematic story now contains complete, first-person English narration from the portrait through Corporate, Job, Code, Creative, Civic, Orbit, the unfinished universe, and the invitation to the next story. The lines live in `story-v11.js` and are also the exact reading prompts in the recording studio.
+
+**Only authentic owner recordings, no imitation.** A voice cannot be recovered or cloned from the chat's text transcript. No raw voice sample was accessible in the repository or available file search when this version was prepared. The production manifest at `narration/justine-voice.json` intentionally contains **zero audio clips** until Justine records them and explicitly chooses to publish them. The system does not claim that the portfolio already speaks in his voice.
+
+### Record your voice in the browser
+
+1. Open `https://justineinacay.github.io/Portfolio/universe-v11/?voice-studio=1` in Safari or Chrome on an HTTPS connection. This private editing mode stops the 3D rendering loop, which helps microphone quality.
+2. Permit microphone access and record each of the **12 parts** using the script displayed on screen: one short portrait opening and eleven galaxy chapters. The opening line must fit within about 5.6 seconds so it transitions into the three-dimensional story.
+3. Listen to any clip, rerecord it, or delete it. The recordings stay in browser IndexedDB. No microphone audio is transmitted to a server. If the browser storage is cleared or the device changes, local recordings are lost unless you have exported a backup.
+4. Choose **Export voicepack** to download a single `justine-voice.json` containing the 12 encoded audio clips and their actual recorded durations. Review this package before publication. Import the same file to resume on another supported browser/device.
+5. To make the voice audible to **public visitors**, replace `universe-v11/narration/justine-voice.json` in the portfolio GitHub repository with the exported file, then deploy GitHub Pages. **Published audio will be publicly accessible and downloadable**; there is no private voice-cloning backend.
+6. Start `?story=1` and tap **Hear Justine's voice + sound** (or the speaker control) to authorize playback. Browsers typically block autoplay audio until a direct interaction. Visitors who do not authorize playback still see the existing cinematic captions and can explore normally.
+
+### Camera and sound synchronization
+
+`voice-narration-v11.js` loads a published voicepack plus any local recording previews. Its `onPortraitPhase('formed')` starts the short spoken introduction as the star portrait appears. In the actual galaxy journey, the camera director calls `onChapter(beat)` once for each authored scene. When a recording is longer than the originally estimated chapter, the director automatically **extends that camera beat** by its recorded duration plus a natural one-second tail. The existing Web Audio atmosphere softly ducks while the voice is speaking, then returns. Stop, Skip, mute, or switching tabs properly pauses/stops narration. No generic text-to-speech voice is presented as Justine.
+
+The empty production voicepack does not play anything, and the site remains fully functional without audio files. Recording support uses built-in `MediaRecorder`, microphone permission and local `IndexedDB`; the browser must support those APIs. A real end-to-end voice recording and published audio playback still require the owner's actual voice.
+
 ## Continuous star-to-universe handoff (V11.11)
 
 The portrait introduction no longer uses a simultaneous 2D star dispersal and separate 3D dispersal that could diverge and produce a visual cut. It is now one overlapping, renderer-to-renderer transition:
