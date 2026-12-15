@@ -38,3 +38,35 @@ body:has(#storyPanel:not([hidden])) .v11-journey{opacity:0!important;pointer-eve
  .v11-nav::-webkit-scrollbar{display:none}
 }
 @media(prefers-reduced-motion:reduce){.v11-presence{transition:none}}
+
+
+/* A real, always-visible embed when the visitor chooses YouTube music.
+   Closing Atmosphere never hides or stops this player. */
+.v11-reference-dock{
+ position:fixed;right:clamp(12px,2.6vw,44px);
+ bottom:calc(126px + env(safe-area-inset-bottom,0px));
+ z-index:46;width:min(302px,calc(100vw - 24px));padding:10px;
+ color:#e5edff;border:1px solid rgba(190,195,252,.36);
+ border-radius:15px;background:rgba(7,12,31,.94);
+ box-shadow:0 20px 65px rgba(0,0,0,.65),inset 0 1px rgba(255,255,255,.08);
+ -webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);
+}
+.v11-reference-dock[hidden]{display:none!important}
+.v11-reference-dock-top,.v11-reference-dock-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.v11-reference-dock-top{padding:0 1px 8px}
+.v11-reference-dock-top span{font:700 9px/1.4 "Manrope",sans-serif;letter-spacing:.12em;color:#ced6f3}
+.v11-reference-dock-top button{font:600 10px "DM Sans",sans-serif;color:#e9efff;background:rgba(114,115,176,.19);border:1px solid rgba(193,205,255,.27);border-radius:9px;padding:8px 10px;min-height:35px;cursor:pointer}
+.v11-reference-dock .v11-reference-frame{margin:0;background:#000}
+.v11-reference-dock .v11-reference-frame iframe{display:block;width:100%;height:200px;min-height:200px;border:0;border-radius:8px}
+.v11-reference-dock-bottom{padding:9px 2px 1px;color:#aab9d4;font:500 10px/1.4 "DM Sans",sans-serif}
+.v11-reference-dock-bottom a{font:600 10px "DM Sans",sans-serif;color:#bfcaff;text-decoration:underline}
+@media(max-width:860px){
+ .v11-reference-dock{right:12px;bottom:calc(114px + env(safe-area-inset-bottom,0px));width:min(284px,calc(100vw - 24px))}
+}
+@media(max-width:600px){
+ .v11-reference-dock{right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));width:min(258px,calc(100vw - 20px));padding:8px}
+ .v11-reference-dock .v11-reference-frame iframe{height:200px;min-height:200px}
+}
+@media(max-height:600px){
+ .v11-reference-dock{bottom:10px}
+}
