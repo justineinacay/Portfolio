@@ -1,0 +1,79 @@
+/* JL Universe V11.4 — original Justine portrait as star dust, restored from V6.
+   Portrait cinematic is a separate non-scrolling layer; the Three.js world stays intact. */
+.v11-portrait-intro{
+ position:fixed;inset:0;z-index:100;overflow:hidden;isolation:isolate;
+ background:radial-gradient(ellipse 45% 50% at 50% 45%,rgba(21,31,76,.96),rgba(4,8,24,.98) 70%,#010207 100%);
+ color:#f5f6ff;
+}
+.v11-portrait-intro[hidden]{display:none!important}
+.v11-portrait-ambient{position:absolute;inset:0;pointer-events:none;z-index:0;background:
+ radial-gradient(ellipse 48% 43% at 50% 47%,rgba(123,110,223,.16),transparent 70%),
+ radial-gradient(ellipse 20% 25% at 51% 39%,rgba(99,153,255,.11),transparent 73%);
+}
+.v11-portrait-ambient::after{content:"";position:absolute;inset:0;background:
+ repeating-radial-gradient(circle at 51% 44%,transparent 0,transparent 98px,rgba(193,190,255,.018) 100px,transparent 103px);
+ mix-blend-mode:screen;opacity:.38}
+.v11-portrait-photo{
+ --photo-opacity:0;
+ position:absolute;left:50%;top:46%;z-index:1;
+ transform:translate(-50%,-50%);
+ width:min(53vw,525px);height:min(76vh,610px);
+ object-fit:contain;object-position:center;
+ opacity:var(--photo-opacity,0);
+ filter:grayscale(1) brightness(.74) contrast(1.32) saturate(.24);
+ mix-blend-mode:screen;
+ -webkit-mask-image:radial-gradient(ellipse 45% 54% at 50% 50%,#000 27%,rgba(0,0,0,.68) 53%,transparent 85%);
+ mask-image:radial-gradient(ellipse 45% 54% at 50% 50%,#000 27%,rgba(0,0,0,.68) 53%,transparent 85%);
+ pointer-events:none;
+}
+#v11PortraitCanvas{position:absolute;inset:0;display:block;z-index:2;width:100%;height:100%;pointer-events:none}
+.v11-portrait-heading{
+ position:absolute;z-index:3;left:50%;bottom:clamp(60px,10vh,116px);
+ transform:translateX(-50%);
+ width:min(660px,88vw);text-align:center;
+ opacity:0;transition:opacity .9s ease;pointer-events:none;
+}
+.v11-portrait-intro[data-phase="formed"] .v11-portrait-heading,
+.v11-portrait-intro[data-phase="release"] .v11-portrait-heading{opacity:1}
+.v11-portrait-heading>span{display:block;font:700 9px/1.7 "Manrope","DM Sans",sans-serif;letter-spacing:.24em;color:#9daee0}
+.v11-portrait-heading h2{
+ margin:8px 0 4px;color:#fff8ff;
+ font:400 clamp(30px,4vw,56px)/1.15 Georgia,serif;letter-spacing:.015em;
+ text-shadow:0 2px 17px #01020d,0 0 35px rgba(158,153,255,.29)
+}
+.v11-portrait-heading p{margin:0;color:#aebddf;font:500 12px/1.6 "DM Sans",sans-serif;letter-spacing:.03em}
+.v11-portrait-skip{
+ position:absolute;z-index:5;right:max(26px,env(safe-area-inset-right));top:max(24px,env(safe-area-inset-top));
+ padding:9px 15px;border:1px solid rgba(169,187,237,.30);
+ border-radius:99px;background:rgba(19,26,57,.44);color:#dce5fb;
+ font:600 11px "DM Sans",sans-serif;cursor:pointer;
+ -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+}
+.v11-portrait-skip:hover,.v11-portrait-skip:focus-visible{
+ color:#fff;border-color:rgba(215,225,255,.7);background:rgba(53,65,120,.44)
+}
+.v11-portrait-progress{
+ position:absolute;z-index:5;bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+ width:min(190px,48vw);height:2px;border-radius:2px;background:rgba(174,181,231,.20);overflow:hidden;
+}
+.v11-portrait-progress>span{display:block;height:100%;width:0;background:linear-gradient(90deg,#566bce,#b5a1ff,#fcf4ff);box-shadow:0 0 9px #a59cff}
+body.portrait-playing #shell{pointer-events:none}
+body.portrait-playing .skip-link{z-index:105}
+.v11-portrait-replay svg{stroke:#ccceff}
+.v11-portrait-replay:hover svg{stroke:#fff}
+@media(max-width:850px){
+ .v11-portrait-photo{top:43%;width:min(83vw,400px);height:min(65vh,490px)}
+ .v11-portrait-heading{bottom:clamp(105px,16vh,150px)}
+ .v11-portrait-heading h2{font-size:clamp(28px,7vw,42px)}
+ .v11-portrait-heading span{font-size:8px}
+ .v11-portrait-skip{right:16px;top:max(16px,env(safe-area-inset-top))}
+}
+@media(max-width:420px){
+ .v11-portrait-photo{top:42%}
+ .v11-portrait-heading{bottom:128px}
+ .v11-portrait-heading h2{font-size:29px}
+ .v11-portrait-heading p{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+ .v11-portrait-heading{transition:none}
+}
