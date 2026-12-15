@@ -25,7 +25,7 @@ let renderer=null,camera=null,controls=null,composer=null,bloom=null,galaxy=null
 let width=1,height=1,mobile=false,frame=0,lastTime=0,paused=false,loaded=false;
 let fly=null,tour=null,resizeTimer=0,lowFrames=0,avgFPS=0,qualityReduced=false;
 let audio=null,audioOn=false;
-let settings={glow:.60,density:1,blur:true,twinkle:true,core:true,performance:false,shootingStars:true};
+let settings={glow:.60,density:.75,blur:true,twinkle:true,core:true,performance:false,shootingStars:true};
 const camDrag={x:0,y:0,active:false};
 // Single editable screenplay shared by portrait captions and the 3D chapter director.
 const storyBeats=(window.JL_V11_STORY?.beats||[]).filter(beat=>
@@ -242,7 +242,7 @@ function configureRenderer(){
   alpha:false,depth:true,stencil:false,
   powerPreference:'high-performance',preserveDrawingBuffer:false
  });
- renderer.setClearColor('#010309',1);
+ renderer.setClearColor('#010207',1);
  renderer.outputColorSpace=THREE.SRGBColorSpace;
  renderer.toneMapping=THREE.ACESFilmicToneMapping;
  renderer.toneMappingExposure=1.07;
