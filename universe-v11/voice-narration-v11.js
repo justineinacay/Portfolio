@@ -51,7 +51,7 @@
   document.dispatchEvent(new CustomEvent('jl:voice-ready',{detail:{clips:clips.size,source:clips.size?'published-or-local':'no-recording'}}));
   // Loading a voicepack may outlast the 3D scene's opening. Rejoin the
   // actual current chapter instead of silently omitting the whole film.
-  if(enabled&&!currentId&&!document.hidden){
+  if(enabled&&!currentId&&!document.hidden&&!document.body.classList.contains('story-paused')){
    const p=window.JL_V11_PORTRAIT?.state?.();
    if(p?.playing&&p.elapsed>=2850&&p.elapsed<6000)play('intro');
    else if(document.body.classList.contains('story-film')){
