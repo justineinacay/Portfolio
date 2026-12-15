@@ -39,7 +39,7 @@
  }
  async function refresh(){
   releaseUrls();
-  const published=await fetch(PACK_URL,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+  const published=await fetch(PACK_URL,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
   clips.clear();choosePack(published);
   for(const item of await readLocal())if(allowed.has(item.id)&&valid(item)&&item.blob instanceof Blob)
    clips.set(item.id,{mime:item.mime,duration:Number(item.duration),blob:item.blob});
