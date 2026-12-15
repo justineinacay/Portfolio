@@ -19,6 +19,8 @@
  const store='jl-universe-portrait-intro-seen';
  const duration=9400;
  const HANDOFF_START=5000,HANDOFF_END=6300;
+ const CAPTION_IN_START=2950,CAPTION_IN_END=3650;
+ const CAPTION_OUT_START=4280,CAPTION_OUT_END=HANDOFF_START;
  const TRAVEL_START=6100,TRAVEL_END=9160;
  const PUSH_START=6400,PUSH_END=9400;
  const MAX_SCENE_HOLD=4200;
@@ -156,13 +158,13 @@
    }else if(!sceneReady)fallingBack=true;
   }
   const phase=elapsed>(quick?450:5800)?'release':
-   elapsed>(quick?20:3300)?'formed':'assembling';
+   elapsed>(quick?20:CAPTION_IN_START)?'formed':'assembling';
   if(root.dataset.phase!==phase){
    root.dataset.phase=phase;
    const portraitCopy=window.JL_V11_STORY?.portrait;
    const line=phase==='release'?portraitCopy?.release:phase==='formed'?portraitCopy?.formed:portraitCopy?.beginning;
    const caption=$('v11PortraitDescription');
-   if(line&&caption){
+   if(line&&caption&&phase!=='release'){
     caption.textContent=line;
     if(!quick&&typeof caption.animate==='function'){
      caption.animate([{opacity:.20,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],
@@ -173,9 +175,14 @@
   }
   if(quick){
    root.style.opacity=String(1-ease(clamp((elapsed-2900)/500,0,1)));
+   root.style.setProperty('--caption-opacity',String(1-ease(clamp((elapsed-1600)/400,0,1))));
   }else{
    root.style.opacity=String(1-ease(clamp((elapsed-9100)/300,0,1)));
-   root.style.setProperty('--caption-opacity',String(1-ease(clamp((elapsed-8000)/1150,0,1))));
+   // Fade the entire title before the galaxy emerges. Once invisible, it
+   // stays invisible through the crossfade, dispersal and camera handoff.
+   const titleIn=ease(clamp((elapsed-CAPTION_IN_START)/(CAPTION_IN_END-CAPTION_IN_START),0,1));
+   const titleOut=1-ease(clamp((elapsed-CAPTION_OUT_START)/(CAPTION_OUT_END-CAPTION_OUT_START),0,1));
+   root.style.setProperty('--caption-opacity',String(titleIn*titleOut));
   }
   paint(elapsed);
   if(!quick&&!fallingBack&&sceneReady&&chainToStory&&!storyRequested&&elapsed>=duration-245){
@@ -205,7 +212,7 @@
   elapsed=0;lastTime=0;root.style.opacity='1';
   sceneReady=false;sceneHold=0;fallingBack=false;storyRequested=false;
   root.style.setProperty('--veil','1');
-  root.style.setProperty('--caption-opacity','1');
+  root.style.setProperty('--caption-opacity',reduced.matches?'1':'0');
   canvas.style.opacity='1';
   window.JL_V11_CONTINUUM?.setHandoff?.(0);
   window.JL_V11_CONTINUUM?.setProgress?.(0);
