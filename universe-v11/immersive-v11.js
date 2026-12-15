@@ -132,7 +132,7 @@
  function saveAtmosphere(){
   safeStorageSet(settingsKey,{
    glow:Number($('glowSlider')?.value||60),
-   density:Number($('densitySlider')?.value||73),
+   density:Number($('densitySlider')?.value||100),
    blur:!!$('depthToggle')?.checked,
    twinkle:!!$('twinkleToggle')?.checked,
    core:!!$('v11GalacticCoreToggle')?.checked,
