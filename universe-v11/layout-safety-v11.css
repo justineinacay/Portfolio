@@ -72,22 +72,6 @@ body:has(#storyPanel:not([hidden])) .v11-journey{opacity:0!important;pointer-eve
 }
 
 /* CINEMATIC CHAPTER CONTROLS — small HUD, distinct from galaxy stars. */
-.v11-story-narration .v11-film-progress{
- display:flex;align-items:center;gap:10px;margin:0 0 11px;
- pointer-events:none;max-width:100%;min-width:0;
-}
-.v11-story-narration .v11-film-progress span{
- flex:none;color:rgba(218,225,255,.79);font:600 9px/1.5 "DM Sans",sans-serif;
- letter-spacing:.055em;white-space:nowrap;font-variant-numeric:tabular-nums;
-}
-.v11-story-narration .v11-film-progress progress{
- display:block;flex:1 1 auto;width:100%;height:3px;min-width:24px;
- overflow:hidden;appearance:none;-webkit-appearance:none;border:0;border-radius:99px;
- background:rgba(194,203,255,.20);color:#ae9aff;
-}
-.v11-film-progress progress::-webkit-progress-bar{background:rgba(194,203,255,.20);border-radius:99px}
-.v11-film-progress progress::-webkit-progress-value{background:linear-gradient(90deg,#5a8fe8,#b7a1ff);border-radius:99px}
-.v11-film-progress progress::-moz-progress-bar{background:#b7a1ff;border-radius:99px}
 .v11-story-narration .v11-film-controls{display:flex;flex-wrap:wrap;gap:6px!important}
 .v11-story-narration .v11-film-controls button{min-height:34px;white-space:nowrap}
 .v11-story-narration .v11-film-controls #skipTour{margin-left:auto!important}
@@ -99,8 +83,6 @@ body:has(#storyPanel:not([hidden])) .v11-journey{opacity:0!important;pointer-eve
 }
 body.story-film .v11-reference-dock{right:clamp(12px,3vw,50px);bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 @media(max-width:600px){
- .v11-story-narration .v11-film-progress{gap:7px;margin-bottom:8px}
- .v11-story-narration .v11-film-progress span{font-size:8px}
  .v11-story-narration .v11-film-controls{gap:5px!important}
  .v11-story-narration .v11-film-controls button{min-height:34px}
  body.story-film .v11-reference-dock{right:10px;top:80px;bottom:auto;width:min(245px,calc(100vw - 20px))}
@@ -115,6 +97,27 @@ body.story-film .v11-reference-dock{right:clamp(12px,3vw,50px);bottom:calc(66px 
   max-height:36dvh;
  }
 }
-@media(prefers-reduced-motion:reduce){
- .v11-film-progress progress{transition:none!important}
+
+
+/* The soundtrack is visible from entry, including the portrait handoff.
+   An active YouTube player is never hidden or reduced below 200 × 200. */
+.v11-reference-dock{width:min(260px,calc(100vw - 24px));padding:8px}
+.v11-reference-dock-bottom{flex-wrap:wrap;gap:5px 8px;min-height:30px}
+.v11-reference-dock-bottom button{
+ border:1px solid rgba(181,174,255,.40);border-radius:7px;background:rgba(80,63,146,.38);
+ color:#f0edff;min-height:30px;padding:6px 9px;font:600 10px "DM Sans",sans-serif;cursor:pointer
+}
+.v11-reference-dock-bottom button[hidden]{display:none!important}
+body.portrait-playing .v11-reference-dock{
+ z-index:102;right:clamp(12px,3vw,40px);bottom:calc(25px + env(safe-area-inset-bottom,0px));top:auto
+}
+@media(max-width:600px){
+ .v11-reference-dock,.v11-reference-dock[aria-label="YouTube soundtrack player"]{width:min(224px,calc(100vw - 20px));padding:7px}
+ body.portrait-playing .v11-reference-dock{top:66px;bottom:auto;right:10px}
+ body.story-film .v11-reference-dock{top:76px;bottom:auto;right:10px}
+ body.story-film:has(.v11-reference-dock:not([hidden])) .v11-story-narration{bottom:calc(14px + env(safe-area-inset-bottom,0px))!important}
+}
+@media(max-height:540px) and (min-width:601px){
+ body.portrait-playing .v11-reference-dock{bottom:12px}
+ body.story-film .v11-reference-dock{top:56px;bottom:auto}
 }
