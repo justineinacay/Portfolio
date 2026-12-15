@@ -1,11 +1,12 @@
-/* JL Universe V11.12 — real Justine voice narration.
+/* JL Universe V11.13 — authentic enhanced narration prioritized on the published portfolio.
    Playback uses recordings made by Justine, never synthetic imitation.
-   All clips are opt-in. Published pack is absent until owner provides audio.
+   All clips are opt-in. The public voicepack contains owner-approved enhanced audio.
    Local recording studio uses IndexedDB; it does not transmit microphone
    data or silently publish a person's voice. */
 (()=>{
  'use strict';
- const PACK_URL='./narration/justine-voice.json?v=1';
+ const PACK_URL='./narration/justine-voice.json?v=2';
+ const studioPreview=new URLSearchParams(location.search).has('voice-studio');
  const DB_NAME='jl-universe-justine-voice-v1',STORE='voice-clips';
  const allowed=new Set(['intro',...(window.JL_V11_STORY?.beats||[]).map(x=>x.id)]);
  let clips=new Map(),urlCache=new Map(),enabled=false,current=null,currentId=null,ready=false;
@@ -41,10 +42,23 @@
   releaseUrls();
   const published=await fetch(PACK_URL,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
   clips.clear();choosePack(published);
+  // Public listeners should hear the published enhanced recordings even
+  // if this browser still stores noisy originals from the recording studio.
   for(const item of await readLocal())if(allowed.has(item.id)&&valid(item)&&item.blob instanceof Blob)
-   clips.set(item.id,{mime:item.mime,duration:Number(item.duration),blob:item.blob});
+   if(studioPreview||!clips.has(item.id))
+    clips.set(item.id,{mime:item.mime,duration:Number(item.duration),blob:item.blob});
   ready=true;
   document.dispatchEvent(new CustomEvent('jl:voice-ready',{detail:{clips:clips.size,source:clips.size?'published-or-local':'no-recording'}}));
+  // Loading a voicepack may outlast the 3D scene's opening. Rejoin the
+  // actual current chapter instead of silently omitting the whole film.
+  if(enabled&&!currentId&&!document.hidden){
+   const p=window.JL_V11_PORTRAIT?.state?.();
+   if(p?.playing&&p.elapsed>=2850&&p.elapsed<6000)play('intro');
+   else if(document.body.classList.contains('story-film')){
+    const id=document.body.dataset.storyBeat;
+    if(id&&clips.has(id))play(id);
+   }
+  }
   return clips.size;
  }
  function blobFor(item){
