@@ -7,7 +7,7 @@ window.JL_V11_STORY = Object.freeze({
  subtitle:'The story of Justine Luis Inacay',
  portrait:{
   beginning:'Before the universe, there was a person.',
-  formed:'I am Justine Luis Inacay.',
+  formed:'A Filipino marketer, strategist, and builder.',
   release:'And this is what I am building.'
  },
  beats:[
