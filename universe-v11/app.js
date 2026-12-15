@@ -168,7 +168,10 @@ function stopTour(returnHome=true){
  document.dispatchEvent(new CustomEvent('jl:story-stopped',{detail:{skipped:returnHome}}));
 }
 function storyShot(beat){
- if(beat.target==='home')return {position:homePosition.clone(),look:homeTarget.clone()};
+ if(beat.target==='home')return {
+  position:beat.id==='who'?homePosition.clone().add(new THREE.Vector3(.8,.1,-7.5)):homePosition.clone(),
+  look:homeTarget.clone()
+ };
  const target=beat.target==='brand'?
   (galaxy.brandStars||[]).find(x=>x.brand.id===beat.brand)?.position||galaxy.groups.corporate?.position:
   galaxy.groups[beat.target]?.position;
@@ -191,7 +194,7 @@ function startTour(){
   fromPosition:camera.position.clone(),fromTarget:controls.target.clone(),
   toPosition:homePosition.clone(),toTarget:homeTarget.clone()};
  controls.enabled=false;
- ui.setTourState(true,'The story behind the stars begins here.','MY STORY');
+ ui.setTourState(true,storyBeats[0].text,storyBeats[0].section);
  document.body.classList.add('story-film');
  $('skipTour')?.focus({preventScroll:true});
  document.dispatchEvent(new CustomEvent('jl:story-started',{detail:{chapters:steps.length,duration:elapsed}}));
@@ -214,8 +217,6 @@ function updateTour(time){
   ui.setTourBeat(beat.text,beat.section);
   window.JL_V11_SOUND?.onChapter?.(beat,index);
   document.body.dataset.storyChapter=beat.target;
-  const label=$('v11FilmIndex');
-  if(label)label.textContent=String(index+1).padStart(2,'0')+' / '+String(tour.steps.length).padStart(2,'0');
   const subtitle=$('narrationLine');
   if(subtitle&&!reduceMotion.matches&&typeof subtitle.animate==='function'){
    subtitle.animate([{opacity:.10,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)'}],
@@ -227,9 +228,6 @@ function updateTour(time){
  camera.position.lerpVectors(tour.fromPosition,tour.toPosition,blend);
  controls.target.lerpVectors(tour.fromTarget,tour.toTarget,blend);
  camera.lookAt(controls.target);
- const completion=Math.round(elapsed/tour.duration*100);
- if($('v11FilmFill'))$('v11FilmFill').style.width=completion+'%';
- if($('v11FilmProgress'))$('v11FilmProgress').setAttribute('aria-valuenow',String(completion));
  if(elapsed>=tour.duration){
   stopTour(false);
   ui.status('The story has ended. Explore the constellations and discover more.');
