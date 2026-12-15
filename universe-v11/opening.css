@@ -1,0 +1,14 @@
+#cinemaGate{width:min(94vw,670px);border:0;background:none;color:white;text-align:center;padding:30px 12px;overflow:visible}
+#cinemaGate::backdrop{background:radial-gradient(ellipse at 50% 46%,#0c1137bc,#03051aed 65%,#010209fa);backdrop-filter:blur(4px)}
+#cinemaGate h1{font:400 clamp(42px,6.6vw,84px)/1.06 Georgia,serif;letter-spacing:-.045em;margin:22px 0 32px;color:#faf8ff;text-shadow:0 0 42px #a997ff55}
+#cinemaGate small{font:600 10px/1.8 Manrope,sans-serif;letter-spacing:.27em;color:#d6d2ff}
+#cinemaGate button{font:600 14px 'DM Sans',sans-serif;cursor:pointer;padding:14px 25px;border-radius:50px;border:1px solid #eeeaff55;color:white;background:#22244066;margin:5px}
+#cinemaGate #playFilm{color:#10142a;background:#f0edff;box-shadow:0 0 40px #9185fa30}
+#cinemaGate button:is(:hover,:focus-visible){outline:2px solid #c9bfff;outline-offset:4px}
+#cinemaGate .light{display:block;width:7px;height:7px;margin:0 auto 40px;border-radius:100%;background:white;box-shadow:0 0 8px 3px #fff,0 0 24px 8px #ab97ff,0 0 65px 24px #7056df77}
+#cinemaGate .light:before{content:"";display:block;height:1px;width:180px;transform:translate(-86px,3px);background:linear-gradient(90deg,transparent,#fff,transparent)}
+#atmosPanel{max-height:calc(100dvh - 110px);overflow:auto}
+#voiceLevel{width:100%;accent-color:#bcafff}
+#voiceSwitch[aria-pressed=false]{opacity:.68}
+body.portrait-playing #labels{opacity:0!important;transition:none!important}
+body:not(.portrait-playing) #labels{transition:opacity .75s ease}
