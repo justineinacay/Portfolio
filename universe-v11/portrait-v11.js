@@ -14,7 +14,7 @@
  const ctx=canvas.getContext('2d',{alpha:true,desynchronized:true});
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const params=new URLSearchParams(location.search);
- const force=params.get('portrait')==='1'||params.get('film')==='1';
+ const force=params.get('portrait')==='1'||params.get('film')==='1'||params.get('story')==='1';
  const bypass=params.get('explore')==='1'||params.has('project')||params.has('brand')||
   params.has('collective')||params.get('tour')==='1';
  const store='jl-universe-portrait-intro-seen';
@@ -27,7 +27,7 @@
   x^=x>>>16;x=Math.imul(x,0x45d9f3b)>>>0;x^=x>>>16;
   return x/4294967296;
  }
- let model=null,w=0,h=0,dpr=1,raf=0,elapsed=0,lastTime=0,playing=false;
+ let model=null,w=0,h=0,dpr=1,raf=0,elapsed=0,lastTime=0,playing=false,chainToStory=false;
  let returnFocus=null,formerInert=false;
  function createModel(){
   w=Math.max(1,window.innerWidth);h=Math.max(1,window.innerHeight);
@@ -96,7 +96,7 @@
   const disappearance=quick?1:1-ease(clamp((ms-5600)/1050,0,1));
   photo.style.opacity=String(.18*appearance*disappearance);
  }
- function finish(){
+ function finish(skipped=false){
   if(!playing)return;
   playing=false;
   if(raf)cancelAnimationFrame(raf);raf=0;
@@ -106,7 +106,10 @@
   if(ctx)ctx.clearRect(0,0,w,h);
   photo.style.opacity='0';
   indicator.style.width='0';
-  document.dispatchEvent(new CustomEvent('jl:portrait-finished'));
+  const continueToGalaxy=!skipped&&chainToStory;
+  chainToStory=false;
+  if(continueToGalaxy)window.JL_V11_STORY_PENDING=true;
+  document.dispatchEvent(new CustomEvent('jl:portrait-finished',{detail:{skipped,continueToGalaxy}}));
   // Restore focus to replay, or to the universe after its automatic introduction.
   if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});
   else if(document.activeElement===skipButton)$('mainContent')?.focus({preventScroll:true});
@@ -122,12 +125,18 @@
   const fadeLength=reduced.matches?1150:1200;
   root.style.opacity=String(1-ease(clamp((elapsed-fadeAt)/fadeLength,0,1)));
   indicator.style.width=(progress*100).toFixed(2)+'%';
-  root.dataset.phase=elapsed>(reduced.matches?450:5350)?'release':elapsed>(reduced.matches?20:3300)?'formed':'assembling';
+  const phase=elapsed>(reduced.matches?450:5350)?'release':elapsed>(reduced.matches?20:3300)?'formed':'assembling';
+  if(root.dataset.phase!==phase){
+   root.dataset.phase=phase;
+   const portraitCopy=window.JL_V11_STORY?.portrait;
+   const line=phase==='release'?portraitCopy?.release:phase==='formed'?portraitCopy?.formed:portraitCopy?.beginning;
+   if(line)$('v11PortraitDescription').textContent=line;
+  }
   paint(elapsed);
-  if(elapsed>=total){finish();return}
+  if(elapsed>=total){finish(false);return}
   raf=requestAnimationFrame(tick);
  }
- function start(explicit=false){
+ function start(explicit=false,chain=true){
   if(!ctx&&!photo||playing)return;
   if(!explicit&&(!force&&(bypass||reduced.matches)))return;
   if(!explicit&&!force){
@@ -136,6 +145,7 @@
   try{sessionStorage.setItem(store,'yes')}catch(_){}
   if(explicit)returnFocus=document.activeElement;
   else returnFocus=null;
+  chainToStory=chain;
   // If the main scene has a separate fallback route, keep the skip link usable.
   formerInert=!!$('shell')?.inert;
   $('shell').inert=true;
@@ -148,11 +158,11 @@
   raf=requestAnimationFrame(tick);
   document.dispatchEvent(new CustomEvent('jl:portrait-started'));
  }
- skipButton.addEventListener('click',finish);
- replayButton.addEventListener('click',()=>start(true));
+ skipButton.addEventListener('click',()=>finish(true));
+ replayButton.addEventListener('click',()=>start(true,true));
  document.addEventListener('keydown',e=>{
   if(!playing)return;
-  if(e.key==='Escape'){e.stopImmediatePropagation();e.preventDefault();finish()}
+  if(e.key==='Escape'){e.stopImmediatePropagation();e.preventDefault();finish(true)}
  });
  let resizeMark=0;
  window.addEventListener('resize',()=>{
@@ -168,9 +178,10 @@
   else if(!raf){lastTime=performance.now();raf=requestAnimationFrame(tick)}
  });
  window.JL_V11_PORTRAIT={
-  replay:()=>start(true),skip:finish,
+  replay:()=>start(true,true),replayStory:()=>start(true,true),replayPortraitOnly:()=>start(true,false),skip:()=>finish(true),
   state:()=>({playing,elapsed:Math.round(elapsed),portraitPoints:hasPortrait?8000:0,
    displayedPoints:model?.count||0,source:'JL Universe V6 approved studio photograph'})
  };
- start(false);
+ document.addEventListener('jl:story-requested',()=>start(true,true));
+ start(false,true);
 })();
