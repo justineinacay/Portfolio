@@ -5,7 +5,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { makeGalaxy } from './galaxy.js?v=16';
+import { makeGalaxy } from './galaxy.js?v=17';
 import { buildInterface } from './ui.js?v=18';
 import { createStorySpark } from './story-spark-v11.js?v=1';
 
@@ -26,6 +26,9 @@ let renderer=null,camera=null,controls=null,composer=null,bloom=null,galaxy=null
 const sparkAheadPosition=new THREE.Vector3(),sparkAheadLook=new THREE.Vector3();
 let width=1,height=1,mobile=false,frame=0,lastTime=0,paused=false,loaded=false;
 let fly=null,tour=null,resizeTimer=0,lowFrames=0,avgFPS=0,qualityReduced=false;
+let qualityTier=0,lastQualityChange=0,smoothFocus=INITIAL_Z,filmFov=FOV;
+const filmLens={who:45,experience:42,lessons:39.5,'turning-point':46,job:41,code:41,creative:42,civic:43,connected:47,visitor:42,finale:49};
+function starQuality(){return qualityTier===2?.28:qualityTier===1?.55:1}
 let audio=null,audioOn=false;
 let settings={glow:.60,density:.75,blur:true,twinkle:true,core:true,performance:false,shootingStars:true};
 const camDrag={x:0,y:0,active:false};
@@ -34,7 +37,7 @@ const storyBeats=(window.JL_V11_STORY?.beats||[]).filter(beat=>
  beat&&typeof beat.id==='string'&&Number.isFinite(beat.duration)&&beat.duration>=1500);
 let pausedAt=0;
 
-function pixelRatio(){return Math.min(window.devicePixelRatio||1,qualityReduced?(mobile?1:1.18):(mobile?1.45:1.85))}
+function pixelRatio(){return Math.min(window.devicePixelRatio||1,qualityTier===2?1:qualityTier===1?(mobile?1:1.18):(mobile?1.35:1.75))}
 function applySettings(s){
  settings={...settings,...s};
  if(renderer){
@@ -52,13 +55,13 @@ function applySettings(s){
    motion:settings.twinkle&&!reduceMotion.matches,
    meteors:settings.shootingStars&&!reduceMotion.matches,
    pixelRatio:renderer?.getPixelRatio()||1,
-   focusDistance:camera?.position.distanceTo(controls.target)||INITIAL_Z
+   focusDistance:smoothFocus,quality:starQuality()
   });
  }
  if(bloom){
-  bloom.strength=(mobile?.16:.23)+(mobile?.30:.52)*settings.glow*(settings.performance?.68:1);
-  bloom.threshold=.90;
-  bloom.radius=.17;
+  bloom.strength=((mobile?.15:.21)+(mobile?.26:.47)*settings.glow)*(qualityTier===1?.76:1);
+  bloom.threshold=.88;
+  bloom.radius=mobile?.16:.24;
  }
 }
 function clearFlight(){
@@ -304,10 +307,17 @@ function storyShot(beat){
 function tangent(nodes,index,field){
  const prev=nodes[Math.max(0,index-1)],next=nodes[Math.min(nodes.length-1,index+1)];
  const seconds=Math.max(.001,(next.time-prev.time)*.001);
- return next[field].clone().sub(prev[field]).divideScalar(seconds);
+ const velocity=next[field].clone().sub(prev[field]).divideScalar(seconds);
+ // Cap tangents at the slower adjacent segment to prevent overshoot on short beats.
+ const current=nodes[index];
+ if(index===nodes.length-1)return velocity.multiplyScalar(0);
+ if(index===0)return velocity.multiplyScalar(.65);
+ const incoming=current[field].distanceTo(prev[field])/Math.max(.001,(current.time-prev.time)*.001);
+ const outgoing=next[field].distanceTo(current[field])/Math.max(.001,(next.time-current.time)*.001);
+ return velocity.clampLength(0,Math.min(incoming,outgoing)*1.35);
 }
-function makeCameraRail(steps){
- const nodes=[{time:0,position:camera.position.clone(),look:controls.target.clone()}];
+function makeCameraRail(steps,origin=null){
+ const nodes=[{time:0,position:(origin?.position||camera.position).clone(),look:(origin?.look||controls.target).clone()}];
  for(const beat of steps)nodes.push({time:beat.end,...storyShot(beat)});
  for(let i=0;i<nodes.length;i++){
   nodes[i].velocity=tangent(nodes,i,'position');
@@ -345,7 +355,7 @@ function startTour(){
  const rail=makeCameraRail(steps);
  storySpark?.show(galaxy.continuum?.guideOrigin?.()||rail[0].look,'home');
  tour={start:performance.now(),duration:elapsed,steps,rail,index:-1,
-  velocity:0,previous:camera.position.clone(),previousTime:0,pauseAt:0,lastFilmTick:-1};
+  velocity:0,previous:camera.position.clone(),previousTime:0,pauseAt:0,lastFilmTick:-1,initialFov:camera.fov};
  controls.enabled=false;
  ui.setTourState(true,storyBeats[0].text,storyBeats[0].section);
  document.body.classList.add('story-film');
@@ -386,14 +396,19 @@ function updateTour(time){
   camera.position.copy(tour.rail[index+1].position);
   controls.target.copy(tour.rail[index+1].look);
  }else interpolateRail(tour.rail,index,elapsed,camera.position,controls.target);
- const advance=Math.min(tour.duration,elapsed+(mobile?680:900));
+ const local=clamp((elapsed-beat.start)/Math.max(1,beat.duration),0,1);
+ const previousLens=index===0?tour.initialFov:(filmLens[tour.steps[index-1].id]||FOV);
+ const desiredLens=filmLens[beat.id]||FOV;
+ filmFov=reduceMotion.matches?FOV:lerp(previousLens,desiredLens,ease(local));
+ if(mobile)filmFov=lerp(FOV,filmFov,.5);
+ const advance=Math.min(tour.duration,elapsed+(mobile?540:740));
  let aheadIndex=tour.steps.findIndex(item=>advance<item.end);
  if(aheadIndex<0)aheadIndex=tour.steps.length-1;
  interpolateRail(tour.rail,aheadIndex,advance,sparkAheadPosition,sparkAheadLook);
  // The guiding spark moves through the authored 3D destinations slightly
  // ahead of the viewer. The camera follows its path, never swapping scenes.
- sparkAheadLook.lerp(controls.target,.22);
- controls.target.lerp(sparkAheadLook,reduceMotion.matches?0:.20);
+ sparkAheadLook.lerp(controls.target,.24);
+ controls.target.lerp(sparkAheadLook,reduceMotion.matches?0:.15);
  camera.lookAt(controls.target);
  storySpark?.update(sparkAheadLook,time*.001,renderer?.getPixelRatio()||1,beat.target);
  const dt=(elapsed-tour.previousTime)*.001;
@@ -445,7 +460,7 @@ function setupPostprocess(){
  try{
   composer=new EffectComposer(renderer);
   composer.addPass(new RenderPass(galaxy.scene,camera));
-  bloom=new UnrealBloomPass(new THREE.Vector2(width,height),.48,.17,.90);
+  bloom=new UnrealBloomPass(new THREE.Vector2(width,height),.43,.24,.88);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
   composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(width,height);
@@ -460,7 +475,10 @@ function refreshScene(){
  mobile=width<=760;
  galaxy=makeGalaxy({aspect:width/height,mobile,data,cameraZ:INITIAL_Z,fov:FOV,pixelRatio:renderer.getPixelRatio()});
  storySpark=createStorySpark(THREE,galaxy.scene,{mobile,reducedMotion:reduceMotion.matches});
- if(tour)storySpark?.show(controls.target,tour.steps[Math.max(0,tour.index)]?.target||'home');
+ if(tour){
+  tour.rail=makeCameraRail(tour.steps,tour.rail[0]);
+  storySpark?.show(controls.target,tour.steps[Math.max(0,tour.index)]?.target||'home');
+ }
  const portraitState=window.JL_V11_PORTRAIT?.state?.();
  galaxy.continuum?.setProgress(portraitState?.playing?portraitState.travel:1);
  galaxy.continuum?.setHandoff(portraitState?.playing?portraitState.handoff:1);
@@ -475,8 +493,10 @@ function resize(){
  renderer.setPixelRatio(pixelRatio());renderer.setSize(width,height,false);
  camera.aspect=width/height;camera.updateProjectionMatrix();
  refreshScene();
- camera.position.copy(homePosition);controls.target.copy(homeTarget);controls.update();
- clearFlight();
+ if(!tour){
+  camera.position.copy(homePosition);controls.target.copy(homeTarget);controls.update();
+  smoothFocus=INITIAL_Z;clearFlight();
+ }else controls.enabled=false;
 }
 function scheduleResize(){
  clearTimeout(resizeTimer);
@@ -552,24 +572,30 @@ const ui=buildInterface(data,{
 function frameStep(time){
  if(paused){frame=0;return}
  frame=requestAnimationFrame(frameStep);
- const dt=lastTime?clamp((time-lastTime)/1000,.001,.07):.016;lastTime=time;
+ const rawDt=lastTime?Math.max(.001,(time-lastTime)/1000):.016;
+ const dt=clamp(rawDt,.001,.10);lastTime=time;
  if(tour)updateTour(time);
  else if(fly)updateFly(time);
  else controls.update();
+ if(!tour)filmFov=FOV;
+ const targetLens=reduceMotion.matches?FOV:filmFov;
+ const lens=lerp(camera.fov,targetLens,1-Math.exp(-dt*4.5));
+ if(Math.abs(lens-camera.fov)>.008){camera.fov=lens;camera.updateProjectionMatrix()}
  if(!tour)storySpark?.update(null,time*.001,renderer?.getPixelRatio()||1);
  if(galaxy){
   galaxy.update(time*.001);
   // Focus follows the currently observed constellation; near and far stars defocus naturally.
   const focalDistance=camera.position.distanceTo(controls.target);
-  galaxy.configure({glow:settings.glow,density:settings.density*(settings.performance?.7:1),blur:settings.performance?false:settings.blur,
+  smoothFocus=lerp(smoothFocus,focalDistance,reduceMotion.matches?1:1-Math.exp(-dt*3.4));
+  galaxy.configure({glow:settings.glow,density:settings.density*(settings.performance?.7:1),blur:settings.performance||qualityTier===2?false:settings.blur,
    motion:settings.twinkle&&!reduceMotion.matches,
-   meteors:settings.shootingStars&&!reduceMotion.matches,
-   pixelRatio:renderer.getPixelRatio(),focusDistance:focalDistance});
+   meteors:settings.shootingStars&&!reduceMotion.matches&&qualityTier!==2,
+   pixelRatio:renderer.getPixelRatio(),focusDistance:smoothFocus,quality:starQuality()});
  }
  renderLabelPositions();
  updateUniverseContext(time);
  try{
-  if(composer)composer.render();
+  if(composer&&!settings.performance&&qualityTier<2)composer.render();
   else renderer.render(galaxy.scene,camera);
  }catch(error){
   console.warn('3D postprocess failed',error);
@@ -599,17 +625,16 @@ function frameStep(time){
   window.JL_V11_STORY_PENDING=false;
   startTour();
  }
- avgFPS=avgFPS?avgFPS*.975+(1/dt)*.025:1/dt;
- if(dt>.028)lowFrames++;else lowFrames=Math.max(0,lowFrames-2);
- if(lowFrames>95&&!qualityReduced){
-  qualityReduced=true;renderer.setPixelRatio(pixelRatio());renderer.setSize(width,height,false);
-  composer?.setPixelRatio(renderer.getPixelRatio());composer?.setSize(width,height);
-  if(bloom)bloom.strength*=.72;
-  galaxy.configure({glow:settings.glow,density:settings.density*(settings.performance?.7:1),blur:settings.performance?false:settings.blur,
-   motion:settings.twinkle&&!reduceMotion.matches,
-   meteors:settings.shootingStars&&!reduceMotion.matches,pixelRatio:renderer.getPixelRatio(),
-   focusDistance:camera.position.distanceTo(controls.target)});
-  ui.status('Adaptive quality enabled to maintain smooth camera motion.');
+ avgFPS=avgFPS?avgFPS*.975+(1/rawDt)*.025:1/rawDt;
+ // Sustained slow frames reduce real geometry submissions, not just opacity.
+ if(!settings.performance&&loaded&&!document.hidden){
+  if(rawDt>(qualityTier===0?.030:.042))lowFrames++;else lowFrames=Math.max(0,lowFrames-2);
+  if(lowFrames>90&&qualityTier<2&&time-lastQualityChange>4000){
+   qualityTier++;qualityReduced=true;lastQualityChange=time;lowFrames=0;
+   applySettings(settings);
+   document.body.dataset.stellarQuality=String(qualityTier);
+   ui.status('Adaptive quality level '+qualityTier+' enabled to maintain smooth motion.');
+  }
  }
 }
 function pause(){
@@ -692,7 +717,8 @@ function start(){
  });
  window.JL_V11_DIAGNOSTICS=window.JL_V9_DIAGNOSTICS={
   status:()=>({
-   renderer:'Three.js 0.187.0',fpsEstimate:Math.round(avgFPS),qualityReduced,
+   renderer:'Three.js 0.187.0',fpsEstimate:Math.round(avgFPS),qualityReduced,qualityTier,
+   renderedDeepStars:galaxy?.getRenderedDeepStars?.(),lensFov:camera?.fov,focusDistance:smoothFocus,
    counts:galaxy?.counts,starlight:settings.glow,density:settings.density,performance:settings.performance,core:settings.core,shootingStars:settings.shootingStars,
    realCamera:camera?.position.toArray(),bloom:!!composer,
    samePortraitStars:galaxy?.continuum?.count||0,
