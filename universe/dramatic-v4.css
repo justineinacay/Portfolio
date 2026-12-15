@@ -1,0 +1,21 @@
+/* JL Universe — Dramatic cinematic enhancement */
+.cosmos{isolation:isolate;background:radial-gradient(ellipse 68% 54% at 48% 46%,rgba(31,43,112,.20),transparent 78%),radial-gradient(ellipse 44% 62% at 75% 25%,rgba(93,43,146,.11),transparent 80%),#03050d}
+.cosmos::before{content:"";position:absolute;inset:-12%;pointer-events:none;z-index:0;background:radial-gradient(ellipse 44% 32% at 34% 47%,rgba(54,70,165,.24),transparent 75%),radial-gradient(ellipse 33% 40% at 73% 62%,rgba(95,37,151,.16),transparent 76%),radial-gradient(ellipse 28% 24% at 52% 30%,rgba(51,144,193,.12),transparent 76%);filter:blur(24px);animation:nebula-drift 32s ease-in-out infinite alternate}
+.cosmos::after{background:radial-gradient(ellipse at center,transparent 30%,rgba(1,3,10,.68) 100%)!important;mix-blend-mode:multiply}
+#particleCanvas{filter:drop-shadow(0 0 3px rgba(178,193,255,.33)) contrast(1.12) brightness(1.10)}
+.cosmos-halo{filter:blur(1px) drop-shadow(0 0 26px rgba(106,131,255,.34));opacity:.8}
+.story-threads .thread-core{stroke:rgba(161,184,255,.33)}
+.story-threads circle{filter:drop-shadow(0 0 4px #a8c2ff)}
+.universe-playing .cosmos::before{animation-duration:15s;filter:blur(16px);opacity:1}
+.universe-playing .cosmos-halo{filter:blur(1px) drop-shadow(0 0 52px rgba(118,135,255,.48))}
+.universe-playing .film-text{text-shadow:0 2px 20px rgba(0,0,0,.92),0 0 20px rgba(138,158,255,.24)}
+.universe-playing #particleCanvas{filter:drop-shadow(0 0 5px rgba(178,193,255,.50)) contrast(1.17) brightness(1.16)}
+.sound-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:7px 12px;border:1px solid rgba(153,181,255,.32);border-radius:999px;background:rgba(8,14,32,.75);color:#dce6ff;letter-spacing:.03em;font:650 11px/1.2 system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(12px);transition:background .3s,border-color .3s,box-shadow .3s}
+.sound-toggle:hover{background:rgba(33,46,93,.88);border-color:rgba(180,201,255,.7);box-shadow:0 0 18px rgba(120,140,255,.18)}
+.sound-toggle:focus-visible{outline:2px solid #c3d6ff;outline-offset:3px}
+.sound-toggle[aria-pressed="true"]{border-color:rgba(168,189,255,.65)}
+.sound-toggle .sound-glyph{font-size:15px}
+@keyframes nebula-drift{0%{transform:translate3d(-1%,-1%,0) scale(1)}100%{transform:translate3d(2%,2%,0) scale(1.08)}}
+@media(max-width:850px){.sound-toggle{min-height:40px;padding:7px 10px;font-size:10px}.cosmos::before{filter:blur(18px)}}
+@media(prefers-reduced-motion:reduce){.cosmos::before{animation:none!important}.sound-toggle{transition:none}}
+html.motion-paused .cosmos::before{animation-play-state:paused}
