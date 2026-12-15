@@ -274,3 +274,32 @@ html,body,#shell,.shell,.space,.renderer{
  background:radial-gradient(ellipse 26% 20% at 50% 52%,rgba(153,140,235,.055),transparent 80%)!important;
 }
 .v11-horizon{display:none!important}
+
+/* V11.8: location-aware universe navigator. This is a quiet position
+   indicator, not a timeline or a fake AI status. */
+.v11-presence{
+ position:absolute;top:91px;right:clamp(20px,2.5vw,44px);z-index:24;
+ min-width:170px;max-width:min(250px,calc(100vw - 32px));
+ padding:9px 13px 10px;border:1px solid rgba(186,203,254,.14);
+ border-radius:12px;
+ background:linear-gradient(135deg,rgba(17,22,49,.25),rgba(6,11,29,.20));
+ -webkit-backdrop-filter:blur(8px) saturate(115%);
+ backdrop-filter:blur(8px) saturate(115%);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+ pointer-events:none;transition:opacity .7s ease,border-color .6s ease;
+}
+.v11-presence-kicker{display:flex;align-items:center;gap:7px;color:#b1bfe0;font:700 8px/1.55 "Manrope",sans-serif;letter-spacing:.14em}
+.v11-presence-pulse{flex:none;width:4px;height:4px;background:#b5a4ff;border-radius:50%;box-shadow:0 0 8px rgba(177,160,255,.7)}
+.v11-presence strong{display:block;color:#f3f1ff;margin:3px 0 2px;font:400 16px/1.2 Georgia,serif;letter-spacing:.015em}
+.v11-presence small{display:block;color:#acb9d4;font:450 9px/1.6 "DM Sans",sans-serif;max-width:220px}
+body.story-film .v11-presence{opacity:.58;border-color:rgba(181,195,253,.10)}
+body.portrait-playing .v11-presence{opacity:0}
+@media(max-width:1120px){.v11-presence{top:125px;right:16px}}
+@media(max-width:600px){
+ .v11-presence{top:114px;right:9px;min-width:0;max-width:170px;padding:6px 9px 7px;background:rgba(8,13,35,.30)}
+ .v11-presence-kicker{font-size:7px;letter-spacing:.055em}
+ .v11-presence strong{font-size:13px}
+ .v11-presence small{font-size:8px;max-width:148px}
+ body.story-film .v11-presence{opacity:.24}
+}
+@media(prefers-reduced-motion:reduce){.v11-presence{transition:none}}
