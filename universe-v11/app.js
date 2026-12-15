@@ -5,7 +5,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { makeGalaxy } from './galaxy.js?v=11';
+import { makeGalaxy } from './galaxy.js?v=12';
 import { buildInterface } from './ui.js?v=11';
 
 const $=id=>document.getElementById(id);
@@ -25,7 +25,7 @@ let renderer=null,camera=null,controls=null,composer=null,bloom=null,galaxy=null
 let width=1,height=1,mobile=false,frame=0,lastTime=0,paused=false,loaded=false;
 let fly=null,tour=null,resizeTimer=0,lowFrames=0,avgFPS=0,qualityReduced=false;
 let audio=null,audioOn=false;
-let settings={glow:.60,density:.73,blur:true,twinkle:true,core:true,performance:false};
+let settings={glow:.60,density:.73,blur:true,twinkle:true,core:true,performance:false,shootingStars:true};
 const camDrag={x:0,y:0,active:false};
 const narrations={
  corporate:['THE FOUNDATION','The experience that shaped my approach to marketing and growth.'],
@@ -50,9 +50,11 @@ function applySettings(s){
  }
  if(galaxy){
   galaxy.setCoreVisible?.(settings.core);
+  galaxy.setDistantStarsVisible?.(!settings.performance);
   galaxy.configure({
    glow:settings.glow,density:settings.density*(settings.performance?.7:1),blur:settings.performance?false:settings.blur,
    motion:settings.twinkle&&!reduceMotion.matches,
+   meteors:settings.shootingStars&&!reduceMotion.matches,
    pixelRatio:renderer?.getPixelRatio()||1,
    focusDistance:camera?.position.distanceTo(controls.target)||INITIAL_Z
   });
@@ -349,7 +351,9 @@ function frameStep(time){
   // Focus follows the currently observed constellation; near and far stars defocus naturally.
   const focalDistance=camera.position.distanceTo(controls.target);
   galaxy.configure({glow:settings.glow,density:settings.density*(settings.performance?.7:1),blur:settings.performance?false:settings.blur,
+   meteors:settings.shootingStars&&!reduceMotion.matches,
    motion:settings.twinkle&&!reduceMotion.matches,
+   meteors:settings.shootingStars&&!reduceMotion.matches,
    pixelRatio:renderer.getPixelRatio(),focusDistance:focalDistance});
  }
  renderLabelPositions();
@@ -383,7 +387,9 @@ function frameStep(time){
   composer?.setPixelRatio(renderer.getPixelRatio());composer?.setSize(width,height);
   if(bloom)bloom.strength*=.72;
   galaxy.configure({glow:settings.glow,density:settings.density*(settings.performance?.7:1),blur:settings.performance?false:settings.blur,
-   motion:settings.twinkle&&!reduceMotion.matches,pixelRatio:renderer.getPixelRatio(),
+   meteors:settings.shootingStars&&!reduceMotion.matches,
+   motion:settings.twinkle&&!reduceMotion.matches,
+   meteors:settings.shootingStars&&!reduceMotion.matches,pixelRatio:renderer.getPixelRatio(),
    focusDistance:camera.position.distanceTo(controls.target)});
   ui.status('Adaptive quality enabled to maintain smooth camera motion.');
  }
@@ -399,7 +405,10 @@ function resume(){
  frame=requestAnimationFrame(frameStep);
 }
 function start(){
- try{configureRenderer();resize();interaction()}
+ try{configureRenderer();resize();interaction();
+  applySettings({core:$('v11GalacticCoreToggle')?.checked!==false,
+   performance:$('v11PerformanceToggle')?.checked===true,
+   shootingStars:$('v11MeteorToggle')?.checked!==false});}
  catch(error){console.error('Unable to start Three.js',error);
   ui.fallback('3D initialization failed. Portfolio stories remain accessible.');return}
  frame=requestAnimationFrame(frameStep);
@@ -413,7 +422,7 @@ function start(){
  window.JL_V11_DIAGNOSTICS=window.JL_V9_DIAGNOSTICS={
   status:()=>({
    renderer:'Three.js 0.187.0',fpsEstimate:Math.round(avgFPS),qualityReduced,
-   counts:galaxy?.counts,starlight:settings.glow,density:settings.density,performance:settings.performance,core:settings.core,
+   counts:galaxy?.counts,starlight:settings.glow,density:settings.density,performance:settings.performance,core:settings.core,shootingStars:settings.shootingStars,
    realCamera:camera?.position.toArray(),bloom:!!composer,
    depthOfField:settings.blur,selected:ui.current(),mobile
   }),
