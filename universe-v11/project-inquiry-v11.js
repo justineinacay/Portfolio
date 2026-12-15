@@ -50,7 +50,7 @@
    activeController?.abort();
    sending=false;sendBtn.disabled=false;sendBtn.textContent='Send your story ✦';
   }
-  save();
+  if(success.hidden)save();
   modal.hidden=true;document.body.classList.remove('project-inquiry-open');
   const shell=$('shell');if(shell)shell.inert=previousInert;
   if(previousFocus?.isConnected&&!previousFocus.closest?.('[hidden]'))
@@ -118,13 +118,13 @@
    let result=null;
    try{result=await response.json()}catch(_){}
    const successValue=result?.success;
-   if(!response.ok||successValue===false||successValue==='false'||successValue===0)
-    throw Error('The delivery service could not accept this story.');
-   if(result===null)throw Error('The delivery service did not return a confirmation.');
+   if(!response.ok||!(successValue===true||successValue==='true'))
+    throw Error('The delivery service did not confirm acceptance.');
    const reply=String(result.message||'');
    const needsVerification=/activation|activate|confirm.*email|verify.*email/i.test(reply);
    quietly(()=>sessionStorage.setItem(rateKey,String(Date.now())));
    quietly(()=>sessionStorage.removeItem(draftKey));
+   form.reset();
    form.hidden=true;success.hidden=false;
    successMsg.textContent=needsVerification?
     'Your story reached the form service. The portfolio owner needs to verify the receiving address before it can be forwarded.':
