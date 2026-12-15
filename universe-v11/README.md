@@ -6,6 +6,14 @@ https://justineinacay.github.io/Portfolio/universe-v11/
 
 Previous versions remain untouched at `../universe-v10/` and `../universe-v9/`.
 
+## The guiding spark and open-space subtitles (V11.9)
+
+The story now has **one leading star** rather than only a moving virtual camera. `story-spark-v11.js` creates a persistent luminous Three.js sprite with a short fading trail; its color follows the official division hues. It appears at the center of the universe when the portrait gives way to the galaxy, then travels toward the next constellation slightly *ahead* of the camera. The camera's continuous 3D rail adjusts its look target to follow the spark while retaining constellation-focused compositions. The spark flies into the center of the universe and fades at the final shot. This is an actual world-space point rather than a 2D overlay or a replacement for the portrait's original particles.
+
+The original narration overlay was visually blocking the world, especially at mid-size laptop viewports. `story-v11.css` now places restrained cinematic subtitles near the **bottom left** with a maximum width of 385 px (345 px for tablets, 335 px for phones), smaller type, a light transparent gradient, and no large centered glass panel. The main constellation labels and world-space spark stay visually dominant. The Skip control remains accessible and no progress bar, counter, or timer appears.
+
+**Technical checks:** The same 11-beat camera journey was simulated with a leading spark across 1,071 frames. The head travelled immediately in the opening beat, continued through all authored destinations, and finished at the galaxy center. An isolated Three.js-object lifecycle test checked color changes, motion history, fade out and resource disposal. Visual layout and shader fidelity must still be checked in a real browser.
+
 ## Continuous narrative and in-universe awareness (V11.8)
 
 ### What was learned from the 67-second visual reference
