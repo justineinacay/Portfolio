@@ -7,6 +7,112 @@
  const headerButton=document.getElementById('soundToggle');
  let ctx=null,master=null,bed=null,enabled=false,noiseBuffer=null,flight=null,lastTravelLevel=-1;
  const activeNodes=new Set();
+ 
+ /* The score is original and generated locally. Harmonic progression:
+    D minor → B flat major → F major → C major; no streamed or sampled music. */
+ const SCORE_CHORDS=[
+  [73.42,146.83,174.61,220.00],
+  [58.27,116.54,146.83,174.61],
+  [87.31,130.81,174.61,261.63],
+  [65.41,130.81,164.81,196.00]
+ ];
+ let score=null,scoreTimer=null,scoreStep=0,scoreNext=0,scoreVolume=.40,scoreIntensity=.55;
+ function scoreNote(freq,at,duration,level=.022,wave='sine'){
+  if(!enabled||!ctx||!score||!Number.isFinite(freq))return;
+  const osc=ctx.createOscillator(),gain=ctx.createGain(),low=ctx.createBiquadFilter();
+  osc.type=wave;
+  osc.frequency.setValueAtTime(freq,at);
+  low.type='lowpass';low.frequency.value=wave==='triangle'?1550:2200;
+  gain.gain.setValueAtTime(.0001,at);
+  gain.gain.exponentialRampToValueAtTime(Math.max(.0002,level),at+Math.min(.18,duration*.21));
+  gain.gain.exponentialRampToValueAtTime(.0001,at+duration);
+  osc.connect(low);low.connect(gain);gain.connect(score.bus);
+  osc.start(at);osc.stop(at+duration+.025);
+  osc.onended=()=>{osc.disconnect();low.disconnect();gain.disconnect()};
+ }
+ function scoreGain(){
+  if(!score||!ctx)return;
+  const t=ctx.currentTime;
+  score.bus.gain.cancelScheduledValues(t);
+  score.bus.gain.setTargetAtTime(Math.max(.00001,scoreVolume*.82*(.52+scoreIntensity*.60)),t,.85);
+ }
+ function scoreTick(){
+  if(!enabled||!score||!ctx||ctx.state!=='running')return;
+  const now=ctx.currentTime;
+  if(scoreNext<now-.5)scoreNext=now+.08;
+  let safety=0;
+  while(scoreNext<now+.50&&safety++<4){
+   const measure=Math.floor(scoreStep/16),pos=scoreStep%16;
+   const chord=SCORE_CHORDS[measure%SCORE_CHORDS.length];
+   if(pos===0){
+    score.pad.forEach(({osc},i)=>osc.frequency.setTargetAtTime(chord[i],scoreNext,1.35));
+    scoreNote(chord[0]/2,scoreNext,4.1,.093,'sine');
+    scoreNote(chord[1],scoreNext+.18,3.5,.016,'triangle');
+   }
+   // Soft eight-note motif, including intentional rests for spaciousness.
+   if([2,4,6,10,12,14].includes(pos)){
+    const choice=[2,3,1,2,3,1][[2,4,6,10,12,14].indexOf(pos)];
+    scoreNote(chord[choice]*2,scoreNext,1.15,
+     .019+scoreIntensity*.012,pos===6||pos===14?'triangle':'sine');
+   }
+   if(pos===8&&scoreIntensity>.65){
+    scoreNote(chord[3]*2,scoreNext,2.4,.024,'sine');
+   }
+   scoreStep++;
+   scoreNext+=.41; // ~73 BPM; four-part slow cinematic progression.
+  }
+ }
+ function startScore(){
+  if(!enabled||!ctx||score)return;
+  const bus=ctx.createGain();bus.gain.value=0;
+  const dark=ctx.createBiquadFilter();dark.type='lowpass';dark.frequency.value=2200;
+  bus.connect(dark);dark.connect(master);
+  // Small, low-feedback echo supplies spatial depth without external audio.
+  const delay=ctx.createDelay(.8),feedback=ctx.createGain(),wet=ctx.createGain();
+  delay.delayTime.value=.39;feedback.gain.value=.19;wet.gain.value=.13;
+  dark.connect(delay);delay.connect(feedback);feedback.connect(delay);
+  delay.connect(wet);wet.connect(master);
+  const pad=SCORE_CHORDS[0].map((freq,i)=>{
+   const osc=ctx.createOscillator(),gain=ctx.createGain();
+   osc.type=i===0?'sine':'triangle';osc.frequency.value=freq;
+   gain.gain.value=[.13,.070,.054,.032][i];
+   osc.connect(gain);gain.connect(bus);osc.start();
+   return {osc,gain};
+  });
+  score={bus,dark,delay,feedback,wet,pad};
+  scoreNext=ctx.currentTime+.10;
+  scoreGain();
+  scoreTick();
+  scoreTimer=setInterval(scoreTick,160);
+ }
+ function stopScore(){
+  if(scoreTimer!==null){clearInterval(scoreTimer);scoreTimer=null}
+  if(!score||!ctx)return;
+  const previous=score;score=null;
+  const t=ctx.currentTime;
+  previous.bus.gain.cancelScheduledValues(t);
+  previous.bus.gain.setTargetAtTime(0,t,.23);
+  previous.pad.forEach(({osc,gain})=>{
+   try{osc.stop(t+1.4)}catch(_){}
+   osc.onended=()=>{try{osc.disconnect();gain.disconnect()}catch(_){}};
+  });
+  // The echo trail decays naturally after the oscillators have retired.
+  setTimeout(()=>{
+   try{previous.bus.disconnect();previous.dark.disconnect();
+    previous.delay.disconnect();previous.feedback.disconnect();previous.wet.disconnect()}catch(_){}
+  },2500);
+ }
+ function setScoreIntensity(value){
+  scoreIntensity=clamp(value,0,1);scoreGain();
+ }
+ function setScoreVolume(value){
+  scoreVolume=clamp(Number(value)||0,0,1);scoreGain();
+  const output=document.getElementById('musicVolumeValue');
+  if(output)output.textContent=Math.round(scoreVolume*100)+'%';
+  return scoreVolume;
+ }
+ document.getElementById('musicVolume')?.addEventListener('input',event=>setScoreVolume(Number(event.target.value)/100));
+
  const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
  const sceneTones={who:[196,261.6],experience:[174.6,261.6],lessons:[220,293.7],
   'turning-point':[130.8,196],job:[146.8,220],code:[164.8,246.9],
@@ -16,13 +122,13 @@
   if(portraitButton){
    const voicePresent=!!window.JL_V11_VOICE?.available?.();
    portraitButton.textContent=enabled?(voicePresent?'Narration and sound on':'Cinematic sound on'):
-    (voicePresent?'Hear Justine’s voice + sound':'Enable cinematic sound');
+    (voicePresent?'Hear Justine’s voice + score':'Enable cinematic score');
    portraitButton.setAttribute('aria-pressed',String(enabled));
    portraitButton.title=enabled?'Mute cinematic sound':'Enable cinematic sound';
   }
   if(headerButton){
    headerButton.setAttribute('aria-pressed',String(enabled));
-   headerButton.setAttribute('aria-label',enabled?'Mute ambient and cinematic sound':'Enable ambient and cinematic sound');
+   headerButton.setAttribute('aria-label',enabled?'Mute cinematic soundtrack':'Enable cinematic soundtrack');
    headerButton.title=enabled?'Mute cinematic sound':'Enable cinematic sound';
   }
  }
@@ -75,7 +181,7 @@
   group.gain.setValueAtTime(0,now);
   group.gain.linearRampToValueAtTime(.006,now+1.2);
   group.connect(master);
-  const oscillators=[82.41,123.47,164.81].map((f,i)=>{
+  const oscillators=[73.42,110.00,146.83].map((f,i)=>{
    const osc=ctx.createOscillator(),g=ctx.createGain();
    osc.type=i===0?'sine':'triangle';osc.frequency.value=f;
    g.gain.value=i===0?.55:i===1?.13:.06;
@@ -107,6 +213,7 @@
    master.gain.cancelScheduledValues(at);
    master.gain.setTargetAtTime(.60,at,.20);
    startBed();
+   startScore();
    tone(392,at+.04,.58,.022);
    tone(587.33,at+.12,.85,.013);
   }else if(ctx){
@@ -114,6 +221,7 @@
    master.gain.cancelScheduledValues(at);
    master.gain.setTargetAtTime(0,at,.10);
    stopBed();
+   stopScore();
    if(flight)flight.gain.gain.setTargetAtTime(0,at,.12);
    lastTravelLevel=-1;
   }
@@ -149,13 +257,14 @@
  function onPortraitPhase(phase){
   if(!enabled||!ctx)return;
   const t=ctx.currentTime;
-  if(phase==='assembling'){breeze(1.55,.038,true);tone(164.81,t+.06,2,.015)}
-  if(phase==='formed'){tone(329.63,t,.98,.036);tone(493.88,t+.22,1.15,.023)}
-  if(phase==='release'){breeze(1.65,.055,false);tone(261.63,t+.16,1.45,.024)}
+  if(phase==='assembling'){setScoreIntensity(.57);breeze(1.55,.038,true);tone(164.81,t+.06,2,.015)}
+  if(phase==='formed'){setScoreIntensity(.68);tone(329.63,t,.98,.036);tone(493.88,t+.22,1.15,.023)}
+  if(phase==='release'){setScoreIntensity(.88);breeze(1.65,.055,false);tone(261.63,t+.16,1.45,.024)}
  }
  function onChapter(beat,i){
   if(!enabled||!ctx)return;
   const at=ctx.currentTime,frequencies=sceneTones[beat?.id]||[174.6,261.6];
+  setScoreIntensity(beat?.id==='finale'||beat?.id==='connected'?1:beat?.id==='turning-point'?.91:.66+Math.min(i,7)*.036);
   breeze(.55,i===0?.026:.030,i%2===0);
   tone(frequencies[0],at+.05,.85,.022);
   tone(frequencies[1],at+.15,1.12,.013);
@@ -173,9 +282,15 @@
  document.addEventListener('visibilitychange',()=>{
   if(!ctx)return;
   if(document.hidden){ctx.suspend().catch(()=>{})}
-  else if(enabled)ctx.resume().catch(()=>{});
+  else if(enabled)ctx.resume().then(()=>{if(!score)startScore()}).catch(()=>{});
  });
- window.JL_V11_SOUND={toggle:()=>setEnabled(!enabled),setEnabled,onPortraitPhase,onChapter,onMeteor,onTravel,setNarrationActive,
+ // Story buttons are direct user gestures: audio can legally begin here.
+ document.addEventListener('click',event=>{
+  if(enabled)return;
+  if(event.target.closest('#v11JourneyButton,#tourButton,#v11PortraitReplay,[data-v11-action="journey"]'))setEnabled(true);
+ },true);
+ window.addEventListener('pagehide',()=>{if(ctx){master.gain.value=0;stopScore()}});
+ window.JL_V11_SOUND={toggle:()=>setEnabled(!enabled),setEnabled,setScoreVolume,onPortraitPhase,onChapter,onMeteor,onTravel,setNarrationActive,
   isEnabled:()=>enabled,available:!!AC};
  sync();
 })();
