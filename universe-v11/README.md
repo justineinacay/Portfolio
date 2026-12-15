@@ -6,6 +6,22 @@ https://justineinacay.github.io/Portfolio/universe-v11/
 
 Previous versions remain untouched at `../universe-v10/` and `../universe-v9/`.
 
+## Continuous star-to-universe handoff (V11.11)
+
+The portrait introduction no longer uses a simultaneous 2D star dispersal and separate 3D dispersal that could diverge and produce a visual cut. It is now one overlapping, renderer-to-renderer transition:
+
+1. **Portrait forms and holds:** the original V6-derived photo mask remains 8,000 visible points (4,000 on mobile) with no photographic backdrop.
+2. **Same-position crossfade:** from about 5.0 to 6.3 seconds, the Canvas2D dots stay at their original screen coordinates while the exact corresponding Three.js 3D source points become visible there. The underlying space appears through a gradually clearing veil. Only opacity changes at this stage.
+3. **One real 3D dispersal:** the GPU star mesh begins moving into the persistent galaxy at about 6.1 seconds. The Canvas2D face is fully transparent by about 6.3 seconds. The GPU executes the actual movement; there is no second independently animated 2D scatter.
+4. **Continuous camera push:** the real camera begins a restrained approach through the dispersing stars from about 6.4 seconds and enters the existing cinematic camera rail before the overlay is removed. The narration stays visible over the live universe and fades away gently. No full-screen flash, scene replacement, or center-line reset is used.
+5. **Release into the story:** the 3D scene continues running below the transparent opening layer, then the full 11-chapter camera flight takes over without snapping the camera back to the home pose.
+
+The normal portrait cinematic is approximately **9.4 seconds**. There is no progress bar. Audio follows the existing opt-in system, including the soft portrait-release sweep. Source WebGL initialization has a bounded hold rather than making the stars disappear into an empty sky: if a scene never initializes, the legacy 2D scatter fallback releases the UI rather than trapping visitors. Reduced-motion preferences continue to bypass automatic cinematic playback.
+
+**Engineering and performance:** `galaxy.js` has a `uHandoff` alpha uniform for the portrait continuum, independent of `uTravel` world-space dispersal. `portrait-v11.js` controls both on the same timeline, including the veil and caption. `app.js` owns the real camera approach and prevents the automatic corporate panel from obscuring an active film. Once the 2D canvas is fully transparent, its thousands of dots stop redrawing, leaving the GPU and camera with the frame budget.
+
+**Verify in a real browser:** test the full `?story=1` entry, fast and slow 3D load, replay from an already-explored constellation, Skip during the opening and final transparent frames, resizing/mobile, reduced motion, and Safari WebGL. The renderer implementation and timing can be unit-simulated, but visual continuity and GPU timing require actual browser inspection.
+
 ## Career-panel polish and narrative project inquiries (V11.10)
 
 ### Corporate and professional experience
