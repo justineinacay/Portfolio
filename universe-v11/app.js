@@ -364,7 +364,7 @@ function toggleFullscreen(){
  }catch(error){ui.status('Fullscreen is not supported by this browser')}
 }
 const ui=buildInterface(data,{
- focus:focusGroup,focusFact,focusProject,focusBrand,reset:overview,zoom,tour:startTour,stopTour,settings:applySettings
+ focus:focusGroup,focusFact,focusProject,focusBrand,reset:overview,zoom,tour:requestFullStory,stopTour,settings:applySettings
 });
 function frameStep(time){
  if(paused){frame=0;return}
@@ -378,7 +378,6 @@ function frameStep(time){
   // Focus follows the currently observed constellation; near and far stars defocus naturally.
   const focalDistance=camera.position.distanceTo(controls.target);
   galaxy.configure({glow:settings.glow,density:settings.density*(settings.performance?.7:1),blur:settings.performance?false:settings.blur,
-   meteors:settings.shootingStars&&!reduceMotion.matches,
    motion:settings.twinkle&&!reduceMotion.matches,
    meteors:settings.shootingStars&&!reduceMotion.matches,
    pixelRatio:renderer.getPixelRatio(),focusDistance:focalDistance});
@@ -407,6 +406,10 @@ function frameStep(time){
   else if(data.groups.some(g=>g.id===collective))ui.showGroup(collective);
   else if(width>=1180 && !new URLSearchParams(location.search).has('tour'))ui.showGroup('corporate',null,true);
  }
+ if(window.JL_V11_STORY_PENDING&&loaded){
+  window.JL_V11_STORY_PENDING=false;
+  startTour();
+ }
  avgFPS=avgFPS?avgFPS*.975+(1/dt)*.025:1/dt;
  if(dt>.028)lowFrames++;else lowFrames=Math.max(0,lowFrames-2);
  if(lowFrames>95&&!qualityReduced){
@@ -414,7 +417,6 @@ function frameStep(time){
   composer?.setPixelRatio(renderer.getPixelRatio());composer?.setSize(width,height);
   if(bloom)bloom.strength*=.72;
   galaxy.configure({glow:settings.glow,density:settings.density*(settings.performance?.7:1),blur:settings.performance?false:settings.blur,
-   meteors:settings.shootingStars&&!reduceMotion.matches,
    motion:settings.twinkle&&!reduceMotion.matches,
    meteors:settings.shootingStars&&!reduceMotion.matches,pixelRatio:renderer.getPixelRatio(),
    focusDistance:camera.position.distanceTo(controls.target)});
@@ -422,11 +424,14 @@ function frameStep(time){
  }
 }
 function pause(){
+ pausedAt=performance.now();
  paused=true;if(frame)cancelAnimationFrame(frame);frame=0;lastTime=0;
  if(audio&&audio.ctx.state==='running')audio.ctx.suspend();
 }
 function resume(){
  if(!paused)return;
+ if(tour&&pausedAt)tour.start+=performance.now()-pausedAt;
+ pausedAt=0;
  paused=false;lastTime=0;
  if(audioOn&&audio?.ctx.state==='suspended')audio.ctx.resume();
  frame=requestAnimationFrame(frameStep);
@@ -446,6 +451,10 @@ function start(){
   controls.enableDamping=!reduceMotion.matches;
   applySettings(settings);
  });
+ document.addEventListener('jl:portrait-started',()=>{if(tour)stopTour(false)});
+ document.addEventListener('jl:portrait-finished',event=>{
+  if(event.detail?.continueToGalaxy)window.JL_V11_STORY_PENDING=true;
+ });
  window.JL_V11_DIAGNOSTICS=window.JL_V9_DIAGNOSTICS={
   status:()=>({
    renderer:'Three.js 0.187.0',fpsEstimate:Math.round(avgFPS),qualityReduced,
@@ -454,11 +463,13 @@ function start(){
    depthOfField:settings.blur,selected:ui.current(),mobile
   }),
   focus:id=>ui.showGroup(id),
+  story:()=>requestFullStory(),
+  skipStory:()=>stopTour(),
   setAppearance:s=>applySettings(s),
   overview
  };
- if(new URLSearchParams(location.search).get('tour')==='1'&&!reduceMotion.matches)
-  setTimeout(startTour,950);
+ if(new URLSearchParams(location.search).get('tour')==='1')
+  window.JL_V11_STORY_PENDING=true;
  ui.status('The JL Universe 3D scene is initializing.');
 }
 start();
