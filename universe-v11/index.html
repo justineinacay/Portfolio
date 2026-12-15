@@ -16,6 +16,8 @@
 <link rel="stylesheet" href="./immersive-v11.css?v=16">
 <link rel="stylesheet" href="./portrait-v11.css?v=5">
 <link rel="stylesheet" href="./story-v11.css?v=5">
+<link rel="stylesheet" href="./panel-polish-v11.css?v=1">
+<link rel="stylesheet" href="./project-inquiry-v11.css?v=1">
 <script type="importmap">
 {"imports":{
   "three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
@@ -124,7 +126,7 @@
       <span>EXPLORE THIS CONSTELLATION</span>
       <div id="panelFacts" class="panel-facts"></div>
     </div>
-    <div class="story-end"><a href="../portfolio.html" id="panelLink" class="story-link">Explore professional portfolio</a></div>
+    <div class="story-end"><a href="../portfolio.html" id="panelLink" class="story-link">Explore professional portfolio</a><button type="button" id="panelContactButton" class="story-link story-link-action" data-story-contact hidden>Tell me your project story <span aria-hidden="true">✦</span></button></div>
   </aside>
 
   <div id="narration" class="narration v11-story-narration" aria-live="polite" hidden>
@@ -160,7 +162,7 @@
       <button type="button" data-group="code">CODE</button>
       <button type="button" data-group="creative">CREATIVE</button>
       <button type="button" data-group="civic">CIVIC</button>
-      <a href="mailto:justineluisinacay@gmail.com?subject=Discuss%20a%20project" class="contact-link">DISCUSS A PROJECT <span aria-hidden="true">↗</span></a>
+      <button type="button" class="contact-link" data-story-contact>DISCUSS A PROJECT <span aria-hidden="true">✦</span></button>
     </nav>
   </footer>
 
@@ -219,6 +221,24 @@
   </a>
   <div id="liveStatus" class="sr-only" aria-live="polite"></div>
 </div>
+<section id="projectInquiry" class="project-inquiry" role="dialog" aria-modal="true" aria-labelledby="projectInquiryTitle" aria-describedby="projectInquiryDescription" hidden>
+ <div class="project-inquiry-glow" aria-hidden="true"></div>
+ <div class="project-inquiry-sheet">
+  <div class="project-inquiry-head"><div><span class="project-inquiry-eyebrow">A NEW STAR IN THE UNIVERSE</span><h2 id="projectInquiryTitle">Tell me your story.</h2><p id="projectInquiryDescription">Every great project begins with a possibility. What are you dreaming of building?</p></div><button type="button" id="projectInquiryClose" class="project-inquiry-close" aria-label="Close project story form">×</button></div>
+  <form id="projectInquiryForm" action="https://formsubmit.co/ajax/justineluisinacay@gmail.com" method="POST" novalidate>
+   <div class="project-inquiry-body">
+    <label class="project-inquiry-primary" for="inquiryStory">Start with the idea. <span class="required-mark" aria-hidden="true">*</span><textarea id="inquiryStory" name="project_story" required minlength="20" maxlength="6000" rows="7" placeholder="I have been thinking about something… It started when I noticed… Here is the change I hope to make."></textarea><small>No formal proposal needed. Write naturally, like you are telling someone a story.</small></label>
+    <div class="project-inquiry-fields"><label for="inquiryName">What should I call you? <span class="required-mark" aria-hidden="true">*</span><input id="inquiryName" name="name" type="text" autocomplete="name" required maxlength="100" placeholder="Your name"></label><label for="inquiryEmail">Where can I reply? <span class="required-mark" aria-hidden="true">*</span><input id="inquiryEmail" name="email" type="email" autocomplete="email" required maxlength="180" placeholder="you@example.com"></label></div>
+    <details class="project-inquiry-extras"><summary>A few helpful details <span>optional</span></summary><div class="project-inquiry-fields"><label for="inquiryTitle">What would you call this project?<input id="inquiryTitle" name="project_title" type="text" maxlength="150" placeholder="A working title is fine"></label><label for="inquiryType">What kind of idea is it?<select id="inquiryType" name="project_type"><option value="">Still exploring</option><option>Branding and creative</option><option>Website or app</option><option>Marketing and growth</option><option>Business or partnership</option><option>Public service or community</option><option>Something else</option></select></label><label for="inquiryWhen">When are you hoping to begin?<select id="inquiryWhen" name="timeline"><option value="">No fixed timeline</option><option>As soon as possible</option><option>Within a month</option><option>Within three months</option><option>Just exploring possibilities</option></select></label><label for="inquiryLink">Is there anything I can look at?<input id="inquiryLink" name="reference_link" type="url" maxlength="450" placeholder="https:// (optional)"></label></div></details>
+    <div class="project-inquiry-consent"><label><input id="inquiryConsent" type="checkbox" required><span>I agree to share this information with Justine through a third-party form delivery service so he can respond.</span></label><p>Please do not include passwords or confidential business information. Your draft stays only in this browser session until you submit or clear it.</p></div>
+    <div class="project-inquiry-validation" id="inquiryStatus" role="status" aria-live="polite"></div>
+   </div>
+   <div class="project-inquiry-actions"><span>Just a conversation. No commitment.</span><button id="inquirySubmit" type="submit">Send your story <span aria-hidden="true">✦</span></button></div>
+   <input type="text" name="_honey" class="project-inquiry-honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+  </form>
+  <div id="projectInquirySuccess" class="project-inquiry-success" hidden><span class="project-inquiry-success-star" aria-hidden="true">✦</span><h3>Your story has a place here.</h3><p id="projectInquirySuccessMessage">Your submission was received by the form service. Thank you for sharing your idea.</p><div class="project-inquiry-success-actions"><button id="projectInquiryDone" type="button">Return to the universe</button><button id="projectInquiryAgain" type="button">Tell another story</button></div></div>
+ </div>
+</section>
 <section id="v11PortraitIntro" class="v11-portrait-intro" role="dialog" aria-modal="true" aria-labelledby="v11PortraitTitle" aria-describedby="v11PortraitDescription" hidden>
   <div class="v11-portrait-ambient" aria-hidden="true"></div>
   <canvas id="v11PortraitCanvas" aria-hidden="true"></canvas>
@@ -234,7 +254,8 @@
 <script defer src="../universe-v6/portrait-data.js?v=7"></script>
 <script defer src="./cinema-audio-v11.js?v=2"></script>
 <script defer src="./portrait-v11.js?v=8"></script>
-<script type="module" src="./app.js?v=24"></script>
+<script defer src="./project-inquiry-v11.js?v=1"></script>
+<script type="module" src="./app.js?v=25"></script>
 <script>
   window.addEventListener('DOMContentLoaded',()=>{
     setTimeout(()=>{
