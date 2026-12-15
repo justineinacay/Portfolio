@@ -1,46 +1,62 @@
-/* Reference music uses YouTube's official visible player with controls.
-   No extraction, downloaded audio, hidden autoplay or substituted licensed file. */
+/* JL Universe V11.14 — use the official visible YouTube player.
+   Keep the video visible and interactive during exploration. No audio extraction,
+   hidden video, forced autoplay or bundled third-party recording. */
 (()=>{
  'use strict';
  const panel=document.getElementById('atmosPanel');
- if(!panel)return;
  const target=document.getElementById('musicVolume')?.nextElementSibling;
- if(!target)return;
+ if(!panel||!target)return;
  const section=document.createElement('section');
  section.className='v11-reference-music';
- section.setAttribute('aria-label','Music from YouTube');
- section.innerHTML='<div class="v11-reference-heading"><strong>Space music reference</strong><span>YouTube player</span></div>'+
- '<p>Travel the Universe While Relaxation. Play the original here while exploring.</p>'+
- '<button type="button" class="v11-reference-open" id="v11ReferenceOpen">Open YouTube player</button>'+
- '<div class="v11-reference-frame" id="v11ReferenceFrame" hidden></div>'+
- '<div class="v11-reference-actions"><button type="button" id="v11ReferenceClose" hidden>Close player</button>'+
- '<a href="https://www.youtube.com/watch?v=ztVV54sPOns" target="_blank" rel="noopener noreferrer">View on YouTube</a></div>'+
- '<small>The YouTube player needs a separate Play tap. Sound level is controlled inside YouTube. The original score is muted while this player is open.</small>';
+ section.setAttribute('aria-label','Optional music from YouTube');
+ section.innerHTML='<div class="v11-reference-heading"><strong>Music for the universe</strong><span>YouTube</span></div>'+
+ '<p>Travel the Universe While Relaxation. Choose this reference soundtrack while exploring.</p>'+
+ '<button type="button" class="v11-reference-open" id="v11ReferenceOpen" aria-expanded="false" aria-controls="v11ReferenceDock">Open visible music player</button>'+
+ '<div class="v11-reference-actions"><button type="button" id="v11ReferenceCloseFromPanel" hidden>Close music player</button>'+
+ '<a href="https://www.youtube.com/watch?v=ztVV54sPOns" target="_blank" rel="noopener noreferrer">Open on YouTube</a></div>'+
+ '<small>Tap Play in YouTube. Its volume is separate from the original cinematic score. The player stays visible when Atmosphere is closed.</small>';
  target.insertAdjacentElement('afterend',section);
+ const dock=document.createElement('aside');
+ dock.className='v11-reference-dock';
+ dock.id='v11ReferenceDock';
+ dock.hidden=true;
+ dock.setAttribute('aria-label','Visible YouTube music player');
+ dock.innerHTML='<div class="v11-reference-dock-top"><span>YOUR UNIVERSE SOUNDTRACK</span>'+
+ '<button type="button" id="v11ReferenceClose" aria-label="Close YouTube soundtrack">Close ×</button></div>'+
+ '<div class="v11-reference-frame" id="v11ReferenceFrame"></div>'+
+ '<div class="v11-reference-dock-bottom"><span>Play and adjust volume in YouTube</span>'+
+ '<a href="https://www.youtube.com/watch?v=ztVV54sPOns" target="_blank" rel="noopener noreferrer">YouTube</a></div>';
+ document.body.appendChild(dock);
  const frame=document.getElementById('v11ReferenceFrame');
  const opener=document.getElementById('v11ReferenceOpen');
  const closer=document.getElementById('v11ReferenceClose');
+ const closerPanel=document.getElementById('v11ReferenceCloseFromPanel');
  function close(){
   frame.replaceChildren();
-  frame.hidden=true;opener.hidden=false;closer.hidden=true;
+  dock.hidden=true;
+  opener.hidden=false;
+  opener.setAttribute('aria-expanded','false');
+  closerPanel.hidden=true;
   window.JL_V11_SOUND?.setExternalMusic?.(false);
  }
  function open(){
+  if(!dock.hidden)return;
   const iframe=document.createElement('iframe');
-  iframe.title='Travel the Universe While Relaxation — YouTube video and soundtrack';
+  iframe.title='Travel the Universe While Relaxation — YouTube video and music';
   iframe.src='https://www.youtube-nocookie.com/embed/ztVV54sPOns?controls=1&playsinline=1&rel=0';
-  iframe.width='260';iframe.height='200';
+  iframe.width='280';iframe.height='200';
   iframe.allow='accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share';
   iframe.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
   iframe.setAttribute('allowfullscreen','');
   frame.replaceChildren(iframe);
-  frame.hidden=false;opener.hidden=true;closer.hidden=false;
+  dock.hidden=false;
+  opener.hidden=true;
+  opener.setAttribute('aria-expanded','true');
+  closerPanel.hidden=false;
   window.JL_V11_SOUND?.setExternalMusic?.(true);
  }
  opener.addEventListener('click',open);
  closer.addEventListener('click',close);
- new MutationObserver(()=>{
-  if(panel.hidden&&!frame.hidden)close();
- }).observe(panel,{attributes:true,attributeFilter:['hidden']});
+ closerPanel.addEventListener('click',close);
  window.addEventListener('pagehide',close);
 })();
