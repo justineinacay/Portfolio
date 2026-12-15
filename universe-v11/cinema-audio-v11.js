@@ -5,7 +5,7 @@
  const AC=window.AudioContext||window.webkitAudioContext;
  const portraitButton=document.getElementById('v11PortraitSound');
  const headerButton=document.getElementById('soundToggle');
- let ctx=null,master=null,bed=null,enabled=false,noiseBuffer=null;
+ let ctx=null,master=null,bed=null,enabled=false,noiseBuffer=null,flight=null,lastTravelLevel=-1;
  const activeNodes=new Set();
  const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
  const sceneTones={who:[196,261.6],experience:[174.6,261.6],lessons:[220,293.7],
@@ -96,6 +96,7 @@
   enabled=!!value;
   sync();
   if(ctx&&enabled){
+   lastTravelLevel=-1;
    const promise=ctx.resume();
    // Nothing is sent to speakers until the browser authorizes the direct click.
    if(promise?.catch)promise.catch(()=>{enabled=false;sync()});
@@ -110,8 +111,32 @@
    master.gain.cancelScheduledValues(at);
    master.gain.setTargetAtTime(0,at,.10);
    stopBed();
+   if(flight)flight.gain.gain.setTargetAtTime(0,at,.12);
+   lastTravelLevel=-1;
   }
   return enabled;
+ }
+ /* A continuous, speed-reactive airflow follows the actual camera rail.
+    It is not a timer or a fresh sound effect for each section. */
+ function startTravelBed(){
+  if(flight||!enabled||!ctx||!noiseBuffer)return;
+  const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
+  source.buffer=noiseBuffer;source.loop=true;
+  filter.type='bandpass';filter.Q.value=.53;filter.frequency.value=410;
+  gain.gain.value=0;
+  source.connect(filter);filter.connect(gain);gain.connect(master);
+  source.start(ctx.currentTime);flight={source,filter,gain};
+ }
+ function onTravel(speed,isMoving){
+  if(!enabled||!ctx||ctx.state!=='running')return;
+  startTravelBed();
+  if(!flight)return;
+  const level=isMoving?clamp(speed/18,.10,1):0;
+  if(Math.abs(lastTravelLevel-level)<.027)return;
+  lastTravelLevel=level;
+  const t=ctx.currentTime;
+  flight.gain.gain.setTargetAtTime(level*.013,t,.18);
+  flight.filter.frequency.setTargetAtTime(240+level*1200,t,.27);
  }
  function onPortraitPhase(phase){
   if(!enabled||!ctx)return;
@@ -141,7 +166,7 @@
   if(document.hidden){ctx.suspend().catch(()=>{})}
   else if(enabled)ctx.resume().catch(()=>{});
  });
- window.JL_V11_SOUND={toggle:()=>setEnabled(!enabled),setEnabled,onPortraitPhase,onChapter,onMeteor,
+ window.JL_V11_SOUND={toggle:()=>setEnabled(!enabled),setEnabled,onPortraitPhase,onChapter,onMeteor,onTravel,
   isEnabled:()=>enabled,available:!!AC};
  sync();
 })();
