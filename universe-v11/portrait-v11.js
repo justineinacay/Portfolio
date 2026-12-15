@@ -87,7 +87,11 @@
   window.JL_V11_CONTINUUM?.setProgress?.(sceneReady&&!fallingBack?travel:1);
   if(sceneReady&&!fallingBack)window.JL_V11_CONTINUUM?.setIntroPose?.(forward);
   root.style.setProperty('--veil',String(clamp(veil,0,1)));
-  canvas.style.opacity=String(clamp(1-(sceneReady?transfer:fallbackScatter),0,1));
+  const canvasAlpha=clamp(1-(sceneReady?transfer:fallbackScatter),0,1);
+  canvas.style.opacity=String(canvasAlpha);
+  // The 3D universe now owns every visible star. Stop drawing an invisible
+  // canvas on every frame so camera flight stays fluid on older hardware.
+  if(canvasAlpha<.003){ctx.globalAlpha=1;return}
   const emerging=quick?1:clamp((ms-200)/650,0,1);
   // Canvas stars remain in their original position throughout the crossfade.
   // GPU stars receive all subsequent movement; no coordinate handoff jump.
