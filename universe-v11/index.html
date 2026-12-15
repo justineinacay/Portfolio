@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="./immersive-v10.css?v=11">
 <link rel="stylesheet" href="./immersive-v11.css?v=12">
 <link rel="stylesheet" href="./portrait-v11.css?v=1">
+<link rel="stylesheet" href="./story-v11.css?v=1">
 <script type="importmap">
 {"imports":{
   "three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
@@ -51,14 +52,14 @@
     </div>
     <nav class="v11-nav" aria-label="Explore the JL Universe">
       <button type="button" data-v11-action="explore" class="v11-nav-active">Explore</button>
-      <button type="button" data-v11-action="journey">Journey</button>
+      <button type="button" data-v11-action="journey">My Story</button>
       <button type="button" data-v11-action="constellations" aria-expanded="false" aria-controls="v11ConstellationMenu">Constellations</button>
       <button type="button" data-v11-action="observatory" aria-expanded="false" aria-controls="v11ObservatoryPanel">Observatory</button>
       <button type="button" data-v11-action="passport" aria-expanded="false" aria-controls="v11PassportPanel">Passport</button>
     </nav>
     <nav class="top-actions" aria-label="Universe controls">
-      <button type="button" id="tourButton" class="small-text-link">Guided flight</button>
-      <button type="button" id="v11PortraitReplay" class="icon-button v11-portrait-replay" aria-label="Replay your star portrait introduction" title="Replay portrait reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 2 14.1 9.9 22 12l-7.9 2.1L12 22l-2.1-7.9L2 12l7.9-2.1L12 2Z"/><path d="M19 2v4M17 4h4"/></svg></button>
+      <button type="button" id="tourButton" class="small-text-link">Watch story</button>
+      <button type="button" id="v11PortraitReplay" class="icon-button v11-portrait-replay" aria-label="Replay my cinematic story from the portrait" title="Replay full story"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 2 14.1 9.9 22 12l-7.9 2.1L12 22l-2.1-7.9L2 12l7.9-2.1L12 2Z"/><path d="M19 2v4M17 4h4"/></svg></button>
       <button type="button" id="v11SearchButton" class="icon-button v11-search-toggle" aria-label="Search the portfolio" title="Ask or search this universe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.7" cy="10.7" r="6.8"/><path d="m15.7 15.7 5 5"/></svg></button>
       <button type="button" id="resetButton" class="nav-pill" aria-label="Return to constellation overview">Explore</button>
       <button type="button" id="soundToggle" class="icon-button sound-button" aria-label="Turn on ambient sound" aria-pressed="false" title="Ambient sound">
@@ -89,7 +90,7 @@
       <p>Stars breathe continuously, even when you are not moving. Motion preferences and performance limits are respected.</p>
     </section>
     <div id="focusHint" class="focus-hint">EVERY STAR HAS A STORY · SELECT ONE TO EXPLORE</div>
-    <button type="button" id="v11JourneyButton" class="v11-journey"><span class="v11-journey-play" aria-hidden="true">▶</span><span><strong>Begin the Guided Journey</strong><small>A CINEMATIC TOUR OF MY UNIVERSE</small></span></button>
+    <button type="button" id="v11JourneyButton" class="v11-journey"><span class="v11-journey-play" aria-hidden="true">▶</span><span><strong>Watch My Story</strong><small>FROM ONE PERSON TO A UNIVERSE</small></span></button>
     <div class="bottom-hint" aria-hidden="true">DRAG TO EXPLORE <span>·</span> SCROLL OR PINCH TO ZOOM <span>·</span> SELECT A STAR</div>
     <div class="zoom-controls" aria-label="Camera zoom">
       <button type="button" id="zoomIn" aria-label="Zoom in">+</button>
@@ -120,10 +121,14 @@
     <div class="story-end"><a href="../portfolio.html" id="panelLink" class="story-link">Explore professional portfolio</a></div>
   </aside>
 
-  <div id="narration" class="narration" aria-live="polite" hidden>
-    <span id="narrationChapter">THE JL UNIVERSE</span>
+  <div id="narration" class="narration v11-story-narration" aria-live="polite" hidden>
+    <span id="narrationChapter">MY STORY</span>
     <p id="narrationLine"></p>
-    <button type="button" id="skipTour">Skip guided flight</button>
+    <div class="v11-film-controls">
+      <span class="v11-film-index" id="v11FilmIndex">01 / 11</span>
+      <div class="v11-film-track" role="progressbar" id="v11FilmProgress" aria-label="Story playback progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="v11FilmFill"></span></div>
+      <button type="button" id="skipTour" aria-label="Skip the rest of the story and enter the universe">Skip to universe</button>
+    </div>
   </div>
 
   <section id="chatPanel" class="chat-panel" role="dialog" aria-modal="false" aria-labelledby="chatTitle" hidden>
@@ -214,8 +219,8 @@
   <div class="v11-portrait-ambient" aria-hidden="true"></div>
   <img id="v11PortraitPhoto" class="v11-portrait-photo" src="../assets/justine-formal.webp" alt="" aria-hidden="true" decoding="async">
   <canvas id="v11PortraitCanvas" aria-hidden="true"></canvas>
-  <div class="v11-portrait-heading"><span>THE PERSON BEHIND THE UNIVERSE</span><h2 id="v11PortraitTitle">Justine Luis Inacay</h2><p id="v11PortraitDescription">Every star has a story.</p></div>
-  <button id="v11PortraitSkip" class="v11-portrait-skip" type="button">Skip introduction</button>
+  <div class="v11-portrait-heading"><span>THE PERSON BEHIND THE UNIVERSE</span><h2 id="v11PortraitTitle">Justine Luis Inacay</h2><p id="v11PortraitDescription">Before the universe, there was a person.</p></div>
+  <button id="v11PortraitSkip" class="v11-portrait-skip" type="button">Skip to universe</button>
   <div class="v11-portrait-progress" aria-hidden="true"><span id="v11PortraitProgress"></span></div>
 </section>
 <script src="./content.js?v=11"></script>
@@ -223,9 +228,10 @@
 <script defer src="../assets/portfolio-analytics.js"></script>
 <script defer src="./immersive-v10.js?v=11"></script>
 <script defer src="./immersive-v11.js?v=12"></script>
+<script defer src="./story-v11.js?v=1"></script>
 <script defer src="../universe-v6/portrait-data.js?v=7"></script>
-<script defer src="./portrait-v11.js?v=1"></script>
-<script type="module" src="./app.js?v=13"></script>
+<script defer src="./portrait-v11.js?v=2"></script>
+<script type="module" src="./app.js?v=14"></script>
 <script>
   window.addEventListener('DOMContentLoaded',()=>{
     setTimeout(()=>{
