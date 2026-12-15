@@ -161,6 +161,15 @@ export function buildInterface(data,callbacks){
   labels.forEach(el=>el.classList.remove('selected'));
   if(restore&&lastFocus?.isConnected)lastFocus.focus({preventScroll:true});
  }
+ function setLinkNavigation(link,url){
+  if(/^https:\/\//i.test(url)){
+   link.target='_blank';link.rel='noopener noreferrer';
+   link.title='Opens in a new tab so you can return to JL Universe';
+  }else{
+   link.removeAttribute('target');link.removeAttribute('rel');
+   link.removeAttribute('title');
+  }
+ }
  function setPanelContext(id){
   const panel=$('storyPanel');
   panel.dataset.panelGroup=id;
@@ -260,7 +269,7 @@ export function buildInterface(data,callbacks){
   renderRelated(facts,projects,null,id==='corporate'?(data.brands||[]):[]);
   if(id==='visitor')renderVisitorInvite();
   const link=linkFor(id),a=$('panelLink');
-  a.href=link.url;a.replaceChildren(document.createTextNode(link.title+' '));
+  a.href=link.url;setLinkNavigation(a,link.url);a.replaceChildren(document.createTextNode(link.title+' '));
   const arrow=safeText(a,'span','↗');arrow.setAttribute('aria-hidden','true');
   labels.forEach((el,key)=>el.classList.toggle('selected',key===id));
   if(!skipFocus)callbacks.focus?.(id);
@@ -283,7 +292,7 @@ export function buildInterface(data,callbacks){
   renderRelated(data.facts.filter(x=>x.group===f.group&&x.id!==f.id).slice(0,4),
     (data.projects||[]).filter(p=>p.group===id).slice(0,5));
   const a=$('panelLink');const link=linkFor(id);
-  a.href=link.url;a.replaceChildren(document.createTextNode(link.title+' '));
+  a.href=link.url;setLinkNavigation(a,link.url);a.replaceChildren(document.createTextNode(link.title+' '));
   const span=safeText(a,'span','↗');span.setAttribute('aria-hidden','true');
   callbacks.focusFact?.(f.id,id);
   $('closeStory').focus({preventScroll:true});
@@ -304,7 +313,7 @@ export function buildInterface(data,callbacks){
   panel.style.setProperty('--story-color','#d2e2ff');
   panel.querySelector('.story-orb').style.setProperty('--star-color','#d2e2ff');
   renderRelated([],[],brand.id,(data.brands||[]).filter(b=>b.id!==brand.id));
-  const link=$('panelLink');link.href='../experience.html';
+  const link=$('panelLink');link.href='../experience.html';setLinkNavigation(link,link.href);
   link.replaceChildren(document.createTextNode('View professional experience '));
   const glyph=safeText(link,'span','↗');glyph.setAttribute('aria-hidden','true');
   labels.forEach((el,key)=>el.classList.toggle('selected',key==='corporate'));
@@ -330,7 +339,7 @@ export function buildInterface(data,callbacks){
   renderRelated([], (data.projects||[]).filter(x=>x.group===id&&x.id!==p.id).slice(0,7),p.id);
   const a=$('panelLink');
   const link=p.url?{url:p.url,title:'Open project website'}:linkFor(id);
-  a.href=link.url;a.replaceChildren(document.createTextNode(link.title+' '));
+  a.href=link.url;setLinkNavigation(a,link.url);a.replaceChildren(document.createTextNode(link.title+' '));
   const arrow=safeText(a,'span','↗');arrow.setAttribute('aria-hidden','true');
   labels.forEach((label,key)=>label.classList.toggle('selected',key===id));
   callbacks.focusProject?.(p.id,id);
