@@ -238,6 +238,20 @@
   });
   document.addEventListener('jl:story-started',()=>setNav('journey'));
   document.addEventListener('jl:story-stopped',()=>setNav('explore'));
+  document.addEventListener('jl:story-completed',()=>{
+   // Invite interaction without leaving or obscuring the current 3D universe.
+   shell.dataset.chatLaunch='true';
+   setNav('explore');
+   const question=$('chatQuestion');
+   if(question)question.placeholder='Still in JL Universe. Ask where you are or what to explore…';
+  });
+  document.addEventListener('jl:universe-context',event=>{
+   const state=event.detail;
+   if(state?.stage!=='exploring'||!state?.title)return;
+   const question=$('chatQuestion');
+   if(question&&!question.value&&shell.dataset.chatLaunch==='true')
+    question.placeholder='Ask about '+state.title+' or a nearby star…';
+  });
   if(window.JL_V11_PORTRAIT?.state?.().playing)setNav('journey');
   // Keep the top nav accurate when the camera tour finishes naturally.
   const observer=new MutationObserver(()=>{
