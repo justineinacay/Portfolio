@@ -338,11 +338,37 @@ export function buildInterface(data,callbacks){
   if(chatOpen)return;
   closeStory(false);
   lastFocus=document.activeElement;chatOpen=true;$('chatPanel').hidden=false;
-  if(!$('chatMessages').children.length)
-   appendChat('Welcome to the JL Universe. Ask about Justine’s career, documented marketing results, the four Collectives, or a product. Answers are drawn only from published portfolio records.');
+  if(!$('chatMessages').children.length){
+   const context=window.JL_V11_CONTEXT?.getState?.();
+   const place=context?.title||'The Living Universe';
+   appendChat('You are still inside JL Universe, currently viewing '+place+'. I can explain the star you are looking at or guide you toward Justine’s experience, the four Collectives, and their projects. My answers use the published portfolio, not an external AI model.');
+  }
  }
  function answer(query){
   const s=plain(query),w=words(query);
+  const context=window.JL_V11_CONTEXT?.getState?.();
+  const currentGroup=groups[context?.region]||null;
+  const currentProject=(data.projects||[]).find(p=>p.id===context?.selected);
+  const currentBrand=(data.brands||[]).find(b=>b.id===context?.selected);
+  if(/where am i|where are we|am i still in|still in the universe|what am i looking at|what is this place|which constellation|where in the universe/.test(s)){
+   const detail=currentProject?currentProject.definition:currentBrand?
+    currentBrand.description:currentGroup?.summary||'This is the full constellation atlas, connecting professional experience, ventures and their projects.';
+   return {text:'You are still in JL Universe. Right now you are looking at '+(context?.title||'the wider universe')+'.\n\n'+detail+
+    '\n\nYou can continue exploring without leaving the galaxy.',group:currentGroup?.id||'orbit',project:currentProject?.id||null};
+  }
+  if(/tell me (more )?about (this|here|what i see)|explain this (star|constellation|area)|what is (nearby|around me|here)/.test(s)){
+   const title=context?.title||'JL Universe';
+   const detail=currentProject?.definition||currentBrand?.description||currentGroup?.summary||
+    'The four divisions of The Collectives connect through Orbit. Corporate holds career and brand experience.';
+   return {text:title+'\n\n'+detail+'\n\nSelect a nearby star to explore its documented story.',group:currentGroup?.id||'orbit',project:currentProject?.id||null};
+  }
+  if(/where (should|can) i go next|what can i (see|explore|do) next|guide me|show me the next|what else (is here|can i explore)/.test(s)){
+   const sequence=['corporate','orbit','job','code','creative','civic','visitor'];
+   const i=sequence.indexOf(context?.region),next=sequence[(i+1+sequence.length)%sequence.length];
+   const destination=groups[next]||groups.corporate;
+   return {text:'You are exploring '+(context?.title||'JL Universe')+'. A natural next stop is '+destination.title+
+    '.\n\n'+destination.summary+'\n\nSelect the linked constellation to travel there.',group:destination.id};
+  }
   if(/^(hi|hello|hey|good morning|good day)/.test(s))return {text:'Welcome. Explore professional experience, verified results, ventures, and products. What would you like to learn?'};
   if(/hire|contact|email|collaborat|partner|discuss|work with|reach/.test(s))
    return {text:'To discuss a role, project or partnership, email '+data.email+'. This portfolio can guide you through Justine’s published work.',group:'visitor'};
