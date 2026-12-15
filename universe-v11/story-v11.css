@@ -35,22 +35,7 @@
  max-width:640px;
 }
 .v11-film-controls{
- display:flex;align-items:center;gap:17px;justify-content:space-between;
- margin-top:7px;
-}
-.v11-film-index{
- flex:none;color:#a9b8dc;
- font:700 10px "Manrope",sans-serif;letter-spacing:.15em;
- font-variant-numeric:tabular-nums;
-}
-.v11-film-track{
- flex:1;position:relative;height:3px;border-radius:99px;
- background:rgba(169,188,238,.21);overflow:hidden;
-}
-.v11-film-track span{
- display:block;height:100%;width:0;
- background:linear-gradient(90deg,#8ba4e7,#ad92fa,#e5defc);
- box-shadow:0 0 12px rgba(180,170,255,.4);
+ display:flex;align-items:center;justify-content:flex-end;margin-top:8px;
 }
 .v11-story-narration .v11-film-controls button{
  flex:none;pointer-events:auto;
@@ -92,9 +77,8 @@
  .v11-story-narration{bottom:calc(98px + env(safe-area-inset-bottom,0px));width:calc(100vw - 24px);padding:19px 17px 15px}
  .v11-story-narration p{font-size:20px;line-height:1.45;margin:8px 0 13px}
  .v11-story-narration>span{font-size:8px;letter-spacing:.17em}
- .v11-film-controls{gap:9px}
- .v11-film-index{font-size:9px;letter-spacing:.07em}
- .v11-story-narration .v11-film-controls button{padding:8px 10px;font-size:9px}
+ .v11-film-controls{justify-content:flex-end}
+  .v11-story-narration .v11-film-controls button{padding:8px 10px;font-size:9px}
 }
 @media(max-height:620px){
  .v11-story-narration{bottom:62px;padding:15px 24px 10px}
