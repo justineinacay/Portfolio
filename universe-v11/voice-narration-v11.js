@@ -10,7 +10,7 @@
  const DB_NAME='jl-universe-justine-voice-v1',STORE='voice-clips';
  const allowed=new Set(['intro',...(window.JL_V11_STORY?.beats||[]).map(x=>x.id)]);
  let clips=new Map(),urlCache=new Map(),enabled=false,current=null,currentId=null,ready=false;
- let voicePlayer=null,lastPosition=0;
+ let voicePlayer=null,lastPosition=0,manuallyPaused=false;
  const valid=entry=>entry&&typeof entry.mime==='string'&&/^audio\//i.test(entry.mime)&&
   Number.isFinite(Number(entry.duration))&&Number(entry.duration)>=.25&&Number(entry.duration)<60;
  function openDB(){
@@ -74,7 +74,7 @@
   if(voicePlayer){
    voicePlayer.pause();voicePlayer.removeAttribute('src');voicePlayer.load();
   }
-  current=null;currentId=null;
+  current=null;currentId=null;manuallyPaused=false;
   window.JL_V11_SOUND?.setNarrationActive?.(false);
  }
  function play(id){
@@ -105,6 +105,22 @@
   document.dispatchEvent(new CustomEvent('jl:voice-speaking',{detail:{id}}));
   return true;
  }
+ /* Pause and resume the authentic voice in lockstep with the film. */
+ function pause(){
+  manuallyPaused=true;
+  if(voicePlayer&&currentId&&!voicePlayer.paused){
+   lastPosition=voicePlayer.currentTime||0;
+   voicePlayer.pause();
+   window.JL_V11_SOUND?.setNarrationActive?.(false);
+  }
+ }
+ function resume(){
+  manuallyPaused=false;
+  if(!enabled||document.hidden||!voicePlayer||!currentId||voicePlayer.ended)return;
+  const promise=voicePlayer.play();
+  if(promise?.then)promise.then(()=>window.JL_V11_SOUND?.setNarrationActive?.(true))
+   .catch(()=>window.JL_V11_SOUND?.setNarrationActive?.(false));
+ }
  function setEnabled(value){
   enabled=!!value;
   if(!enabled)stop();
@@ -128,16 +144,16 @@
  document.addEventListener('visibilitychange',()=>{
   if(!voicePlayer||!current)return;
   if(document.hidden){lastPosition=voicePlayer.currentTime||0;voicePlayer.pause()}
-  else if(enabled&&!document.body.classList.contains('project-inquiry-open')&&!voicePlayer.ended){
+  else if(enabled&&!manuallyPaused&&!document.body.classList.contains('project-inquiry-open')&&!voicePlayer.ended){
    voicePlayer.currentTime=lastPosition;
-   voicePlayer.play().catch(()=>{});
+   resume();
   }
  });
  document.addEventListener('jl:portrait-started',stop);
  document.addEventListener('jl:portrait-skipped',stop);
  document.addEventListener('jl:story-stopped',stop);
  window.JL_V11_VOICE={
-  ready:refresh(),refresh,play,stop,setEnabled,onPortraitPhase,onChapter,durationFor,
+  ready:refresh(),refresh,play,stop,pause,resume,setEnabled,onPortraitPhase,onChapter,durationFor,
   introDuration:()=>Number(clips.get('intro')?.duration||0),
   available:()=>ready&&clips.size>0,has:id=>clips.has(id),
   state:()=>({loaded:ready,clips:[...clips.keys()],enabled,playing:currentId})
