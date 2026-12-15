@@ -13,7 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./styles.css?v=11">
 <link rel="stylesheet" href="./immersive-v10.css?v=11">
-<link rel="stylesheet" href="./immersive-v11.css?v=11">
+<link rel="stylesheet" href="./immersive-v11.css?v=12">
 <script type="importmap">
 {"imports":{
   "three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
@@ -28,7 +28,6 @@
     <div id="renderer" class="renderer"></div>
     <div class="cosmic-vignette" aria-hidden="true"></div>
     <div class="v11-cosmic-glow" aria-hidden="true"><span></span><span></span></div>
-    <div class="v11-horizon" aria-hidden="true"></div>
     <div id="labels" class="labels" aria-label="Interactive portfolio constellations"></div>
     <div id="loading" class="loading" role="status">
       <span class="loading-star" aria-hidden="true"></span>
@@ -83,11 +82,11 @@
       <label class="setting-check"><input type="checkbox" id="depthToggle" checked> Cinematic depth of field</label>
       <label class="setting-check"><input type="checkbox" id="twinkleToggle" checked> Living starlight and shimmer</label>
       <label class="setting-check"><input type="checkbox" id="v11GalacticCoreToggle" checked> Galactic core and atmospheric light</label>
+      <label class="setting-check"><input type="checkbox" id="v11MeteorToggle" checked> Occasional shooting stars</label>
       <label class="setting-check"><input type="checkbox" id="v11PerformanceToggle"> Performance mode</label>
       <p>Stars breathe continuously, even when you are not moving. Motion preferences and performance limits are respected.</p>
     </section>
     <div id="focusHint" class="focus-hint">EVERY STAR HAS A STORY · SELECT ONE TO EXPLORE</div>
-    <div class="v11-universe-title" aria-hidden="true"><span class="v11-title-star">✧</span><strong>JL UNIVERSE</strong><small>A PORTFOLIO UNIVERSE</small></div>
     <button type="button" id="v11JourneyButton" class="v11-journey"><span class="v11-journey-play" aria-hidden="true">▶</span><span><strong>Begin the Guided Journey</strong><small>A CINEMATIC TOUR OF MY UNIVERSE</small></span></button>
     <div class="bottom-hint" aria-hidden="true">DRAG TO EXPLORE <span>·</span> SCROLL OR PINCH TO ZOOM <span>·</span> SELECT A STAR</div>
     <div class="zoom-controls" aria-label="Camera zoom">
@@ -213,8 +212,8 @@
 <script defer src="../assets/analytics-config.js"></script>
 <script defer src="../assets/portfolio-analytics.js"></script>
 <script defer src="./immersive-v10.js?v=11"></script>
-<script defer src="./immersive-v11.js?v=11"></script>
-<script type="module" src="./app.js?v=11"></script>
+<script defer src="./immersive-v11.js?v=12"></script>
+<script type="module" src="./app.js?v=12"></script>
 <script>
   window.addEventListener('DOMContentLoaded',()=>{
     setTimeout(()=>{
