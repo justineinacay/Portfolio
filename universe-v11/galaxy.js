@@ -189,31 +189,38 @@ function createRing(scene,p,r,color,opacity=0.25,tilt=0){
 /* A real 1,000,000-vertex distant starfield, generated directly in typed arrays.
    No million-object JS list and only one GPU draw call. The shader is deliberately
    lightweight: it is cheaper than the elaborate foreground star material. */
+/* V11.3: one million faint, naturally scattered stars in a real 3D
+   spherical volume. No planar canvas-width / rectangular FOV coordinates.
+   Packed GPU attributes: one draw call, no individual star meshes. */
 function createDeepStarfield(count,aspect,cameraZ,fov){
  const positions=new Float32Array(count*3);
  const colors=new Uint8Array(count*3);
  const luminosity=new Uint8Array(count);
  const seeds=new Uint8Array(count);
- const tan=Math.tan(THREE.MathUtils.degToRad(fov*.5));
  const unit=1/4294967296;
+ const radiusMin3=150*150*150,radiusSpan3=470*470*470-radiusMin3;
  for(let i=0;i<count;i++){
-  let h=(Math.imul(i+1,1664525)+1013904223)>>>0;
-  h^=h<<13;h^=h>>>17;h^=h<<5;
-  const z=-62-(h>>>0)*unit*252;
-  const halfH=tan*(cameraZ-z),halfW=halfH*aspect;
-  h^=h<<13;h^=h>>>17;h^=h<<5;
-  const x=((h>>>0)*unit*2-1)*halfW*1.13;
-  h^=h<<13;h^=h>>>17;h^=h<<5;
-  const y=((h>>>0)*unit*2-1)*halfH*1.14;
-  const j=i*3;positions[j]=x;positions[j+1]=y;positions[j+2]=z;
-  const kind=i%103;
-  if(kind===0){colors[j]=255;colors[j+1]=215;colors[j+2]=171}
-  else if(kind%13===0){colors[j]=178;colors[j+1]=204;colors[j+2]=255}
-  else{colors[j]=213;colors[j+1]=228;colors[j+2]=255}
-  h^=h<<13;h^=h>>>17;h^=h<<5;
-  const q=(h>>>0)*unit;
-  luminosity[i]=q>.9985?105:q>.970?42:q>.84?22:6+Math.floor(q*14);
-  seeds[i]=h>>>24;
+  let h=(Math.imul(i+1,747796405)+2891336453)>>>0;
+  const next=()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return (h>>>0)*unit};
+  // Uniform direction over the ENTIRE sky, rather than a squared FOV plane.
+  const axial=2*next()-1;
+  const angle=next()*Math.PI*2;
+  const around=Math.sqrt(Math.max(0,1-axial*axial));
+  // Volume-uniform radius gives genuine parallax as the camera moves.
+  const distance=Math.cbrt(radiusMin3+next()*radiusSpan3);
+  const j=i*3;
+  positions[j]=Math.cos(angle)*around*distance;
+  positions[j+1]=Math.sin(angle)*around*distance;
+  positions[j+2]=axial*distance;
+  // Desaturated star-temperature variations; no competing constellation glows.
+  const colorKind=next();
+  if(colorKind>.975){colors[j]=235;colors[j+1]=206;colors[j+2]=182}
+  else if(colorKind>.84){colors[j]=168;colors[j+1]=189;colors[j+2]=228}
+  else{colors[j]=190;colors[j+1]=204;colors[j+2]=232}
+  const q=next();
+  // 0.004–0.016 typical opacity; only the rarest approach ~0.08.
+  luminosity[i]=q>.9997?22:q>.988?9:q>.85?5:2+Math.floor(q*2);
+  seeds[i]=Math.floor(next()*255);
  }
  const geometry=new THREE.BufferGeometry();
  geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));
@@ -230,32 +237,31 @@ function createDeepStarfield(count,aspect,cameraZ,fov){
    'vec4 eye=modelViewMatrix*vec4(position,1.);',
    'gl_Position=projectionMatrix*eye;',
    'float depth=max(1.,-eye.z);',
-   'gl_PointSize=clamp((.66+.36*aSeed)*uPixelRatio*clamp(115./depth,.60,1.12),.56*uPixelRatio,1.17*uPixelRatio);',
-   'float pulse=mix(1.,.86+.14*sin(uTime*(.34+1.3*aSeed)+aSeed*23.),uMotion);',
+   'gl_PointSize=clamp((.64+.24*aSeed)*uPixelRatio*clamp(165./depth,.58,1.),.55*uPixelRatio,1.04*uPixelRatio);',
+   'float pulse=mix(1.,.95+.05*sin(uTime*(.27+.72*aSeed)+aSeed*25.),uMotion);',
    'vAlpha=aLum*uGlow*pulse*step(aSeed,uDensity);',
    'vColor=aColor;',
    '}'
-  ].join('\n'),
+  ].join('\\n'),
   fragmentShader:[
    'precision highp float;',
    'varying vec3 vColor;varying float vAlpha;',
    'void main(){',
-   'float radius=length(gl_PointCoord-.5)*2.;',
-   'float core=1.-smoothstep(.42,1.,radius);',
-   'float a=vAlpha*core;',
-   'if(a<.0015)discard;',
-   'gl_FragColor=vec4(vColor,a);',
+   'float r=length(gl_PointCoord-.5)*2.;',
+   'float opacity=vAlpha*(1.-smoothstep(.22,1.,r));',
+   'if(opacity<.001)discard;',
+   'gl_FragColor=vec4(vColor,opacity);',
    '}'
-  ].join('\n'),
+  ].join('\\n'),
   transparent:true,depthWrite:false,depthTest:true,
   blending:THREE.AdditiveBlending,toneMapped:false,
-  uniforms:{uTime:{value:0},uDensity:{value:.73},uPixelRatio:{value:1},
+  uniforms:{uTime:{value:0},uDensity:{value:1},uPixelRatio:{value:1},
    uGlow:{value:1},uMotion:{value:1}}
  });
  const points=new THREE.Points(geometry,material);
  points.frustumCulled=false;
  points.renderOrder=-3;
- return {points,material,count};
+ return {points,material,count,distribution:'spherical-volume'};
 }
 
 /* Occasional moving shooting stars. Each meteor is one lightweight animated
@@ -323,21 +329,23 @@ function createShootingStars(scene,aspect,mobile,cameraZ,fov,glowTexture){
  return {update,hide,count:paths.length};
 }
 
+/* Scattered ambient starlight also uses a spherical shell, avoiding the
+   secondary faint rectangle left by the original camera-plane projection. */
 function generateBackground(n,aspect,cameraZ,fov){
- const points=[],temp=THREE.MathUtils.degToRad(fov*.5),tan=Math.tan(temp);
+ const points=[];
  for(let i=0;i<n;i++){
-  const z=-12-Math.pow(rnd(i*17+7),.76)*165;
-  const h=tan*(cameraZ-z),w=h*aspect;
-  const s=rnd(i*7+17);
-  // Dark voids and stellar density variations without hard rectangular holes.
-  const x=(rnd(i*31+11)*2-1)*w*1.2,y=(rnd(i*13+3)*2-1)*h*1.15;
-  const voidR=Math.hypot(x/(w*.63)-.21,y/(h*.74)+.13);
-  const inVoid=voidR<.48&&rnd(i*47+14)<.62;
-  if(inVoid)continue;
-  const luminous=s>.9991?.95:s>.982?.39:s>.91?.13:.011+rnd(i*23+4)*.026;
-  const size=s>.9991?4.0:s>.982?2.2:1.12;
-  const color=i%29===0?'#ffd8b4':i%13===0?'#9ebeff':'#d9e5ff';
-  points.push({x,y,z,lum:luminous,size,color,bokeh:s>.989?.58:0});
+  const axial=rnd(i*29+7)*2-1,angle=rnd(i*11+17)*Math.PI*2;
+  const radial=Math.sqrt(Math.max(0,1-axial*axial));
+  const radius=55+Math.cbrt(rnd(i*41+8)) * 180;
+  const x=Math.cos(angle)*radial*radius;
+  const y=Math.sin(angle)*radial*radius;
+  const z=axial*radius;
+  const q=rnd(i*7+17);
+  // Dim supporting stars; prominent named stars retain the visual priority.
+  const luminous=q>.9991?.66:q>.982?.22:q>.91?.075:.007+rnd(i*23+4)*.019;
+  const size=q>.9991?2.5:q>.982?1.7:1.0;
+  const color=i%29===0?'#f1d8c9':i%13===0?'#9fb5dd':'#b7c8e5';
+  points.push({x,y,z,lum:luminous,size,color,bokeh:q>.997?.38:0});
  }
  return points;
 }
@@ -638,7 +646,7 @@ export function makeGalaxy({aspect,mobile=false,data,cameraZ=42,fov=45,pixelRati
   shootingStars=!!meteorEnabled;
   millionStarfield.material.uniforms.uDensity.value=density;
   millionStarfield.material.uniforms.uPixelRatio.value=pr;
-  millionStarfield.material.uniforms.uGlow.value=.48+glow*.75;
+  millionStarfield.material.uniforms.uGlow.value=.30+glow*.32;
   millionStarfield.material.uniforms.uMotion.value=twinkle?1:0;
   for(const [id,o] of Object.entries(groups)){
    const primary=['corporate','job','code','creative','civic'].includes(id);
