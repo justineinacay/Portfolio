@@ -14,7 +14,7 @@ The cinematic story now contains complete, first-person English narration from t
 
 ### Record your voice in the browser
 
-1. Open `https://justineinacay.github.io/Portfolio/universe-v11/?voice-studio=1` in Safari or Chrome on an HTTPS connection. This private editing mode stops the 3D rendering loop, which helps microphone quality.
+1. Open `https://justineinacay.github.io/Portfolio/universe-v11/?voice-studio=1` in Safari or Chrome on an HTTPS connection. This on-device recording mode stops the 3D rendering loop, which helps microphone quality. **It is not password-protected**; anyone who knows the URL can open a recorder in their own browser, but cannot access your locally stored clips.
 2. Permit microphone access and record each of the **12 parts** using the script displayed on screen: one short portrait opening and eleven galaxy chapters. The opening line must fit within about 5.6 seconds so it transitions into the three-dimensional story.
 3. Listen to any clip, rerecord it, or delete it. The recordings stay in browser IndexedDB. No microphone audio is transmitted to a server. If the browser storage is cleared or the device changes, local recordings are lost unless you have exported a backup.
 4. Choose **Export voicepack** to download a single `justine-voice.json` containing the 12 encoded audio clips and their actual recorded durations. Review this package before publication. Import the same file to resume on another supported browser/device.
