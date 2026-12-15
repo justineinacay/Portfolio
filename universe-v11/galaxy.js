@@ -306,15 +306,9 @@ function createShootingStars(scene,aspect,mobile,cameraZ,fov,glowTexture){
    ],cameraZ,fov,aspect);
    p.halo.position.copy(head);p.halo.material.opacity=fade*.54;
    p.mat.opacity=fade*.73;
+   const screenScale=2*Math.tan(THREE.MathUtils.degToRad(fov*.5))*(cameraZ-p.z);
    for(let i=0;i<segments;i++){
     const tail0=i/segments,tail1=(i+1)/segments;
-    const a=head.clone().add(new THREE.Vector3(
-     -p.travelU*tail0*22,-p.travelV*tail0*16,0));
-    const b=head.clone().add(new THREE.Vector3(
-     -p.travelU*tail1*22,-p.travelV*tail1*16,0));
-    // Frustum-space travel distances scale with scene dimensions.
-    const screenScale=2*Math.tan(THREE.MathUtils.degToRad(fov*.5))*(cameraZ-p.z);
-    const xScale=screenScale*aspect*.012,yScale=screenScale*.012;
     const j=i*6;
     p.positions[j]=head.x-(p.travelU*tail0*screenScale*aspect*.28);
     p.positions[j+1]=head.y+(p.travelV*tail0*screenScale*.28);
