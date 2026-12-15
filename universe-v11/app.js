@@ -5,7 +5,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { makeGalaxy } from './galaxy.js?v=14';
+import { makeGalaxy } from './galaxy.js?v=15';
 import { buildInterface } from './ui.js?v=15';
 import { createStorySpark } from './story-spark-v11.js?v=1';
 
@@ -282,7 +282,7 @@ function startTour(){
   elapsed+=beat.duration;return part;
  });
  const rail=makeCameraRail(steps);
- storySpark?.show(rail[0].look,'home');
+ storySpark?.show(galaxy.continuum?.guideOrigin?.()||rail[0].look,'home');
  tour={start:performance.now(),duration:elapsed,steps,rail,index:-1,
   velocity:0,previous:camera.position.clone(),previousTime:0};
  controls.enabled=false;
