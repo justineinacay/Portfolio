@@ -70,3 +70,51 @@ body:has(#storyPanel:not([hidden])) .v11-journey{opacity:0!important;pointer-eve
 @media(max-height:600px){
  .v11-reference-dock{bottom:10px}
 }
+
+/* CINEMATIC CHAPTER CONTROLS — small HUD, distinct from galaxy stars. */
+.v11-story-narration .v11-film-progress{
+ display:flex;align-items:center;gap:10px;margin:0 0 11px;
+ pointer-events:none;max-width:100%;min-width:0;
+}
+.v11-story-narration .v11-film-progress span{
+ flex:none;color:rgba(218,225,255,.79);font:600 9px/1.5 "DM Sans",sans-serif;
+ letter-spacing:.055em;white-space:nowrap;font-variant-numeric:tabular-nums;
+}
+.v11-story-narration .v11-film-progress progress{
+ display:block;flex:1 1 auto;width:100%;height:3px;min-width:24px;
+ overflow:hidden;appearance:none;-webkit-appearance:none;border:0;border-radius:99px;
+ background:rgba(194,203,255,.20);color:#ae9aff;
+}
+.v11-film-progress progress::-webkit-progress-bar{background:rgba(194,203,255,.20);border-radius:99px}
+.v11-film-progress progress::-webkit-progress-value{background:linear-gradient(90deg,#5a8fe8,#b7a1ff);border-radius:99px}
+.v11-film-progress progress::-moz-progress-bar{background:#b7a1ff;border-radius:99px}
+.v11-story-narration .v11-film-controls{display:flex;flex-wrap:wrap;gap:6px!important}
+.v11-story-narration .v11-film-controls button{min-height:34px;white-space:nowrap}
+.v11-story-narration .v11-film-controls #skipTour{margin-left:auto!important}
+.v11-story-narration .v11-film-controls button:disabled{
+ opacity:.31;cursor:not-allowed;pointer-events:none;
+}
+.v11-story-narration .v11-film-controls button[aria-pressed="true"]{
+ background:rgba(139,81,245,.31);border-color:rgba(183,160,255,.72);
+}
+body.story-film .v11-reference-dock{right:clamp(12px,3vw,50px);bottom:calc(66px + env(safe-area-inset-bottom,0px))}
+@media(max-width:600px){
+ .v11-story-narration .v11-film-progress{gap:7px;margin-bottom:8px}
+ .v11-story-narration .v11-film-progress span{font-size:8px}
+ .v11-story-narration .v11-film-controls{gap:5px!important}
+ .v11-story-narration .v11-film-controls button{min-height:34px}
+ body.story-film .v11-reference-dock{right:10px;top:80px;bottom:auto;width:min(245px,calc(100vw - 20px))}
+ body.story-film:has(.v11-reference-dock:not([hidden])) .v11-story-narration{
+  bottom:calc(16px + env(safe-area-inset-bottom,0px))!important;
+  max-height:min(46dvh,220px);overflow-y:auto;overscroll-behavior:contain;
+ }
+}
+@media(max-height:540px){
+ body.story-film .v11-reference-dock{top:56px}
+ body.story-film:has(.v11-reference-dock:not([hidden])) .v11-story-narration{
+  max-height:36dvh;
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ .v11-film-progress progress{transition:none!important}
+}
