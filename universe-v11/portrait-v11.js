@@ -129,8 +129,11 @@
   if(continueToGalaxy&&!storyPrestarted)window.JL_V11_STORY_PENDING=true;
   else if(!continueToGalaxy)window.JL_V11_STORY_PENDING=false;
   document.dispatchEvent(new CustomEvent('jl:portrait-finished',{detail:{skipped,continueToGalaxy,storyPrestarted}}));
-  // Restore focus to replay, or to the universe after its automatic introduction.
-  if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});
+  // When the camera story is already running, keep its Skip control
+  // available to keyboard users. Otherwise restore the prior interaction.
+  if(continueToGalaxy&&document.body.classList.contains('story-film'))
+   $('skipTour')?.focus({preventScroll:true});
+  else if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});
   else if(document.activeElement===skipButton)$('mainContent')?.focus({preventScroll:true});
   returnFocus=null;
  }
