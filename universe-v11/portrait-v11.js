@@ -124,6 +124,7 @@
   canvas.style.opacity='1';
   const continueToGalaxy=!skipped&&chainToStory&&!fallingBack;
   const storyPrestarted=storyRequested;
+  if(skipped&&storyPrestarted)document.dispatchEvent(new CustomEvent('jl:portrait-skipped'));
   chainToStory=false;
   if(continueToGalaxy&&!storyPrestarted)window.JL_V11_STORY_PENDING=true;
   else if(!continueToGalaxy)window.JL_V11_STORY_PENDING=false;
