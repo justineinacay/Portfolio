@@ -162,23 +162,63 @@ function updateFly(time){
 function stopTour(returnHome=true){
  if(!tour)return;
  tour=null;ui.setTourState(false);controls.enabled=true;
+ window.JL_V11_SOUND?.onTravel?.(0,false);
  document.body.classList.remove('story-film');
  delete document.body.dataset.storyChapter;
  if(returnHome)flyTo(homePosition,homeTarget,1200);
  document.dispatchEvent(new CustomEvent('jl:story-stopped',{detail:{skipped:returnHome}}));
 }
+/* One spatially and temporally continuous 3D camera rail.
+   A cubic Hermite path is C1-continuous across every scene boundary. */
 function storyShot(beat){
  if(beat.target==='home')return {
-  position:beat.id==='who'?homePosition.clone().add(new THREE.Vector3(.8,.1,-7.5)):homePosition.clone(),
+  position:beat.id==='who'?homePosition.clone().add(new THREE.Vector3(-1.9,1.1,-7.0)):homePosition.clone(),
   look:homeTarget.clone()
  };
  const target=beat.target==='brand'?
   (galaxy.brandStars||[]).find(x=>x.brand.id===beat.brand)?.position||galaxy.groups.corporate?.position:
   galaxy.groups[beat.target]?.position;
  if(!target)return {position:homePosition.clone(),look:homeTarget.clone()};
- const offset=beat.target==='brand'?new THREE.Vector3(mobile?.3:1.95,.35,mobile?11.9:12.9):
-  new THREE.Vector3(mobile?.45:3.05,.75,mobile?13.2:16.5);
+ const angles={
+  experience:[-4.2,2.0,16.8],lessons:[3.5,-1.4,12.6],
+  'turning-point':[-4.7,2.8,15.5],job:[3.0,2.1,13.7],
+  code:[-3.3,-.8,13.3],creative:[4.8,2.1,14.2],
+  civic:[-4.1,1.8,14.6],connected:[5.8,-.8,17.2],
+  visitor:[-3.9,2.1,16.7]
+ };
+ const [x,y,z]=angles[beat.id]||[2.0,.7,15.4];
+ const offset=new THREE.Vector3(mobile?x*.33:x,mobile?y*.66:y,mobile?z*.84:z);
  return {position:target.clone().add(offset),look:target.clone()};
+}
+function tangent(nodes,index,field){
+ const prev=nodes[Math.max(0,index-1)],next=nodes[Math.min(nodes.length-1,index+1)];
+ const seconds=Math.max(.001,(next.time-prev.time)*.001);
+ return next[field].clone().sub(prev[field]).divideScalar(seconds);
+}
+function makeCameraRail(steps){
+ const nodes=[{time:0,position:camera.position.clone(),look:controls.target.clone()}];
+ for(const beat of steps)nodes.push({time:beat.end,...storyShot(beat)});
+ for(let i=0;i<nodes.length;i++){
+  nodes[i].velocity=tangent(nodes,i,'position');
+  nodes[i].lookVelocity=tangent(nodes,i,'look');
+ }
+ return nodes;
+}
+function interpolateRail(nodes,index,elapsed,outPosition,outLook){
+ const a=nodes[index],b=nodes[index+1],span=Math.max(1,b.time-a.time);
+ const u=clamp((elapsed-a.time)/span,0,1),u2=u*u,u3=u2*u;
+ const h00=2*u3-3*u2+1,h10=u3-2*u2+u,h01=-2*u3+3*u2,h11=u3-u2;
+ const sec=span*.001;
+ function sample(field,slope,out){
+  const p=a[field],q=b[field],v=a[slope],w=b[slope];
+  out.set(
+   p.x*h00+v.x*sec*h10+q.x*h01+w.x*sec*h11,
+   p.y*h00+v.y*sec*h10+q.y*h01+w.y*sec*h11,
+   p.z*h00+v.z*sec*h10+q.z*h01+w.z*sec*h11
+  );
+ }
+ sample('position','velocity',outPosition);
+ sample('look','lookVelocity',outLook);
 }
 function startTour(){
  if(!galaxy||!loaded){window.JL_V11_STORY_PENDING=true;return}
@@ -190,9 +230,9 @@ function startTour(){
   const part={...beat,index,start:elapsed,end:elapsed+beat.duration};
   elapsed+=beat.duration;return part;
  });
- tour={start:performance.now(),duration:elapsed,steps,index:-1,
-  fromPosition:camera.position.clone(),fromTarget:controls.target.clone(),
-  toPosition:homePosition.clone(),toTarget:homeTarget.clone()};
+ const rail=makeCameraRail(steps);
+ tour={start:performance.now(),duration:elapsed,steps,rail,index:-1,
+  velocity:0,previous:camera.position.clone(),previousTime:0};
  controls.enabled=false;
  ui.setTourState(true,storyBeats[0].text,storyBeats[0].section);
  document.body.classList.add('story-film');
@@ -212,25 +252,34 @@ function updateTour(time){
  if(index<0)index=tour.steps.length-1;
  const beat=tour.steps[index];
  if(index!==tour.index){
-  tour.index=index;tour.fromPosition.copy(camera.position);tour.fromTarget.copy(controls.target);
-  const shot=storyShot(beat);tour.toPosition.copy(shot.position);tour.toTarget.copy(shot.look);
+  tour.index=index;
   ui.setTourBeat(beat.text,beat.section);
   window.JL_V11_SOUND?.onChapter?.(beat,index);
   document.body.dataset.storyChapter=beat.target;
   const subtitle=$('narrationLine');
   if(subtitle&&!reduceMotion.matches&&typeof subtitle.animate==='function'){
-   subtitle.animate([{opacity:.10,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)'}],
-    {duration:480,easing:'cubic-bezier(.22,1,.36,1)'});
+   subtitle.animate([{opacity:.10,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],
+    {duration:600,easing:'cubic-bezier(.22,1,.36,1)'});
   }
  }
- const local=clamp(elapsed-beat.start,0,beat.duration);
- const blend=reduceMotion.matches?1:ease(clamp(local/Math.min(2500,beat.duration*.58),0,1));
- camera.position.lerpVectors(tour.fromPosition,tour.toPosition,blend);
- controls.target.lerpVectors(tour.fromTarget,tour.toTarget,blend);
+ // No scene-specific ease-to-stop. Adjacent sections share the same rail
+ // derivative, so both camera position and viewing direction keep moving.
+ if(reduceMotion.matches){
+  camera.position.copy(tour.rail[index+1].position);
+  controls.target.copy(tour.rail[index+1].look);
+ }else interpolateRail(tour.rail,index,elapsed,camera.position,controls.target);
  camera.lookAt(controls.target);
+ const dt=(elapsed-tour.previousTime)*.001;
+ if(dt>.003){
+  const instantaneous=camera.position.distanceTo(tour.previous)/dt;
+  tour.velocity=lerp(tour.velocity,clamp(instantaneous,0,27),.10);
+  tour.previous.copy(camera.position);tour.previousTime=elapsed;
+  window.JL_V11_SOUND?.onTravel?.(tour.velocity,true);
+ }
  if(elapsed>=tour.duration){
   stopTour(false);
-  ui.status('The story has ended. Explore the constellations and discover more.');
+  document.dispatchEvent(new CustomEvent('jl:story-completed'));
+  ui.status('The story has ended. The universe is yours to explore.');
  }
 }
 function configureRenderer(){
