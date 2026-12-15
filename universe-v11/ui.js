@@ -86,11 +86,7 @@ export function buildInterface(data,callbacks){
  }
  /* Atlas readability: reserve the main interface's space and prevent
     constellation titles from writing across each other while the camera moves. */
- let lastAnchorCollision=0;
  function resolveAnchorLabels(anchors,width,height){
-  const now=performance.now();
-  if(now-lastAnchorCollision<85)return anchors;
-  lastAnchorCollision=now;
   const bounds=$('labels')?.getBoundingClientRect();
   if(!bounds)return anchors;
   const occupied=[];
