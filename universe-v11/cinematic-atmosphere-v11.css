@@ -5,22 +5,24 @@
  mix-blend-mode:screen;opacity:.48;transform:translateZ(0);
  --film-hue:127,111,211;
  background:
-  radial-gradient(ellipse 18% 35% at 34% 39%,rgba(90,95,225,.11),transparent 80%),
-  radial-gradient(ellipse 29% 21% at 67% 57%,rgba(var(--film-hue),.12),transparent 86%),
-  radial-gradient(ellipse 18% 12% at 50% 52%,rgba(243,183,179,.10),transparent 90%);
+  radial-gradient(ellipse 27% 44% at 25% 39%,rgba(64,78,232,.19),transparent 81%),
+  radial-gradient(ellipse 37% 28% at 72% 58%,rgba(99,52,207,.20),transparent 86%),
+  radial-gradient(ellipse 30% 20% at 67% 57%,rgba(var(--film-hue),.11),transparent 86%),
+  radial-gradient(ellipse 27% 12% at 46% 84%,rgba(74,106,229,.15),transparent 90%),
+  radial-gradient(ellipse 14% 10% at 50% 52%,rgba(220,191,252,.07),transparent 90%);
  transition:opacity 1.8s cubic-bezier(.22,1,.36,1);
 }
 .v11-cinematic-aura::before{
  content:"";position:absolute;left:50%;top:52%;
  width:min(92vw,1150px);height:min(55vh,540px);border-radius:50%;
  transform:translate(-50%,-50%) rotate(-23deg);
- background:radial-gradient(ellipse 62% 16% at 50% 50%,rgba(202,165,255,.12),rgba(102,83,216,.065) 40%,transparent 87%);
+ background:radial-gradient(ellipse 62% 16% at 50% 50%,rgba(159,111,251,.22),rgba(70,67,207,.11) 40%,transparent 87%);
  filter:blur(28px);opacity:.62;animation:v11-cinematic-cloud 30s ease-in-out infinite alternate;
 }
 .v11-cinematic-aura::after{
  content:"";position:absolute;left:52%;top:50%;width:min(52vw,650px);height:min(40vh,320px);
  border-radius:50%;transform:translate(-50%,-50%) rotate(19deg);
- background:radial-gradient(ellipse at center,rgba(236,220,255,.055),rgba(89,122,233,.10) 33%,transparent 75%);
+ background:radial-gradient(ellipse at center,rgba(189,176,255,.09),rgba(67,107,238,.19) 33%,transparent 75%);
  filter:blur(24px);animation:v11-cinematic-breath 13s ease-in-out infinite;
 }
 body.story-film .v11-cinematic-aura{opacity:.76}
@@ -38,7 +40,7 @@ body.portrait-playing .v11-cinematic-aura{opacity:.88}
 body.story-film .cosmic-vignette{background:radial-gradient(ellipse 85% 70% at 50% 45%,transparent 28%,rgba(0,0,7,.25) 72%,rgba(0,0,5,.58) 100%)!important}
 .v11-portrait-ambient::after{
  content:"";position:absolute;inset:0;pointer-events:none;
- background:radial-gradient(ellipse 45% 47% at 50% 48%,rgba(123,116,235,.09),transparent 72%);
+ background:radial-gradient(ellipse 45% 47% at 50% 48%,rgba(104,86,231,.16),transparent 72%);
  animation:v11-cinematic-breath 12s ease-in-out infinite;
 }
 .atmos-panel .soundtrack-tip{font-size:10px;line-height:1.6;color:#879bc7;margin-top:-7px;margin-bottom:11px}
