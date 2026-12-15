@@ -258,3 +258,19 @@ body{background:#010208}
  opacity:.46;
  background:radial-gradient(ellipse 32% 24% at 51% 52%,rgba(246,182,156,.09),rgba(123,92,196,.05) 33%,transparent 82%);
 }
+
+/* V11.6 — a single astronomical night sky across portrait and exploration.
+   Camera travel reveals different real stars, not a changing image backdrop. */
+:root{--jl-space-background:#010207}
+html,body,#shell,.shell,.space,.renderer{
+ background-color:var(--jl-space-background)!important;
+}
+.shell{background:var(--jl-space-background)!important}
+.cosmic-vignette{
+ background:radial-gradient(ellipse at 50% 50%,transparent 26%,rgba(0,1,8,.06) 68%,rgba(0,0,4,.31) 100%)!important;
+}
+.v11-cosmic-glow{
+ opacity:.16!important;
+ background:radial-gradient(ellipse 26% 20% at 50% 52%,rgba(153,140,235,.055),transparent 80%)!important;
+}
+.v11-horizon{display:none!important}
