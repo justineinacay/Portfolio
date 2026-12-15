@@ -7,7 +7,7 @@
  const $=id=>document.getElementById(id);
  const root=$('v11PortraitIntro'),canvas=$('v11PortraitCanvas');
  const skipButton=$('v11PortraitSkip'),replayButton=$('v11PortraitReplay');
- const photo=$('v11PortraitPhoto'),indicator=$('v11PortraitProgress');
+ const indicator=$('v11PortraitProgress');
  if(!root||!canvas||!skipButton||!replayButton)return;
  const source=window.JL_PORTRAIT_POINTS;
  const hasPortrait=!!source&&source.length===24000;
@@ -36,14 +36,14 @@
   canvas.style.width=w+'px';canvas.style.height=h+'px';
   if(ctx)ctx.setTransform(dpr,0,0,dpr,0,0);
   if(!hasPortrait||!ctx)return;
-  const count=w<740?4000:8000,step=count===4000?2:1;
+  const count=w<760?4000:8000,step=count===4000?2:1;
   const x=new Float32Array(count),y=new Float32Array(count),
    sx=new Float32Array(count),sy=new Float32Array(count),
    ex=new Float32Array(count),ey=new Float32Array(count),
    brightness=new Float32Array(count),delay=new Float32Array(count),
    size=new Float32Array(count),colors=new Uint8Array(count);
-  const scale=Math.min((w<740?.86:.61)*w/360,(w<740?.55:.70)*h/405,2.35);
-  const cx=w*.5,cy=h*(w<740?.415:.46);
+  const scale=Math.min((w<760?.86:.61)*w/360,(w<760?.55:.70)*h/405,2.35);
+  const cx=w*.5,cy=h*(w<760?.415:.46);
   const edge=Math.min(w,h);
   for(let i=0;i<count;i++){
    const k=i*step,px=source[k*3],py=source[k*3+1];
@@ -57,26 +57,29 @@
    ey[i]=y[i]+(y[i]-cy)*(.20+r*.76)+Math.sin(angle)*edge*(.19+a*.47);
    brightness[i]=.23+Math.pow(lum,.69)*.71;
    delay[i]=hash(i*29+6);
-   size[i]=(w<740?.9:1.05)+hash(i*7+3)*.84+(lum>.86?.32:0);
+   size[i]=(w<760?.9:1.05)+hash(i*7+3)*.84+(lum>.86?.32:0);
    colors[i]=lum>.78?0:i%19===0?4:i%13===0?2:i%4===0?3:1;
   }
-  model={count,x,y,sx,sy,ex,ey,brightness,delay,size,colors,scale,cx,cy};
+  model={count,x,y,sx,sy,ex,ey,brightness,delay,size,colors,scale,cx,cy,targets:null};
  }
  function paint(ms){
   if(!ctx)return;
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
   const quick=reduced.matches;
-  if(!model){
-   photo.style.opacity=quick?'0.7':String(.45*clamp((ms-600)/1500,0,1));
-   return;
-  }
+  if(!model)return;
   const {count,x,y,sx,sy,ex,ey,brightness,delay,size,colors}=model;
-  const depart=quick?0:ease(clamp((ms-5350)/1850,0,1));
+  const depart=quick?0:ease(clamp((ms-5300)/2000,0,1));
+  if(depart>0&&!model.targets)model.targets=window.JL_V11_CONTINUUM?.projectedTargets?.()||null;
+  window.JL_V11_CONTINUUM?.setProgress?.(depart);
+  root.style.setProperty('--veil',String(clamp(1-depart*.97,.03,1)));
+  const projected=model.targets;
   const emerging=quick?1:clamp((ms-200)/650,0,1);
   for(let i=0;i<count;i++){
    const arrival=quick?1:ease(clamp((ms-250-delay[i]*950)/2650,0,1));
-   const px=sx[i]+(x[i]-sx[i])*arrival+(ex[i]-x[i])*depart;
-   const py=sy[i]+(y[i]-sy[i])*arrival+(ey[i]-y[i])*depart;
+   const endX=projected&&i*2+1<projected.length?projected[i*2]:ex[i];
+   const endY=projected&&i*2+1<projected.length?projected[i*2+1]:ey[i];
+   const px=sx[i]+(x[i]-sx[i])*arrival+(endX-x[i])*depart;
+   const py=sy[i]+(y[i]-sy[i])*arrival+(endY-y[i])*depart;
    const alpha=emerging*(.12+.88*arrival)*brightness[i]*(1-depart*.88);
    if(alpha<.012)continue;
    ctx.fillStyle=rgb[colors[i]];
@@ -91,10 +94,6 @@
    }
   }
   ctx.globalAlpha=1;
-  // Original studio photo adds only subtle tonal definition at peak assembly.
-  const appearance=quick?1:ease(clamp((ms-3200)/850,0,1));
-  const disappearance=quick?1:1-ease(clamp((ms-5600)/1050,0,1));
-  photo.style.opacity=String(.18*appearance*disappearance);
  }
  function finish(skipped=false){
   if(!playing)return;
@@ -104,7 +103,8 @@
   document.body.classList.remove('portrait-playing');
   const shell=$('shell');if(shell)shell.inert=formerInert;
   if(ctx)ctx.clearRect(0,0,w,h);
-  photo.style.opacity='0';
+  window.JL_V11_CONTINUUM?.setProgress?.(1);
+  root.style.setProperty('--veil','1');
   indicator.style.width='0';
   const continueToGalaxy=!skipped&&chainToStory;
   chainToStory=false;
@@ -131,13 +131,14 @@
    const portraitCopy=window.JL_V11_STORY?.portrait;
    const line=phase==='release'?portraitCopy?.release:phase==='formed'?portraitCopy?.formed:portraitCopy?.beginning;
    if(line)$('v11PortraitDescription').textContent=line;
+   window.JL_V11_SOUND?.onPortraitPhase?.(phase);
   }
   paint(elapsed);
   if(elapsed>=total){finish(false);return}
   raf=requestAnimationFrame(tick);
  }
  function start(explicit=false,chain=true){
-  if(!ctx&&!photo||playing)return;
+  if(!ctx||playing)return;
   if(!explicit&&(!force&&(bypass||reduced.matches)))return;
   if(!explicit&&!force){
    try{if(sessionStorage.getItem(store)==='yes')return}catch(_){}
@@ -152,6 +153,9 @@
   $('shell').inert=true;
   createModel();
   elapsed=0;lastTime=0;root.style.opacity='1';
+  root.style.setProperty('--veil','1');
+  window.JL_V11_CONTINUUM?.setProgress?.(0);
+  window.JL_V11_SOUND?.onPortraitPhase?.('assembling');
   root.hidden=false;root.dataset.phase='assembling';
   document.body.classList.add('portrait-playing');
   playing=true;skipButton.focus({preventScroll:true});
