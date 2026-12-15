@@ -2,10 +2,11 @@
    above the 3D stars, never a replacement image or duplicated renderer. */
 .v11-cinematic-aura{
  position:absolute;inset:-7%;z-index:2;pointer-events:none;overflow:hidden;
- mix-blend-mode:screen;opacity:.52;transform:translateZ(0);
+ mix-blend-mode:screen;opacity:.48;transform:translateZ(0);
+ --film-hue:127,111,211;
  background:
   radial-gradient(ellipse 18% 35% at 34% 39%,rgba(90,95,225,.11),transparent 80%),
-  radial-gradient(ellipse 26% 22% at 67% 57%,rgba(125,52,173,.14),transparent 85%),
+  radial-gradient(ellipse 29% 21% at 67% 57%,rgba(var(--film-hue),.12),transparent 86%),
   radial-gradient(ellipse 18% 12% at 50% 52%,rgba(243,183,179,.10),transparent 90%);
  transition:opacity 1.8s cubic-bezier(.22,1,.36,1);
 }
@@ -22,7 +23,17 @@
  background:radial-gradient(ellipse at center,rgba(236,220,255,.055),rgba(89,122,233,.10) 33%,transparent 75%);
  filter:blur(24px);animation:v11-cinematic-breath 13s ease-in-out infinite;
 }
-body.story-film .v11-cinematic-aura,.shell:has(.story-film) .v11-cinematic-aura{opacity:.95}
+body.story-film .v11-cinematic-aura{opacity:.76}
+body.story-film[data-story-chapter="corporate"] .v11-cinematic-aura,
+body.story-film[data-story-chapter="brand"] .v11-cinematic-aura{--film-hue:148,176,233}
+body.story-film[data-story-chapter="job"] .v11-cinematic-aura{--film-hue:36,116,237}
+body.story-film[data-story-chapter="code"] .v11-cinematic-aura{--film-hue:16,173,137}
+body.story-film[data-story-chapter="creative"] .v11-cinematic-aura{--film-hue:255,196,0}
+body.story-film[data-story-chapter="civic"] .v11-cinematic-aura{--film-hue:206,17,38}
+body.story-film[data-story-chapter="orbit"] .v11-cinematic-aura{--film-hue:139,81,245}
+body.story-film[data-story-beat="turning-point"] .v11-cinematic-aura,
+body.story-film[data-story-beat="connected"] .v11-cinematic-aura,
+body.story-film[data-story-beat="finale"] .v11-cinematic-aura{opacity:.94}
 body.portrait-playing .v11-cinematic-aura{opacity:.88}
 body.story-film .cosmic-vignette{background:radial-gradient(ellipse 85% 70% at 50% 45%,transparent 28%,rgba(0,0,7,.25) 72%,rgba(0,0,5,.58) 100%)!important}
 .v11-portrait-ambient::after{
@@ -48,3 +59,23 @@ body.story-film .cosmic-vignette{background:radial-gradient(ellipse 85% 70% at 5
  .v11-cinematic-aura{transition:none}
 }
 .shell.v11-performance .v11-cinematic-aura::before,.shell.v11-performance .v11-cinematic-aura::after{animation:none}
+
+/* Keep the optical atmosphere subtle. Automatic GPU quality reduction
+   also removes composited cloud animations on devices under sustained load. */
+body[data-stellar-quality="1"] .v11-cinematic-aura::before,
+body[data-stellar-quality="1"] .v11-cinematic-aura::after,
+body[data-stellar-quality="2"] .v11-cinematic-aura::before,
+body[data-stellar-quality="2"] .v11-cinematic-aura::after,
+body.story-paused .v11-cinematic-aura::before,
+body.story-paused .v11-cinematic-aura::after{animation-play-state:paused}
+body[data-stellar-quality="2"] .v11-cinematic-aura::before,
+body[data-stellar-quality="2"] .v11-cinematic-aura::after{display:none}
+body[data-stellar-quality="2"] .v11-cinematic-aura{mix-blend-mode:normal;opacity:.30}
+@media(max-width:760px){
+ body.story-film[data-story-beat="turning-point"] .v11-cinematic-aura,
+ body.story-film[data-story-beat="connected"] .v11-cinematic-aura,
+ body.story-film[data-story-beat="finale"] .v11-cinematic-aura{opacity:.68}
+}
+@media(prefers-reduced-motion:reduce){
+ .v11-cinematic-aura{transition:none!important}
+}
