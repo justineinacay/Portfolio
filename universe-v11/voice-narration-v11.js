@@ -5,7 +5,7 @@
    data or silently publish a person's voice. */
 (()=>{
  'use strict';
- const PACK_URL='./narration/justine-voice.json?v=2';
+ const PACK_URL='./narration/justine-voice.json?v=3';
  const studioPreview=new URLSearchParams(location.search).has('voice-studio');
  const DB_NAME='jl-universe-justine-voice-v1',STORE='voice-clips';
  const allowed=new Set(['intro',...(window.JL_V11_STORY?.beats||[]).map(x=>x.id)]);
