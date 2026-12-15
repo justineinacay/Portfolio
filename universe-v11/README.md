@@ -6,6 +6,27 @@ https://justineinacay.github.io/Portfolio/universe-v11/
 
 Previous versions remain untouched at `../universe-v10/` and `../universe-v9/`.
 
+## Continuous narrative and in-universe awareness (V11.8)
+
+### What was learned from the 67-second visual reference
+
+The submitted recording shows a luminous seed resolving into a particle portrait (approximately 0–9 seconds), a brain-shaped visual metaphor forming from those particles (about 12–19 seconds), and then a transition into a constellation network (roughly 21–50 seconds). A single cinematic visual language carries camera movements, short captions, spatial constellations, and an invitation to interact at the end (roughly 51–67 seconds). **The uploaded .mov contains only an H.264 video stream and no audio stream**; claims about its audio playback cannot be verified from that file.
+
+JL Universe keeps its own subject and meaning: a photographic-point-cloud star portrait of Justine; a career-shaped universe; Job, Code, Creative and Civic Collectives; Orbit as the central connector; and a visitor invited into the same portfolio space. The reference was used to critique continuity, not to copy its graphic identity or content.
+
+### What has now changed in the implementation
+
+- **Continuous 3D camera rail**: `app.js` now uses time-aware, cubic-Hermite interpolation for both camera position and camera target. Each destination shares a first derivative (velocity) with its neighbors, avoiding ease-to-zero at every chapter. Authored offsets give different side, height and depth perspectives around the same actual stars. The opening and finale remain within the same Three.js scene; no HTML-page cuts are made.
+- **Sound follows motion**: `cinema-audio-v11.js` adds a low-volume filtered-noise travel layer tied to real camera velocity in addition to the existing formation, dispersal and chapter chimes. It is synthesized locally and entirely opt-in. Browser user-gesture and mute restrictions continue to apply.
+- **Location-aware presentation**: A quiet “YOU ARE IN JL UNIVERSE” indicator displays the currently watched constellation, brand, project or wide-space overview. This state derives from the real film beat, selected portfolio star and camera target—not inferred user location, invented data, or a fictional AI service.
+- **Contextual on-page guide**: “Where am I?”, “Tell me about this constellation” and “Where can I go next?” use the current real scene context and the existing authored career/project catalogue. The guide remains a deterministic, portfolio-grounded interface; it is **not a live LLM or spoken AI agent**.
+- **An ending that stays inside the galaxy**: The conclusion leaves the visitor at the wide-universe camera view, then reveals the on-page question input. There is no redirect, progress bar, hard reset or new page to discover the next story.
+- **Previous commitments preserved**: Original portrait-to-3D point identities, 1-million-star desktop dataset, reduced clutter and consistent deep-space background, optional sound, accessible Skip and Replay, and the four official Collectives colors.
+
+### Quality checks
+
+The 11-beat camera path was simulated at 20-ms intervals and completed all destinations. Boundary speeds remained nonzero and close on either side of every internal chapter transition. The journey returned to the intended wide-universe home shot; the existing on-page guide was tested with region-aware questions and the audio API tested with a mocked Web Audio environment. Source syntax was validated. These tests do **not** replace a visual/frame-rate check in an actual browser and do not demonstrate that a sound can start without an explicit browser gesture.
+
 ## The opening portrait has been restored
 
 The opening sequence in V11 uses the **original approved Justine studio-photo point cloud from V6**, not a synthetic replacement face. It reads `../universe-v6/portrait-data.js` (8,000 points). **No photograph or background bitmap is rendered in the portrait sequence.** Only the original particle coordinates define Justine's face.
