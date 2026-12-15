@@ -14,8 +14,8 @@
 <link rel="stylesheet" href="./styles.css?v=11">
 <link rel="stylesheet" href="./immersive-v10.css?v=11">
 <link rel="stylesheet" href="./immersive-v11.css?v=15">
-<link rel="stylesheet" href="./portrait-v11.css?v=3">
-<link rel="stylesheet" href="./story-v11.css?v=1">
+<link rel="stylesheet" href="./portrait-v11.css?v=4">
+<link rel="stylesheet" href="./story-v11.css?v=2">
 <script type="importmap">
 {"imports":{
   "three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
@@ -125,9 +125,7 @@
     <span id="narrationChapter">MY STORY</span>
     <p id="narrationLine"></p>
     <div class="v11-film-controls">
-      <span class="v11-film-index" id="v11FilmIndex">01 / 11</span>
-      <div class="v11-film-track" role="progressbar" id="v11FilmProgress" aria-label="Story playback progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="v11FilmFill"></span></div>
-      <button type="button" id="skipTour" aria-label="Skip the rest of the story and enter the universe">Skip to universe</button>
+      <button type="button" id="skipTour" aria-label="Skip the story and enter the interactive universe">Explore the universe</button>
     </div>
   </div>
 
@@ -218,20 +216,19 @@
 <section id="v11PortraitIntro" class="v11-portrait-intro" role="dialog" aria-modal="true" aria-labelledby="v11PortraitTitle" aria-describedby="v11PortraitDescription" hidden>
   <div class="v11-portrait-ambient" aria-hidden="true"></div>
   <canvas id="v11PortraitCanvas" aria-hidden="true"></canvas>
-  <div class="v11-portrait-heading"><span>THE PERSON BEHIND THE UNIVERSE</span><h2 id="v11PortraitTitle">Justine Luis Inacay</h2><p id="v11PortraitDescription">Before the universe, there was a person.</p></div>
+  <div class="v11-portrait-heading"><span>THE PERSON BEHIND THE UNIVERSE</span><h2 id="v11PortraitTitle">I am Justine Inacay.</h2><p id="v11PortraitDescription">Before the universe, there was a question.</p></div>
   <div class="v11-portrait-top-controls"><button id="v11PortraitSound" class="v11-portrait-sound" type="button" aria-pressed="false">Enable cinematic sound</button><button id="v11PortraitSkip" class="v11-portrait-skip" type="button">Skip to universe</button></div>
-  <div class="v11-portrait-progress" aria-hidden="true"><span id="v11PortraitProgress"></span></div>
 </section>
 <script src="./content.js?v=11"></script>
 <script defer src="../assets/analytics-config.js"></script>
 <script defer src="../assets/portfolio-analytics.js"></script>
 <script defer src="./immersive-v10.js?v=11"></script>
 <script defer src="./immersive-v11.js?v=13"></script>
-<script defer src="./story-v11.js?v=1"></script>
+<script defer src="./story-v11.js?v=2"></script>
 <script defer src="../universe-v6/portrait-data.js?v=7"></script>
 <script defer src="./cinema-audio-v11.js?v=1"></script>
-<script defer src="./portrait-v11.js?v=6"></script>
-<script type="module" src="./app.js?v=17"></script>
+<script defer src="./portrait-v11.js?v=7"></script>
+<script type="module" src="./app.js?v=18"></script>
 <script>
   window.addEventListener('DOMContentLoaded',()=>{
     setTimeout(()=>{
