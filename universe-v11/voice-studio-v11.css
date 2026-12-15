@@ -112,3 +112,34 @@
 @media(prefers-reduced-motion:reduce){
  .voice-studio-row-actions button,.voice-studio-footer-actions button{transition:none}
 }
+
+
+/* Explicit per-clip handoff to Adobe Podcast; no third-party uploads happen here. */
+.voice-studio-enhance{
+ margin:0 clamp(18px,3vw,34px) 16px;
+ border:1px solid rgba(169,188,242,.27);border-radius:12px;
+ background:linear-gradient(108deg,rgba(91,77,173,.17),rgba(28,56,122,.12));
+ padding:13px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;
+ flex-shrink:0;
+}
+.voice-studio-enhance>div:first-child{min-width:min(280px,100%);flex:1}
+.voice-studio-enhance strong{display:block;font:700 12px/1.4 "Manrope",sans-serif;color:#e8ebff}
+.voice-studio-enhance small{display:block;margin-top:4px;font-size:10px;line-height:1.55;color:#b5c2df}
+.voice-studio-enhance-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.voice-studio-enhance-actions button,.voice-studio-enhance-actions a,
+.voice-studio-row-actions .voice-studio-import-audio{
+ display:inline-flex;align-items:center;justify-content:center;
+ padding:8px 11px;min-height:36px;border-radius:9px;
+ border:1px solid rgba(173,195,246,.33);color:#e7edff;
+ font:600 10px/1.35 "DM Sans",sans-serif;background:rgba(47,50,117,.37);cursor:pointer;
+}
+.voice-studio-enhance-actions a{background:rgba(86,82,179,.44)}
+.voice-studio-enhance-actions button:hover,.voice-studio-enhance-actions a:hover,
+.voice-studio-row-actions .voice-studio-import-audio:hover{background:rgba(93,91,177,.49)}
+.voice-studio-row-actions .voice-studio-import-audio:focus-within{outline:2px solid #b9b0ff;outline-offset:3px}
+.voice-studio-row-actions .voice-studio-import-audio input{display:none}
+@media(max-width:720px){
+ .voice-studio-enhance{margin:0 17px 9px;padding:11px 13px;gap:10px}
+ .voice-studio-enhance-actions{width:100%}
+ .voice-studio-enhance-actions button,.voice-studio-enhance-actions a{flex:1;white-space:nowrap}
+}
