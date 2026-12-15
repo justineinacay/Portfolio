@@ -252,6 +252,7 @@ function toggleFilmPause(){
   tour.pauseAt=now;
   window.JL_V11_SOUND?.onTravel?.(0,false);
  }
+ window.JL_MIX.pause(!!tour.pauseAt);
  document.body.classList.toggle('story-paused',!!tour.pauseAt);
  paintFilmControls(clamp((tour.pauseAt||now)-tour.start,0,tour.duration),true);
 }
@@ -346,7 +347,7 @@ function startTour(){
  let elapsed=0;
  const steps=storyBeats.map((beat,index)=>{
   // Slow visual pacing with adequate time to read the on-screen story.
-  const duration=Math.max(beat.duration*1.70,2500+beat.text.split(/\s+/).length*330);
+  const duration=Math.max(window.JL_MIX.duration(beat.id),2500+beat.text.split(/\s+/).length*330);
   const part={...beat,index,duration,start:elapsed,end:elapsed+duration};
   elapsed+=duration;return part;
  });
@@ -376,6 +377,7 @@ function updateTour(time){
  const beat=tour.steps[index];
  if(index!==tour.index){
   tour.index=index;
+  window.JL_MIX.cue(beat.id);
   ui.setTourBeat(beat.text,beat.section);
   window.JL_V11_SOUND?.onChapter?.(beat,index);
   document.body.dataset.storyChapter=beat.target;
@@ -737,3 +739,4 @@ function start(){
  ui.status('The JL Universe 3D scene is initializing.');
 }
 start();
+
