@@ -210,6 +210,7 @@ function updateFly(time){
 }
 function stopTour(returnHome=true){
  if(!tour)return;
+ window.JL_V11_VOICE?.stop?.();
  tour=null;ui.setTourState(false);controls.enabled=true;
  storySpark?.hide();
  window.JL_V11_SOUND?.onTravel?.(0,false);
@@ -278,8 +279,9 @@ function startTour(){
  ui.closeStory(false);clearFlight();
  let elapsed=0;
  const steps=storyBeats.map((beat,index)=>{
-  const part={...beat,index,start:elapsed,end:elapsed+beat.duration};
-  elapsed+=beat.duration;return part;
+  const duration=window.JL_V11_VOICE?.durationFor?.(beat.id,beat.duration)||beat.duration;
+  const part={...beat,index,duration,start:elapsed,end:elapsed+duration};
+  elapsed+=duration;return part;
  });
  const rail=makeCameraRail(steps);
  storySpark?.show(galaxy.continuum?.guideOrigin?.()||rail[0].look,'home');
@@ -307,6 +309,7 @@ function updateTour(time){
   tour.index=index;
   ui.setTourBeat(beat.text,beat.section);
   window.JL_V11_SOUND?.onChapter?.(beat,index);
+  window.JL_V11_VOICE?.onChapter?.(beat,index);
   document.body.dataset.storyChapter=beat.target;
   const subtitle=$('narrationLine');
   if(subtitle&&!reduceMotion.matches&&typeof subtitle.animate==='function'){
