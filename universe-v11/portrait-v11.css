@@ -28,7 +28,7 @@
  font:400 clamp(30px,4vw,56px)/1.15 Georgia,serif;letter-spacing:.015em;
  text-shadow:0 2px 17px #01020d,0 0 35px rgba(158,153,255,.29)
 }
-.v11-portrait-heading p{margin:0;color:#aebddf;font:500 12px/1.6 "DM Sans",sans-serif;letter-spacing:.03em}
+.v11-portrait-heading p{margin:9px auto 0;max-width:560px;color:#c1cae7;font:400 clamp(14px,1.45vw,17px)/1.55 "DM Sans",sans-serif;letter-spacing:.005em;text-shadow:0 2px 22px rgba(0,0,0,.8)}
 .v11-portrait-skip{
  position:absolute;z-index:5;right:max(26px,env(safe-area-inset-right));top:max(24px,env(safe-area-inset-top));
  padding:9px 15px;border:1px solid rgba(169,187,237,.30);
@@ -39,11 +39,6 @@
 .v11-portrait-skip:hover,.v11-portrait-skip:focus-visible{
  color:#fff;border-color:rgba(215,225,255,.7);background:rgba(53,65,120,.44)
 }
-.v11-portrait-progress{
- position:absolute;z-index:5;bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
- width:min(190px,48vw);height:2px;border-radius:2px;background:rgba(174,181,231,.20);overflow:hidden;
-}
-.v11-portrait-progress>span{display:block;height:100%;width:0;background:linear-gradient(90deg,#566bce,#b5a1ff,#fcf4ff);box-shadow:0 0 9px #a59cff}
 body.portrait-playing #shell{pointer-events:none}
 body.portrait-playing .skip-link{z-index:105}
 .v11-portrait-replay svg{stroke:#ccceff}
@@ -57,7 +52,7 @@ body.portrait-playing .skip-link{z-index:105}
 @media(max-width:420px){
  .v11-portrait-heading{bottom:128px}
  .v11-portrait-heading h2{font-size:29px}
- .v11-portrait-heading p{font-size:11px}
+ .v11-portrait-heading p{font-size:13px;line-height:1.5}
 }
 @media(prefers-reduced-motion:reduce){
  .v11-portrait-heading{transition:none}
