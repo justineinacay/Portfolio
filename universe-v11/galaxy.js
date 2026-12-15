@@ -504,8 +504,139 @@ function addBrandStars(scene,groups,data,glowTexture,hotspots,mobile,stellarPoin
  }
  return results;
 }
+
+/* The exact 8,000 portrait point IDs become persistent world stars.
+   One morphable THREE.Points object survives the portrait-to-galaxy handoff.
+   Source portrait mask is the V6 studio-photo point cloud (not a bitmap). */
+function makeStellarContinuum(scene,{aspect,mobile,cameraZ,fov}){
+ const source=window.JL_PORTRAIT_POINTS;
+ if(!source||source.length!==24000)return null;
+ const n=mobile?4000:8000,step=mobile?2:1;
+ const start=new Float32Array(n*3),target=new Float32Array(n*3);
+ const colors=new Uint8Array(n*3),power=new Uint8Array(n),seed=new Uint8Array(n);
+ const viewportW=Math.max(1,window.innerWidth),viewportH=Math.max(1,window.innerHeight);
+ const faceScale=Math.min((mobile?.86:.61)*viewportW/360,(mobile?.55:.70)*viewportH/405,2.35);
+ const faceCenterX=viewportW*.5,faceCenterY=viewportH*(mobile?.415:.46);
+ const startZ=9,halfH=Math.tan(THREE.MathUtils.degToRad(fov*.5))*(cameraZ-startZ);
+ const halfW=halfH*aspect;
+ const colorMap=[[233,240,255],[172,191,230],[227,207,255],[210,225,244],[236,210,183]];
+ const positions=constellationLocations({aspect,mobile,cameraZ,fov});
+ for(let i=0;i<n;i++){
+  const k=i*step,off=i*3,px=source[k*3],py=source[k*3+1];
+  const light=source[k*3+2]/255;
+  const screenX=faceCenterX+(px-180)*faceScale;
+  const screenY=faceCenterY+(py-203)*faceScale;
+  start[off]=((screenX/viewportW)*2-1)*halfW;
+  start[off+1]=(1-screenY/viewportH*2)*halfH;
+  start[off+2]=startZ;
+  // The portrait doesn't turn into a new packed blob: most of its own
+  // stars drift into deep celestial space, while smaller groups join Orbit
+  // and the four divisions as faint supporting points.
+  const category=rnd(i*31+4);
+  if(category<.22){
+   const a=i*2.399963+rnd(i*47+9)*.4;
+   const radius=7+Math.sqrt(rnd(i*13+1))*24;
+   const center=positionFromFraction([.515,.535,-25],cameraZ,fov,aspect);
+   target[off]=center.x+Math.cos(a)*radius;
+   target[off+1]=center.y+Math.sin(a)*radius*.58;
+   target[off+2]=center.z+(rnd(i*7+7)-.5)*22;
+  }else if(category<.43){
+   const groupIds=['corporate','orbit','job','code','creative','civic','visitor'];
+   const point=positions[groupIds[i%groupIds.length]];
+   const a=i*2.399963,r=8+Math.sqrt(rnd(i*17+5))*21;
+   target[off]=point.x+Math.cos(a)*r;
+   target[off+1]=point.y+Math.sin(a)*r*.74;
+   target[off+2]=point.z+(rnd(i*11+21)-.5)*19;
+  }else{
+   const theta=rnd(i*19+1)*Math.PI*2,z=rnd(i*23+5)*2-1;
+   const rad=90+Math.cbrt(rnd(i*53+7))*240;
+   const xy=Math.sqrt(Math.max(0,1-z*z))*rad;
+   target[off]=Math.cos(theta)*xy;
+   target[off+1]=Math.sin(theta)*xy;
+   target[off+2]=z*rad;
+  }
+  const tone=colorMap[i%19===0?4:i%13===0?2:i%4===0?3:i%3===0?1:0];
+  colors[off]=tone[0];colors[off+1]=tone[1];colors[off+2]=tone[2];
+  power[i]=Math.floor((.23+.77*Math.pow(light,.65))*255);
+  seed[i]=Math.floor(rnd(i*17+9)*255);
+ }
+ const geometry=new THREE.BufferGeometry();
+ geometry.setAttribute('position',new THREE.BufferAttribute(target,3));
+ geometry.setAttribute('aPortrait',new THREE.BufferAttribute(start,3));
+ geometry.setAttribute('aColor',new THREE.Uint8BufferAttribute(colors,3,true));
+ geometry.setAttribute('aPower',new THREE.Uint8BufferAttribute(power,1,true));
+ geometry.setAttribute('aSeed',new THREE.Uint8BufferAttribute(seed,1,true));
+ const material=new THREE.ShaderMaterial({
+  vertexShader:[
+   'precision highp float;',
+   'attribute vec3 aPortrait;attribute vec3 aColor;attribute float aPower;attribute float aSeed;',
+   'uniform float uTravel;uniform float uTime;uniform float uPixelRatio;',
+   'varying vec3 vColor;varying float vAlpha;',
+   'void main(){',
+   'float t=clamp(uTravel,0.,1.);',
+   't=t*t*(3.-2.*t);',
+   'vec3 p=mix(aPortrait,position,t);',
+   'float wave=sin(uTime*.53+aSeed*29.)*(1.-t)*.08;',
+   'p.x+=wave;p.y+=wave*.5;',
+   'vec4 eye=modelViewMatrix*vec4(p,1.);',
+   'gl_Position=projectionMatrix*eye;',
+   'float depth=max(1.,-eye.z);',
+   'float atten=clamp(38./depth,.4,1.9);',
+   'gl_PointSize=clamp(mix(2.3,1.15,t)*atten*uPixelRatio,.58*uPixelRatio,4.8*uPixelRatio);',
+   'vAlpha=aPower*mix(.84,.14,t)*(.94+.06*sin(uTime*.42+aSeed*35.));',
+   'vColor=aColor;',
+   '}'
+  ].join('\n'),
+  fragmentShader:[
+   'precision highp float;',
+   'varying vec3 vColor;varying float vAlpha;',
+   'void main(){',
+   'float rr=length(gl_PointCoord-.5)*2.;',
+   'float core=1.-smoothstep(.26,.94,rr);',
+   'float a=vAlpha*core;',
+   'if(a<.002)discard;',
+   'gl_FragColor=vec4(vColor,a);',
+   '}'
+  ].join('\n'),
+  transparent:true,depthWrite:false,depthTest:true,blending:THREE.AdditiveBlending,toneMapped:false,
+  uniforms:{uTravel:{value:1},uTime:{value:0},uPixelRatio:{value:1}}
+ });
+ const mesh=new THREE.Points(geometry,material);
+ mesh.frustumCulled=false;mesh.renderOrder=2;
+ scene.add(mesh);
+ const v=new THREE.Vector3();
+ return {
+  count:n,mesh,target,start,
+  setProgress:value=>{material.uniforms.uTravel.value=clamp(value,0,1)},
+  progress:()=>material.uniforms.uTravel.value,
+  update:(time,pixelRatio)=>{
+   material.uniforms.uTime.value=time;
+   material.uniforms.uPixelRatio.value=pixelRatio;
+  },
+  // Same indexed destination positions let the portrait's Canvas2D stars
+  // travel toward exactly the stars rendered in Three.js (no separate replacements).
+  projectedTargets:(camera,w,h)=>{
+   const out=new Float32Array(n*2);
+   for(let i=0;i<n;i++){
+    const j=i*3,k=i*2;
+    v.set(target[j],target[j+1],target[j+2]).project(camera);
+    if(v.z>1||v.z< -1){
+     const theta=rnd(i*19+1)*Math.PI*2;
+     out[k]=w*.5+Math.cos(theta)*w*1.3;
+     out[k+1]=h*.5+Math.sin(theta)*h*1.3;
+    }else{
+     out[k]=(v.x*.5+.5)*w;
+     out[k+1]=(-v.y*.5+.5)*h;
+    }
+   }
+   return out;
+  }
+ };
+}
+
 export function makeGalaxy({aspect,mobile=false,data,cameraZ=42,fov=45,pixelRatio=1}){
  const scene=new THREE.Scene();scene.background=new THREE.Color('#010207');
+ const continuum=makeStellarContinuum(scene,{aspect,mobile,cameraZ,fov});
  scene.fog=new THREE.FogExp2('#010207',.0032);
  const positions=constellationLocations({aspect,mobile,cameraZ,fov});
  const sharedGlow=glowSpriteTexture(),groups={},hotspots=[],rotatables=[];
@@ -646,6 +777,8 @@ export function makeGalaxy({aspect,mobile=false,data,cameraZ=42,fov=45,pixelRati
   shootingStars=!!meteorEnabled;
   millionStarfield.material.uniforms.uDensity.value=density;
   millionStarfield.material.uniforms.uPixelRatio.value=pr;
+  pixelRatio=pr;
+  continuum?.update(shader.uniforms.uTime.value,pr);
   millionStarfield.material.uniforms.uGlow.value=.30+glow*.32;
   millionStarfield.material.uniforms.uMotion.value=twinkle?1:0;
   for(const [id,o] of Object.entries(groups)){
@@ -656,6 +789,7 @@ export function makeGalaxy({aspect,mobile=false,data,cameraZ=42,fov=45,pixelRati
   }
  }
  function update(time){
+  continuum?.update(time,pixelRatio);
   shader.uniforms.uTime.value=time;
   millionStarfield.material.uniforms.uTime.value=time;
   if(shootingStars&&twinkle)meteors.update(time);else meteors.hide();
@@ -681,9 +815,9 @@ export function makeGalaxy({aspect,mobile=false,data,cameraZ=42,fov=45,pixelRati
   geos.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());sharedGlow.dispose();
  }
  configure();
- return {scene,groups,hotspots,products,projectStars,brandStars,update,dispose,configure,
+ return {scene,groups,hotspots,products,projectStars,brandStars,continuum,update,dispose,configure,
   setCoreVisible:visible=>{centralGroup.visible=!!visible;centralHalo.visible=!!visible;centralWarmHalo.visible=!!visible},
   setDistantStarsVisible:visible=>{millionStarfield.points.visible=!!visible},
-  counts:{millionStarfield:millionStarfield.count,shootingStars:meteors.count,central:centralSpiral.length,deep:ambientPoints.length,near:foregroundPoints.length,nebula:nebulaPoints.length,galaxies:softGalaxies.length,
+  counts:{portraitContinuum:continuum?.count||0,millionStarfield:millionStarfield.count,shootingStars:meteors.count,central:centralSpiral.length,deep:ambientPoints.length,near:foregroundPoints.length,nebula:nebulaPoints.length,galaxies:softGalaxies.length,
    constellations:dustPoints.length,trails:shapePoints.length,facts:products.length,projects:projectStars.length,brands:brandStars.length}};
 }
