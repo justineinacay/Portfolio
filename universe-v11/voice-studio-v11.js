@@ -141,6 +141,7 @@
     recorder=null;activeId=null;stopMic();
     try{
      if(blob.size<1000||ms<400)throw Error('That recording was too short. Try speaking the complete sentence.');
+     if(id==='intro'&&ms>5600)throw Error('The opening is longer than the portrait reveal. Please rerecord it in about five seconds for a seamless introduction.');
      const item={id,mime:blob.type||'audio/webm',duration:Math.max(.5,ms/1000),blob,updatedAt:Date.now()};
      await store(item);recs.set(id,item);
      setStatus('Saved locally. Listen to the clip, then continue to the next part of your story.');
