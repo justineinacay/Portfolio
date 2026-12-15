@@ -23,6 +23,10 @@
     <button type="button" id="voiceStudioClose" aria-label="Close voice recording studio">×</button>
    </header>
    <div class="voice-studio-note"><strong>Your voice remains yours.</strong> Recordings stay on this device until you explicitly export them. An exported voicepack is meant for publication only with your consent, and a publicly deployed pack can be downloaded by website visitors.</div>
+   <div class="voice-studio-enhance">
+    <div><strong>Enhance your authentic narration</strong><small>Load the published clips, download individual audio files, clean each one in Adobe Podcast, then import the enhanced audio. Nothing is published automatically.</small></div>
+    <div class="voice-studio-enhance-actions"><button type="button" id="voiceStudioLoadPublished">Load published clips</button><a href="https://podcast.adobe.com/enhance" target="_blank" rel="noopener noreferrer">Open Adobe Enhance Speech</a></div>
+   </div>
    <div class="voice-studio-list" id="voiceStudioList"></div>
    <footer class="voice-studio-footer">
     <div><span id="voiceStudioCount">No recordings yet</span><small id="voiceStudioStatus" role="status" aria-live="polite">Use a quiet room and speak at your natural pace. The opening line should be around 5 seconds.</small></div>
@@ -81,6 +85,8 @@
    row.action.textContent=activeId===id?'Finish recording':clip?'Record again':'Record';
    row.action.disabled=busy&&activeId!==id;
    row.play.disabled=!clip||busy;
+   row.download.disabled=!clip||busy;
+   row.importInput.disabled=busy;
    row.remove.disabled=!clip||busy;
    row.note.textContent=activeId===id?'Recording your voice…':clip?
     'Recorded • '+Number(clip.duration||0).toFixed(1)+' seconds':'Not yet recorded';
@@ -100,11 +106,19 @@
    const action=make('button','voice-studio-record','Record');action.type='button';
    const play=make('button','voice-studio-play','Listen');play.type='button';
    const del=make('button','voice-studio-delete','Delete');del.type='button';
+   const download=make('button','voice-studio-download','Download audio');download.type='button';
+   const importLabel=make('label','voice-studio-import-audio','Import enhanced audio');
+   const importInput=make('input');importInput.type='file';importInput.accept='audio/*,.wav,.m4a,.mp3,.ogg,.webm';importInput.hidden=true;
+   importLabel.append(importInput);
+   download.addEventListener('click',()=>downloadClip(segment.id));
+   importInput.addEventListener('change',event=>{
+    replaceEnhanced(segment.id,event.target.files?.[0]);event.target.value='';
+   });
    action.addEventListener('click',()=>record(segment.id));
    play.addEventListener('click',()=>listen(segment.id));
    del.addEventListener('click',()=>erase(segment.id));
-   actions.append(action,play,del);row.append(actions);
-   rows.set(segment.id,{element:row,action,play,remove:del,note});list.appendChild(row);
+   actions.append(action,play,download,importLabel,del);row.append(actions);
+   rows.set(segment.id,{element:row,action,play,download,importInput,remove:del,note});list.appendChild(row);
   }
   repaint();
  }
@@ -174,6 +188,45 @@
   try{await preview.play();setStatus('Playing your voice recording for '+id+'.')}
   catch{setStatus('The browser blocked playback. Tap Listen again.')}
  }
+ function downloadClip(id){
+  const clip=recs.get(id);if(!clip||recorder)return;
+  const ext=/mp4|m4a/i.test(clip.mime)?'m4a':/wav/i.test(clip.mime)?'wav':/mpeg|mp3/i.test(clip.mime)?'mp3':/ogg/i.test(clip.mime)?'ogg':'webm';
+  const url=URL.createObjectURL(clip.blob),a=document.createElement('a');
+  a.download='justine-'+id+'.'+ext;a.href=url;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),15000);
+  setStatus('Audio downloaded. Enhance it in Adobe Podcast, then choose Import enhanced audio for this same chapter.');
+ }
+ function fileDuration(file){
+  return new Promise(resolve=>{
+   const audio=document.createElement('audio'),url=URL.createObjectURL(file);
+   let finished=false;
+   const done=value=>{
+    if(finished)return;finished=true;
+    audio.removeAttribute('src');audio.load();URL.revokeObjectURL(url);
+    resolve(Number.isFinite(value)&&value>.2?value:null);
+   };
+   audio.preload='metadata';
+   audio.onloadedmetadata=()=>done(audio.duration);
+   audio.onerror=()=>done(null);
+   audio.src=url;
+   setTimeout(()=>done(null),4000);
+  });
+ }
+ async function replaceEnhanced(id,file){
+  if(!file||recorder)return;
+  if(file.size>16000000||file.size<1000){setStatus('Choose an audio recording between 1 KB and 16 MB.');return}
+  const mime=file.type||(/\\.mp3$/i.test(file.name)?'audio/mpeg':/\\.m4a$/i.test(file.name)?'audio/mp4':'audio/wav');
+  if(!mime.startsWith('audio/')){setStatus('Please select a valid audio file.');return}
+  try{
+   stopPreview();
+   const duration=await fileDuration(file)??recs.get(id)?.duration??3;
+   if(id==='intro'&&duration>5.6){setStatus('The new intro is too long for the portrait reveal. Keep it under 5.6 seconds.');return}
+   const clip={id,mime,duration,blob:file,updatedAt:Date.now()};
+   await store(clip);recs.set(id,clip);
+   await window.JL_V11_VOICE?.refresh?.();
+   repaint();setStatus('Enhanced audio saved locally for '+id+'. Listen and export the complete voicepack when you are satisfied.');
+  }catch(e){setStatus(e.message||'Could not import your enhanced audio.')}
+ }
  async function erase(id){
   if(!recs.has(id)||recorder)return;
   stopPreview();
@@ -236,7 +289,18 @@
   stopMic();stopPreview();
   location.href='./?explore=1';
  });
- $('voiceStudioExport').addEventListener('click',exportPack);
+ $('voiceStudioLoadPublished').addEventListener('click',async()=>{
+  const button=$('voiceStudioLoadPublished');button.disabled=true;
+  setStatus('Loading the existing published narration into your private studio…');
+  try{
+   const response=await fetch('./narration/justine-voice.json?v=3',{cache:'no-store'});
+   if(!response.ok)throw Error('Published narration pack could not be loaded.');
+   await importPack(await response.blob());
+   setStatus('Published narration loaded. Download a chapter, enhance it in Adobe Podcast, import the replacement, and export your finished voicepack.');
+  }catch(e){setStatus(e.message||'Unable to load the public clips.')}
+  finally{button.disabled=false}
+ });
+  $('voiceStudioExport').addEventListener('click',exportPack);
  $('voiceStudioImport').addEventListener('change',e=>{
   importPack(e.target.files?.[0]);e.target.value='';
  });
