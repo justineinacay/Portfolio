@@ -6,11 +6,11 @@ https://justineinacay.github.io/Portfolio/universe-v11/
 
 Previous versions remain untouched at `../universe-v10/` and `../universe-v9/`.
 
-## Authentic spoken narration (V11.12)
+## Authentic spoken narration (V11.13 — owner recordings published)
 
 The cinematic story now contains complete, first-person English narration from the portrait through Corporate, Job, Code, Creative, Civic, Orbit, the unfinished universe, and the invitation to the next story. The lines live in `story-v11.js` and are also the exact reading prompts in the recording studio.
 
-**Only authentic owner recordings, no imitation.** A voice cannot be recovered or cloned from the chat's text transcript. No raw voice sample was accessible in the repository or available file search when this version was prepared. The production manifest at `narration/justine-voice.json` intentionally contains **zero audio clips** until Justine records them and explicitly chooses to publish them. The system does not claim that the portfolio already speaks in his voice.
+**Authentic owner recordings, now published.** The user supplied a complete 12-segment voicepack and authorized its deployment. The production manifest `narration/justine-voice.json` contains all 12 enhanced, noise-reduced original performances, in `audio/webm;codecs=opus` format. No synthetic voice or generic text-to-speech replacement is used. Public audio is available after a visitor enables narration through the existing sound control.
 
 ### Record your voice in the browser
 
@@ -18,14 +18,14 @@ The cinematic story now contains complete, first-person English narration from t
 2. Permit microphone access and record each of the **12 parts** using the script displayed on screen: one short portrait opening and eleven galaxy chapters. The opening line must fit within about 5.6 seconds so it transitions into the three-dimensional story.
 3. Listen to any clip, rerecord it, or delete it. The recordings stay in browser IndexedDB. No microphone audio is transmitted to a server. If the browser storage is cleared or the device changes, local recordings are lost unless you have exported a backup.
 4. Choose **Export voicepack** to download a single `justine-voice.json` containing the 12 encoded audio clips and their actual recorded durations. Review this package before publication. Import the same file to resume on another supported browser/device.
-5. To make the voice audible to **public visitors**, replace `universe-v11/narration/justine-voice.json` in the portfolio GitHub repository with the exported file, then deploy GitHub Pages. **Published audio will be publicly accessible and downloadable**; there is no private voice-cloning backend.
+5. **Published narration is active.** `universe-v11/narration/justine-voice.json` already contains the owner-approved noise-reduced recordings. To publish future changes, export a new voicepack and replace that repository file. **Published audio is publicly accessible and downloadable**; there is no private voice-cloning backend.
 6. Start `?story=1` and tap **Hear Justine's voice + sound** (or the speaker control) to authorize playback. Browsers typically block autoplay audio until a direct interaction. Visitors who do not authorize playback still see the existing cinematic captions and can explore normally.
 
 ### Camera and sound synchronization
 
 `voice-narration-v11.js` loads a published voicepack plus any local recording previews. Its `onPortraitPhase('formed')` starts the short spoken introduction as the star portrait appears. In the actual galaxy journey, the camera director calls `onChapter(beat)` once for each authored scene. When a recording is longer than the originally estimated chapter, the director automatically **extends that camera beat** by its recorded duration plus a natural one-second tail. The existing Web Audio atmosphere softly ducks while the voice is speaking, then returns. Stop, Skip, mute, or switching tabs properly pauses/stops narration. No generic text-to-speech voice is presented as Justine.
 
-The empty production voicepack does not play anything, and the site remains fully functional without audio files. Recording support uses built-in `MediaRecorder`, microphone permission and local `IndexedDB`; the browser must support those APIs. A real end-to-end voice recording and published audio playback still require the owner's actual voice.
+All 12 enhanced recordings are now committed to the production voicepack. On the public portfolio, the published enhanced recordings take precedence over any earlier raw takes cached in the visitor's browser; the recording studio still prefers local clips for editing and preview. The player revalidates `justine-voice.json?v=2`, recovers the current chapter after slow loading, and uses the existing visitor-gesture sound control. Studio recording support continues to use built-in `MediaRecorder`, microphone permission and local `IndexedDB`. **A complete live browser playback check remains necessary**; repository verification and simulated player tests do not establish device-specific audio compatibility.
 
 ## Continuous star-to-universe handoff (V11.11)
 
@@ -137,7 +137,7 @@ The film is grounded in the public portfolio's real corporate experience, curren
 - `galaxy.js` owns the permanent 3D star morph in `makeStellarContinuum`; `portrait-v11.js` drives the morph and visual veil; `app.js` binds the shared camera and replay lifecycle.
 - All stages share the same deep-space background `#010207` and the real starfield. A receding translucent portrait veil gives way to the already-rendering galaxy.
 - The million-position distant starfield is preserved, but **the first-view visible density defaults to 75%**, and secondary ambient stars, decorative spiral particles, nebula wisps and dust clouds are less concentrated. The main Corporate, Orbit, Job, Code, Creative and Civic star identities remain separate and readable.
-- **Original procedural cinematic sound design**: optional soft drones, ascending portrait shimmer, formation chimes, dispersal sweeps, and musical-tone transition cues at each of the 11 chapters. All audio uses Web Audio synthesis, without external audio assets or copyrighted recordings. Sound is **off until the visitor presses Enable cinematic sound in the portrait or uses the speaker button**. This is required by browser audio-autoplay restrictions. The sounds remain silent when disabled, and pause if the page is hidden.
+- **Original procedural cinematic sound design**: optional soft drones, ascending portrait shimmer, formation chimes, dispersal sweeps, and musical-tone transition cues at each of the 11 chapters. Cinematic sound effects are synthesized with Web Audio; optional spoken narration now uses Justine's original recorded voice segments. Sound is **off until the visitor presses Enable cinematic sound in the portrait or uses the speaker button**. This is required by browser audio-autoplay restrictions. The sounds remain silent when disabled, and pause if the page is hidden.
 - Atmospheric effects remain configurable; reduced-motion and performance settings are respected.
 
 ### Opening scene files
