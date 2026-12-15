@@ -19,15 +19,17 @@ The opening sequence in V11 uses the **original approved Justine studio-photo po
 - On mobile the portrait uses 4,000 of the original points to reduce canvas load; the full 8,000 points are shown on desktop. The existing Three.js universe renders behind the overlay and is not replaced.
 - The skip and replay controls are actual buttons and the universe is inert during the portrait dialog so keyboard navigation stays focused.
 
+The restored portrait now introduces **“I am Justine Inacay.”** as its central identity line. The following caption introduces his curiosity about how ideas create value; its final thought naturally hands over to the first galaxy caption, which begins **“There, I learned…”**. The camera makes a gentle push into the galaxy before visiting Corporate, removing the earlier pause and repeated introduction.
+
 ### The personal story, in order
 
-The first-person chapters are: Who I Am, The Foundation, What I Learned, The Turning Point, People (Job Collectives), Technology (Code Collectives), Creativity (Creative Collectives), Service (Civic Collectives), One Purpose (Orbit), What Comes Next (Visitor), and My Universe (wide galaxy finale).
+The first-person chapters now flow from **A Beginning** and **The Work**, through What I Learned, A New Question, People (Job Collectives), Technology (Code Collectives), Creativity (Creative Collectives), Service (Civic Collectives), One Purpose (Orbit), Still Growing (Visitor), and Every Star Has a Story (wide galaxy finale). The scene headings are deliberately **not numbered on screen**.
 
 The film is grounded in the public portfolio's real corporate experience, current project statuses and four division structure. Civic platforms are **explored and developed**, not claimed to be deployed. The film does not invent early childhood experiences, business figures, client results or a recorded voiceover.
 
-**Story timing and direct links:** The opening contains ~7.5 seconds of portrait assembly and release, then 53.5 seconds of timed camera movements, chapter text and a live progress bar. Deep links to specific brands/projects continue to bypass the automatic opening. `?explore=1` opens the atlas immediately; `?tour=1` runs the galaxy portion only.
+**Story timing and direct links:** The opening contains ~7.5 seconds of portrait assembly and release, then 53.5 seconds of timed camera movements and chapter captions. **No timer, progress bar, chapter counter, or visible percentage is shown during the film.** Deep links to specific brands/projects continue to bypass the automatic opening. `?explore=1` opens the atlas immediately; `?tour=1` runs the galaxy portion only.
 
-**Screenplay files:** `story-v11.js` stores the 11 editable chapter texts, timings and camera anchors. `story-v11.css` styles the responsive caption overlay, chapter counter and progress indicator. `app.js` directs the actual Three.js camera; `portrait-v11.js` hands off to that story only after the photo's natural completion. The initial portrait and full film are deliberately accessible as separate phases.
+**Screenplay files:** `story-v11.js` stores the 11 editable chapter texts, timings and camera anchors. `story-v11.css` styles the unhurried responsive narration overlay and subtle skip control, with no cinematic progress indicator. `app.js` directs the actual Three.js camera; `portrait-v11.js` hands off to that story only after the photo's natural completion. The initial portrait and full film are deliberately accessible as separate phases.
 
 ### Continuous portrait stars and the one shared galaxy (V11.6)
 
