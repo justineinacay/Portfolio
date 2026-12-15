@@ -8,7 +8,7 @@ Previous versions remain untouched at `../universe-v10/` and `../universe-v9/`.
 
 ## The opening portrait has been restored
 
-The opening sequence in V11 now uses the **original approved Justine studio-photo point cloud from V6**, not a synthetic replacement face. It reads `../universe-v6/portrait-data.js` (8,000 points) and uses `../assets/justine-formal.webp` as a subdued, real photographic reference.
+The opening sequence in V11 uses the **original approved Justine studio-photo point cloud from V6**, not a synthetic replacement face. It reads `../universe-v6/portrait-data.js` (8,000 points). **No photograph or background bitmap is rendered in the portrait sequence.** Only the original particle coordinates define Justine's face.
 
 - On the first eligible visit in each browser tab/session, the portrait assembles automatically into Justine's likeness from moving stars, holds for identification, then scatters into the main 3D galaxy after a ~7.5 second introduction.
 - **The opening now continues directly into a complete, 11-chapter autobiographical galaxy film**, using the real 3D camera and the existing seven portfolio anchor groups. The authored story lasts about 53.5 seconds after the photo, around 61 seconds total, and can be skipped at any point.
@@ -29,9 +29,19 @@ The film is grounded in the public portfolio's real corporate experience, curren
 
 **Screenplay files:** `story-v11.js` stores the 11 editable chapter texts, timings and camera anchors. `story-v11.css` styles the responsive caption overlay, chapter counter and progress indicator. `app.js` directs the actual Three.js camera; `portrait-v11.js` hands off to that story only after the photo's natural completion. The initial portrait and full film are deliberately accessible as separate phases.
 
+### Continuous portrait stars and the one shared galaxy (V11.6)
+
+- The 8,000 original portrait point IDs are also used in one persistent **Three.js Points** mesh. On mobile, both the overlay and scene use 4,000 matching IDs for performance.
+- The particle overlay sends the **same indexed 2D destination projections** to the actual 3D galaxy mesh during its release. The animation uses synchronized progress, crossfading the veil over the *existing* sky. At completion the real 3D point mesh remains in the galaxy instead of disappearing or being replaced with a separate photo effect.
+- `galaxy.js` owns the permanent 3D star morph in `makeStellarContinuum`; `portrait-v11.js` drives the morph and visual veil; `app.js` binds the shared camera and replay lifecycle.
+- All stages share the same deep-space background `#010207` and the real starfield. A receding translucent portrait veil gives way to the already-rendering galaxy.
+- The million-position distant starfield is preserved, but **the first-view visible density defaults to 75%**, and secondary ambient stars, decorative spiral particles, nebula wisps and dust clouds are less concentrated. The main Corporate, Orbit, Job, Code, Creative and Civic star identities remain separate and readable.
+- **Original procedural cinematic sound design**: optional soft drones, ascending portrait shimmer, formation chimes, dispersal sweeps, and musical-tone transition cues at each of the 11 chapters. All audio uses Web Audio synthesis, without external audio assets or copyrighted recordings. Sound is **off until the visitor presses Enable cinematic sound in the portrait or uses the speaker button**. This is required by browser audio-autoplay restrictions. The sounds remain silent when disabled, and pause if the page is hidden.
+- Atmospheric effects remain configurable; reduced-motion and performance settings are respected.
+
 ### Opening scene files
 
-`portrait-v11.css` contains the isolated full-screen scene and responsive photo treatment. `portrait-v11.js` handles the real particle morph, lifecycle, replay, skip and handoff into the full story. Neither modifies the underlying user photograph or publishes a newly generated face.
+`portrait-v11.css` contains the isolated full-screen particle scene, receding atmospheric veil and optional audio toggle. `portrait-v11.js` handles the indexed particle morph, lifecycle, replay, skip and handoff. `cinema-audio-v11.js` supplies the original Web Audio sound design. No photographic layer is rendered or altered.
 
 ## What is implemented
 
