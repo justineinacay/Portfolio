@@ -408,7 +408,7 @@ export function buildInterface(data,callbacks){
   }
   if(/^(hi|hello|hey|good morning|good day)/.test(s))return {text:'Welcome. Explore professional experience, verified results, ventures, and products. What would you like to learn?'};
   if(/hire|contact|email|collaborat|partner|discuss|work with|reach/.test(s))
-   return {text:'To discuss a role, project or partnership, email '+data.email+'. This portfolio can guide you through Justine’s published work.',group:'visitor'};
+   return {text:'Every project begins with a story. You can describe what you want to build, what inspired it, and how I can reach you, without leaving JL Universe.',inquiry:true};
   if(/who is|who are|about justine|what does justine do|introduce/.test(s))
    return {text:data.name+' is a marketing and growth strategist and venture builder in Metro Manila, Philippines. The Corporate galaxy maps published professional experience; Orbit connects the businesses and products being developed.',group:'corporate'};
   if(/collectives|four divisions|my ventures|the ventures|ecosystem/.test(s)&&!/\b(job|code|creative|civic)\b/.test(s))
@@ -463,7 +463,15 @@ export function buildInterface(data,callbacks){
  $('chatForm').addEventListener('submit',e=>{
   e.preventDefault();const input=$('chatQuestion'),question=input.value.trim().slice(0,400);
   if(!question)return;openChat();appendChat(question,'user');input.value='';
-  const result=answer(question);appendChat(result.text,'guide',result.group,result.project);
+  const result=answer(question);
+  appendChat(result.text,'guide',result.group,result.project);
+  if(result.inquiry){
+   const response=$('chatMessages').lastElementChild;
+   if(response){
+    const button=safeText(response,'button','Tell me your story');
+    button.type='button';button.addEventListener('click',()=>window.JL_V11_PROJECT_INQUIRY?.open?.());
+   }
+  }
  });
  document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>{
   $('chatQuestion').value=b.dataset.prompt;$('chatForm').requestSubmit();
