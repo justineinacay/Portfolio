@@ -108,7 +108,7 @@
   indicator.style.width='0';
   const continueToGalaxy=!skipped&&chainToStory;
   chainToStory=false;
-  if(continueToGalaxy)window.JL_V11_STORY_PENDING=true;
+  window.JL_V11_STORY_PENDING=continueToGalaxy;
   document.dispatchEvent(new CustomEvent('jl:portrait-finished',{detail:{skipped,continueToGalaxy}}));
   // Restore focus to replay, or to the universe after its automatic introduction.
   if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});
@@ -146,6 +146,7 @@
   if(explicit)returnFocus=document.activeElement;
   else returnFocus=null;
   chainToStory=chain;
+  window.JL_V11_STORY_PENDING=false;
   // If the main scene has a separate fallback route, keep the skip link usable.
   formerInert=!!$('shell')?.inert;
   $('shell').inert=true;
