@@ -1,0 +1,105 @@
+/* JL Universe V11.5 — cinematic first-person story film.
+   Maintain the underlying 3D scene, sensible contrast, motion preferences. */
+.story-film .v11-journey,
+.story-film .v11-observatory-tray,
+.story-film .chat-dock,
+.story-film .atmos-fab,
+.story-film .collectives-fab,
+.story-film .zoom-controls{
+ opacity:0!important;
+ pointer-events:none!important;
+}
+.story-film .narration{z-index:38}
+.v11-story-narration{
+ left:50%;bottom:clamp(75px,12vh,140px);
+ width:min(760px,calc(100vw - 40px));
+ padding:28px clamp(22px,4vw,48px) 19px;
+ border-radius:23px;
+ background:linear-gradient(165deg,rgba(9,14,38,.14),rgba(3,7,21,.30));
+ border:1px solid rgba(168,190,245,.09);
+ -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
+ box-shadow:0 12px 50px rgba(0,0,0,.13);
+}
+.v11-story-narration>span{
+ color:#c0b8fc;
+ font:700 10px/1.6 "Manrope",sans-serif;
+ letter-spacing:.25em;
+ text-shadow:0 2px 16px rgba(2,3,17,.95);
+}
+.v11-story-narration p{
+ margin:11px auto 17px;
+ font:400 clamp(20px,2.4vw,30px)/1.38 Georgia,"Times New Roman",serif;
+ text-shadow:0 2px 22px rgba(0,0,12,.97);
+ color:#f4f6ff;
+ letter-spacing:-.018em;
+ max-width:640px;
+}
+.v11-film-controls{
+ display:flex;align-items:center;gap:17px;justify-content:space-between;
+ margin-top:7px;
+}
+.v11-film-index{
+ flex:none;color:#a9b8dc;
+ font:700 10px "Manrope",sans-serif;letter-spacing:.15em;
+ font-variant-numeric:tabular-nums;
+}
+.v11-film-track{
+ flex:1;position:relative;height:3px;border-radius:99px;
+ background:rgba(169,188,238,.21);overflow:hidden;
+}
+.v11-film-track span{
+ display:block;height:100%;width:0;
+ background:linear-gradient(90deg,#8ba4e7,#ad92fa,#e5defc);
+ box-shadow:0 0 12px rgba(180,170,255,.4);
+}
+.v11-story-narration .v11-film-controls button{
+ flex:none;pointer-events:auto;
+ margin:0;padding:7px 15px;
+ font:700 10px "Manrope",sans-serif;
+ color:#e4eaff;
+ border:1px solid rgba(174,194,246,.35);
+ border-radius:99px;
+ background:rgba(10,19,48,.35);
+ -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+ transition:background .2s,border .2s;
+}
+.v11-story-narration .v11-film-controls button:hover,
+.v11-story-narration .v11-film-controls button:focus-visible{
+ background:rgba(74,83,151,.35);border-color:rgba(216,226,255,.8);
+}
+.story-film[data-story-chapter="job"] .v11-story-narration>span{color:#a9c9ff}
+.story-film[data-story-chapter="code"] .v11-story-narration>span{color:#a7f0df}
+.story-film[data-story-chapter="creative"] .v11-story-narration>span{color:#f8e09a}
+.story-film[data-story-chapter="civic"] .v11-story-narration>span{color:#ffacbc}
+.story-film[data-story-chapter="orbit"] .v11-story-narration>span{color:#d2b5ff}
+.story-film[data-story-chapter="corporate"] .v11-story-narration>span{color:#dfeaff}
+.story-film[data-story-chapter="visitor"] .v11-story-narration>span{color:#b9d2ff}
+.story-film .v11-nav{opacity:.88}
+.story-film .v11-nav [data-v11-action="journey"]{
+ color:#fff;background:rgba(115,94,219,.33);
+}
+.story-film .v11-search-toggle{opacity:.35;pointer-events:none}
+@media(max-width:860px){
+ .v11-story-narration{
+  bottom:calc(105px + env(safe-area-inset-bottom,0px));
+  padding:23px 21px 16px;
+  border-radius:19px;
+ }
+ .v11-story-narration p{font-size:clamp(19px,4vw,26px)}
+ .story-film .quick-links{display:none}
+}
+@media(max-width:600px){
+ .v11-story-narration{bottom:calc(98px + env(safe-area-inset-bottom,0px));width:calc(100vw - 24px);padding:19px 17px 15px}
+ .v11-story-narration p{font-size:20px;line-height:1.45;margin:8px 0 13px}
+ .v11-story-narration>span{font-size:8px;letter-spacing:.17em}
+ .v11-film-controls{gap:9px}
+ .v11-film-index{font-size:9px;letter-spacing:.07em}
+ .v11-story-narration .v11-film-controls button{padding:8px 10px;font-size:9px}
+}
+@media(max-height:620px){
+ .v11-story-narration{bottom:62px;padding:15px 24px 10px}
+ .v11-story-narration p{font-size:19px;margin:7px 0 10px}
+}
+@media(prefers-reduced-motion:reduce){
+ .story-film .v11-nav,.v11-story-narration .v11-film-controls button{transition:none!important}
+}
