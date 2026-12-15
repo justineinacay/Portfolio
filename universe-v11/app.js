@@ -51,9 +51,9 @@ function applySettings(s){
   galaxy.setCoreVisible?.(settings.core);
   galaxy.setDistantStarsVisible?.(!settings.performance);
   galaxy.configure({
-   glow:settings.glow,density:settings.density*(settings.performance?.7:1),blur:settings.performance?false:settings.blur,
+   glow:settings.glow,density:settings.density*(settings.performance?.7:1),blur:settings.performance||qualityTier===2?false:settings.blur,
    motion:settings.twinkle&&!reduceMotion.matches,
-   meteors:settings.shootingStars&&!reduceMotion.matches,
+   meteors:settings.shootingStars&&!reduceMotion.matches&&qualityTier!==2,
    pixelRatio:renderer?.getPixelRatio()||1,
    focusDistance:smoothFocus,quality:starQuality()
   });
@@ -670,7 +670,11 @@ function start(){
    },
    projectedTargets:()=>galaxy?.continuum?.projectedTargets(camera,width,height)||null,
    count:()=>galaxy?.continuum?.count||0,
-   resetCamera:()=>{if(!camera||!controls)return;clearFlight();camera.position.copy(homePosition);controls.target.copy(homeTarget);controls.update()}
+   resetCamera:()=>{
+     if(!camera||!controls)return;
+     clearFlight();filmFov=FOV;camera.fov=FOV;camera.updateProjectionMatrix();smoothFocus=INITIAL_Z;
+     camera.position.copy(homePosition);controls.target.copy(homeTarget);controls.update();
+    }
   };
   applySettings({core:$('v11GalacticCoreToggle')?.checked!==false,
    performance:$('v11PerformanceToggle')?.checked===true,
