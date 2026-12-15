@@ -33,7 +33,8 @@
   volume();
   engine()?.setExternalMusic?.(true);
   media.play().then(()=>{
-   if(epoch!==playEpoch||!wanted||explicitMute){media.pause();return}
+   if(epoch!==playEpoch)return;
+   if(!wanted||explicitMute){media.pause();return}
    mode='mp3';report('Cinematic soundtrack · MP3');
    engine()?.setEnabled?.(true);
   }).catch(error=>{
@@ -61,8 +62,8 @@
  // Explicit mute always wins; no automatic restart after a user mutes.
  function firstInteraction(e){
   if(!e.isTrusted||explicitMute||e.target?.closest?.('#soundToggle,#v11PortraitSound'))return;
-  if(!wanted||engine()?.isEnabled?.())return;
-  engine()?.setEnabled?.(true);
+  if(!wanted)return;
+  if(!engine()?.isRunning?.())engine()?.setEnabled?.(true);
   if(available&&media.paused)play();
  }
  document.addEventListener('pointerup',firstInteraction,true);
