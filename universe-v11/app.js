@@ -212,6 +212,7 @@ function updateTour(time){
   tour.index=index;tour.fromPosition.copy(camera.position);tour.fromTarget.copy(controls.target);
   const shot=storyShot(beat);tour.toPosition.copy(shot.position);tour.toTarget.copy(shot.look);
   ui.setTourBeat(beat.text,beat.section);
+  window.JL_V11_SOUND?.onChapter?.(beat,index);
   document.body.dataset.storyChapter=beat.target;
   const label=$('v11FilmIndex');
   if(label)label.textContent=String(index+1).padStart(2,'0')+' / '+String(tour.steps.length).padStart(2,'0');
@@ -282,6 +283,7 @@ function refreshScene(){
  const old=galaxy;
  mobile=width<=760;
  galaxy=makeGalaxy({aspect:width/height,mobile,data,cameraZ:INITIAL_Z,fov:FOV,pixelRatio:renderer.getPixelRatio()});
+ galaxy.continuum?.setProgress(window.JL_V11_PORTRAIT?.state?.().playing?0:1);
  if(old)old.dispose();
  setupPostprocess();
  applySettings(settings);
@@ -336,6 +338,7 @@ function interaction(){
  });
 }
 function toggleAudio(){
+ if(window.JL_V11_SOUND){window.JL_V11_SOUND.toggle();return}
  const btn=$('soundToggle');
  if(!audio){
   try{
@@ -438,6 +441,12 @@ function resume(){
 }
 function start(){
  try{configureRenderer();resize();interaction();
+  window.JL_V11_CONTINUUM={
+   setProgress:t=>galaxy?.continuum?.setProgress(t),
+   projectedTargets:()=>galaxy?.continuum?.projectedTargets(camera,width,height)||null,
+   count:()=>galaxy?.continuum?.count||0,
+   resetCamera:()=>{if(!camera||!controls)return;clearFlight();camera.position.copy(homePosition);controls.target.copy(homeTarget);controls.update()}
+  };
   applySettings({core:$('v11GalacticCoreToggle')?.checked!==false,
    performance:$('v11PerformanceToggle')?.checked===true,
    shootingStars:$('v11MeteorToggle')?.checked!==false});}
@@ -451,8 +460,13 @@ function start(){
   controls.enableDamping=!reduceMotion.matches;
   applySettings(settings);
  });
- document.addEventListener('jl:portrait-started',()=>{if(tour)stopTour(false)});
+ document.addEventListener('jl:portrait-started',()=>{
+  if(tour)stopTour(false);
+  window.JL_V11_CONTINUUM?.resetCamera();
+  window.JL_V11_CONTINUUM?.setProgress(0);
+ });
  document.addEventListener('jl:portrait-finished',event=>{
+  window.JL_V11_CONTINUUM?.setProgress(1);
   if(event.detail?.continueToGalaxy)window.JL_V11_STORY_PENDING=true;
  });
  window.JL_V11_DIAGNOSTICS=window.JL_V9_DIAGNOSTICS={
@@ -460,6 +474,7 @@ function start(){
    renderer:'Three.js 0.187.0',fpsEstimate:Math.round(avgFPS),qualityReduced,
    counts:galaxy?.counts,starlight:settings.glow,density:settings.density,performance:settings.performance,core:settings.core,shootingStars:settings.shootingStars,
    realCamera:camera?.position.toArray(),bloom:!!composer,
+   samePortraitStars:galaxy?.continuum?.count||0,
    depthOfField:settings.blur,selected:ui.current(),mobile
   }),
   focus:id=>ui.showGroup(id),
