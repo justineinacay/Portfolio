@@ -6,6 +6,39 @@ https://justineinacay.github.io/Portfolio/universe-v11/
 
 Previous versions remain untouched at `../universe-v10/` and `../universe-v9/`.
 
+## Career-panel polish and narrative project inquiries (V11.10)
+
+### Corporate and professional experience
+
+The career panel has been redesigned for readability. Company names, roles and periods now occupy **separate, wrapped lines** in full-width brand rows, with clearer vertical rhythm, smaller decorative ornaments, restrained glass and an accessible sticky footer. This fixes the overflowing compressed two-column company cards seen on smaller screens.
+
+The four career tabs now have genuinely different views:
+
+- **Overview:** concise, role-aware editorial summary and grounded metrics with a link into the complete list.
+- **Brands:** full-width list of organizations and roles, without compressed overlapping labels.
+- **Experience:** readable role-by-role chronology and portfolio descriptions.
+- **Impact:** authored career facts with an explicit evidence/verifiability caution.
+
+The portfolio retains the original corporate roles and dates; no achievements or results have been invented. The division entrypoints now use the owner-specified GitHub Pages websites:
+
+- Job: https://ourjobcollectives.github.io/home/
+- Code: https://ourcodecollectives.github.io/home/
+- Creative: https://ourcreativecollectives.github.io/home/
+
+Division websites open in a new tab so visitors retain their position in JL Universe. Civic and Orbit continue pointing to the parent Collectives website until dedicated destinations are provided.
+
+### “Tell me your story” inquiry, inside the galaxy
+
+The **A New Spark** visitor panel now opens an in-page modal rather than a `mailto:` email client. Its first, largest field is an open-ended storytelling prompt. Name and reply email are required; project name, type, timing and reference URL are optional. The modal includes keyboard focus management, Escape-to-close, a clear privacy/third-party-delivery consent checkbox, live validation, a spam honeypot, rate limiting, and tab-session draft recovery. Project/collaboration questions in the embedded portfolio guide can also open the same form.
+
+**Delivery configuration and verification:** `project-inquiry-v11.js` sends JSON with `fetch` to the FormSubmit AJAX endpoint associated with the existing public portfolio address. GitHub Pages cannot receive submissions itself. **FormSubmit requires a one-time owner email-address activation** before messages can be forwarded. The portfolio owner must submit a legitimate test through the published form and use the verification message from the service to activate the recipient. Until this is done, **do not represent submissions as confirmed delivered to the owner**. The client only shows success after an explicit acceptance response from the form service and accurately distinguishes acceptance from final inbox delivery. This integration has been tested with a mocked successful provider response; actual end-to-end deliverability has not yet been verified.
+
+**Data:** Drafts stay only in `sessionStorage` in the browser tab and are cleared after a service-accepted submission. The story, name and contact address are sent to FormSubmit, a third-party processor. No passwords or confidential commercial details should be submitted. The form does not require opening an external email app, downloading a file, or leaving JL Universe.
+
+### QA
+
+Check at 375 px, 430 px, tablet and desktop widths. In Corporate, confirm company/role/period wrapping, all four tabs, no unreachable buttons, and the pinned external link. Open A New Spark, type a project narrative, close and reopen it, confirm draft recovery, test invalid email and missing consent, then run a real submission **only after the owner activates the provider**. Inspect both navigation and contact links, keyboard focus trapping, inline submission errors, the confirmation state and preservation of the Three.js world behind the modal.
+
 ## The guiding spark and open-space subtitles (V11.9)
 
 The story now has **one leading star** rather than only a moving virtual camera. `story-spark-v11.js` creates a persistent luminous Three.js sprite with a short fading trail; its color follows the official division hues. The guide begins at **the original portrait's first indexed star**, whose 3D destination is anchored to the galaxy center. When the portrait gives way to space, that same point becomes the leading light and travels toward the next constellation slightly *ahead* of the camera. The camera's continuous 3D rail adjusts its look target to follow the spark while retaining constellation-focused compositions. The spark flies into the center of the universe and fades at the final shot. This is an actual world-space point rather than a 2D overlay or a replacement for the portrait's original particles.
