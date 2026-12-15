@@ -248,10 +248,8 @@ function toggleFilmPause(){
  if(tour.pauseAt){
   tour.start+=now-tour.pauseAt;
   tour.pauseAt=0;
-  window.JL_V11_VOICE?.resume?.();
  }else{
   tour.pauseAt=now;
-  window.JL_V11_VOICE?.pause?.();
   window.JL_V11_SOUND?.onTravel?.(0,false);
  }
  document.body.classList.toggle('story-paused',!!tour.pauseAt);
@@ -266,14 +264,11 @@ function jumpFilmChapter(offset){
  tour.index=-1;
  tour.previousTime=0;
  tour.velocity=0;
- window.JL_V11_VOICE?.stop?.();
  updateTour(now);
- if(tour?.pauseAt)window.JL_V11_VOICE?.pause?.();
  paintFilmControls(tour?.steps[index].start||0,true);
 }
 function stopTour(returnHome=true){
  if(!tour)return;
- window.JL_V11_VOICE?.stop?.();
  tour=null;ui.setTourState(false);controls.enabled=true;
  storySpark?.hide();
  window.JL_V11_SOUND?.onTravel?.(0,false);
@@ -350,9 +345,8 @@ function startTour(){
  ui.closeStory(false);clearFlight();
  let elapsed=0;
  const steps=storyBeats.map((beat,index)=>{
-  // Let every shot breathe after its narration, without a visible countdown.
-  const reading=window.JL_V11_VOICE?.durationFor?.(beat.id,beat.duration)||beat.duration;
-  const duration=Math.max(beat.duration*1.70,reading+2200);
+  // Slow visual pacing with adequate time to read the on-screen story.
+  const duration=Math.max(beat.duration*1.70,2500+beat.text.split(/\s+/).length*330);
   const part={...beat,index,duration,start:elapsed,end:elapsed+duration};
   elapsed+=duration;return part;
  });
@@ -384,8 +378,6 @@ function updateTour(time){
   tour.index=index;
   ui.setTourBeat(beat.text,beat.section);
   window.JL_V11_SOUND?.onChapter?.(beat,index);
-  window.JL_V11_VOICE?.onChapter?.(beat,index);
-  if(tour.pauseAt)window.JL_V11_VOICE?.pause?.();
   document.body.dataset.storyChapter=beat.target;
   document.body.dataset.storyBeat=beat.id;
   const subtitle=$('narrationLine');
@@ -744,8 +736,4 @@ function start(){
   window.JL_V11_STORY_PENDING=true;
  ui.status('The JL Universe 3D scene is initializing.');
 }
-if(new URLSearchParams(location.search).has('voice-studio')){
- // Keep voice recording isolated from the million-point GPU render loop.
- window.JL_V9_READY=true;
- if($('loading'))$('loading').hidden=true;
-}else start();
+start();
