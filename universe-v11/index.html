@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="./styles.css?v=11">
 <link rel="stylesheet" href="./immersive-v10.css?v=11">
 <link rel="stylesheet" href="./immersive-v11.css?v=12">
+<link rel="stylesheet" href="./portrait-v11.css?v=1">
 <script type="importmap">
 {"imports":{
   "three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
@@ -57,6 +58,7 @@
     </nav>
     <nav class="top-actions" aria-label="Universe controls">
       <button type="button" id="tourButton" class="small-text-link">Guided flight</button>
+      <button type="button" id="v11PortraitReplay" class="icon-button v11-portrait-replay" aria-label="Replay your star portrait introduction" title="Replay portrait reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 2 14.1 9.9 22 12l-7.9 2.1L12 22l-2.1-7.9L2 12l7.9-2.1L12 2Z"/><path d="M19 2v4M17 4h4"/></svg></button>
       <button type="button" id="v11SearchButton" class="icon-button v11-search-toggle" aria-label="Search the portfolio" title="Ask or search this universe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.7" cy="10.7" r="6.8"/><path d="m15.7 15.7 5 5"/></svg></button>
       <button type="button" id="resetButton" class="nav-pill" aria-label="Return to constellation overview">Explore</button>
       <button type="button" id="soundToggle" class="icon-button sound-button" aria-label="Turn on ambient sound" aria-pressed="false" title="Ambient sound">
@@ -208,11 +210,21 @@
   </a>
   <div id="liveStatus" class="sr-only" aria-live="polite"></div>
 </div>
+<section id="v11PortraitIntro" class="v11-portrait-intro" role="dialog" aria-modal="true" aria-labelledby="v11PortraitTitle" aria-describedby="v11PortraitDescription" hidden>
+  <div class="v11-portrait-ambient" aria-hidden="true"></div>
+  <img id="v11PortraitPhoto" class="v11-portrait-photo" src="../assets/justine-formal.webp" alt="" aria-hidden="true" decoding="async">
+  <canvas id="v11PortraitCanvas" aria-hidden="true"></canvas>
+  <div class="v11-portrait-heading"><span>THE PERSON BEHIND THE UNIVERSE</span><h2 id="v11PortraitTitle">Justine Luis Inacay</h2><p id="v11PortraitDescription">Every star has a story.</p></div>
+  <button id="v11PortraitSkip" class="v11-portrait-skip" type="button">Skip introduction</button>
+  <div class="v11-portrait-progress" aria-hidden="true"><span id="v11PortraitProgress"></span></div>
+</section>
 <script src="./content.js?v=11"></script>
 <script defer src="../assets/analytics-config.js"></script>
 <script defer src="../assets/portfolio-analytics.js"></script>
 <script defer src="./immersive-v10.js?v=11"></script>
 <script defer src="./immersive-v11.js?v=12"></script>
+<script defer src="../universe-v6/portrait-data.js?v=7"></script>
+<script defer src="./portrait-v11.js?v=1"></script>
 <script type="module" src="./app.js?v=13"></script>
 <script>
   window.addEventListener('DOMContentLoaded',()=>{
