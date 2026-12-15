@@ -223,7 +223,8 @@ function stopTour(returnHome=true){
 function storyShot(beat){
  if(beat.target==='home')return {
   position:beat.id==='who'?homePosition.clone().add(new THREE.Vector3(-1.9,1.1,-7.0)):homePosition.clone(),
-  look:homeTarget.clone()
+  // The spark leaves the portrait's center and begins the journey immediately.
+  look:beat.id==='who'?new THREE.Vector3(-2.3,1.05,-3.7):homeTarget.clone()
  };
  const target=beat.target==='brand'?
   (galaxy.brandStars||[]).find(x=>x.brand.id===beat.brand)?.position||galaxy.groups.corporate?.position:
