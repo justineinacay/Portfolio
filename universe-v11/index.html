@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="./project-inquiry-v11.css?v=1">
 <link rel="stylesheet" href="./voice-studio-v11.css?v=3">
 <link rel="stylesheet" href="./cinematic-atmosphere-v11.css?v=1">
-<link rel="stylesheet" href="./layout-safety-v11.css?v=2">
+<link rel="stylesheet" href="./layout-safety-v11.css?v=3">
 <script type="importmap">
 {"imports":{
   "three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
@@ -136,11 +136,19 @@
     <div class="story-end"><a href="../portfolio.html" id="panelLink" class="story-link">Explore professional portfolio</a><button type="button" id="panelContactButton" class="story-link story-link-action" data-story-contact hidden>Tell me your project story <span aria-hidden="true">✦</span></button></div>
   </aside>
 
-  <div id="narration" class="narration v11-story-narration" aria-live="polite" hidden>
+  <div id="narration" class="narration v11-story-narration" aria-live="off" hidden>
     <span id="narrationChapter">MY STORY</span>
-    <p id="narrationLine"></p>
+    <p id="narrationLine" aria-live="polite" aria-atomic="true"></p>
+    <div class="v11-film-progress" aria-label="Story film progress">
+      <span id="v11FilmChapterCount">01 / 11</span>
+      <progress id="v11FilmProgress" max="100" value="0" aria-label="Film progress"></progress>
+      <span id="v11FilmClock">0:00 / 1:00</span>
+    </div>
     <div class="v11-film-controls">
-      <button type="button" id="skipTour" aria-label="Skip the story and enter the interactive universe">Explore the universe</button>
+      <button type="button" id="v11FilmPrevious" aria-label="Previous story chapter">Previous</button>
+      <button type="button" id="v11FilmPause" aria-label="Pause story" aria-pressed="false">Pause</button>
+      <button type="button" id="v11FilmNext" aria-label="Next story chapter">Next</button>
+      <button type="button" id="skipTour" aria-label="Skip the story and enter the interactive universe">Explore freely</button>
     </div>
   </div>
 
@@ -261,11 +269,11 @@
 <script defer src="../universe-v6/portrait-data.js?v=7"></script>
 <script defer src="./cinema-audio-v11.js?v=8"></script>
 <script defer src="./reference-music-v11.js?v=2"></script>
-<script defer src="./voice-narration-v11.js?v=5"></script>
+<script defer src="./voice-narration-v11.js?v=6"></script>
 <script defer src="./voice-studio-v11.js?v=5"></script>
 <script defer src="./portrait-v11.js?v=11"></script>
 <script defer src="./project-inquiry-v11.js?v=2"></script>
-<script type="module" src="./app.js?v=34"></script>
+<script type="module" src="./app.js?v=35"></script>
 <script>
   window.addEventListener('DOMContentLoaded',()=>{
     setTimeout(()=>{
