@@ -7,6 +7,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { makeGalaxy } from './galaxy.js?v=14';
 import { buildInterface } from './ui.js?v=15';
+import { createStorySpark } from './story-spark-v11.js?v=1';
 
 const $=id=>document.getElementById(id);
 const data=window.JL_V9_DATA;
@@ -21,7 +22,8 @@ const homePosition=new THREE.Vector3(0,0,INITIAL_Z);
 const homeTarget=new THREE.Vector3();
 const pointer=new THREE.Vector2();
 const raycaster=new THREE.Raycaster();
-let renderer=null,camera=null,controls=null,composer=null,bloom=null,galaxy=null;
+let renderer=null,camera=null,controls=null,composer=null,bloom=null,galaxy=null,storySpark=null;
+const sparkAheadPosition=new THREE.Vector3(),sparkAheadLook=new THREE.Vector3();
 let width=1,height=1,mobile=false,frame=0,lastTime=0,paused=false,loaded=false;
 let fly=null,tour=null,resizeTimer=0,lowFrames=0,avgFPS=0,qualityReduced=false;
 let audio=null,audioOn=false;
@@ -209,6 +211,7 @@ function updateFly(time){
 function stopTour(returnHome=true){
  if(!tour)return;
  tour=null;ui.setTourState(false);controls.enabled=true;
+ storySpark?.hide();
  window.JL_V11_SOUND?.onTravel?.(0,false);
  document.body.classList.remove('story-film');
  delete document.body.dataset.storyChapter;
@@ -278,6 +281,7 @@ function startTour(){
   elapsed+=beat.duration;return part;
  });
  const rail=makeCameraRail(steps);
+ storySpark?.show(rail[0].look,'home');
  tour={start:performance.now(),duration:elapsed,steps,rail,index:-1,
   velocity:0,previous:camera.position.clone(),previousTime:0};
  controls.enabled=false;
@@ -315,7 +319,16 @@ function updateTour(time){
   camera.position.copy(tour.rail[index+1].position);
   controls.target.copy(tour.rail[index+1].look);
  }else interpolateRail(tour.rail,index,elapsed,camera.position,controls.target);
+ const advance=Math.min(tour.duration,elapsed+(mobile?680:900));
+ let aheadIndex=tour.steps.findIndex(item=>advance<item.end);
+ if(aheadIndex<0)aheadIndex=tour.steps.length-1;
+ interpolateRail(tour.rail,aheadIndex,advance,sparkAheadPosition,sparkAheadLook);
+ // The guiding spark moves through the authored 3D destinations slightly
+ // ahead of the viewer. The camera follows its path, never swapping scenes.
+ sparkAheadLook.lerp(controls.target,.22);
+ controls.target.lerp(sparkAheadLook,reduceMotion.matches?0:.20);
  camera.lookAt(controls.target);
+ storySpark?.update(sparkAheadLook,time*.001,renderer?.getPixelRatio()||1,beat.target);
  const dt=(elapsed-tour.previousTime)*.001;
  if(dt>.003){
   const instantaneous=camera.position.distanceTo(tour.previous)/dt;
@@ -375,8 +388,11 @@ function setupPostprocess(){
 }
 function refreshScene(){
  const old=galaxy;
+ storySpark?.dispose();storySpark=null;
  mobile=width<=760;
  galaxy=makeGalaxy({aspect:width/height,mobile,data,cameraZ:INITIAL_Z,fov:FOV,pixelRatio:renderer.getPixelRatio()});
+ storySpark=createStorySpark(THREE,galaxy.scene,{mobile,reducedMotion:reduceMotion.matches});
+ if(tour)storySpark?.show(controls.target,tour.steps[Math.max(0,tour.index)]?.target||'home');
  galaxy.continuum?.setProgress(window.JL_V11_PORTRAIT?.state?.().playing?0:1);
  if(old)old.dispose();
  setupPostprocess();
@@ -470,6 +486,7 @@ function frameStep(time){
  if(tour)updateTour(time);
  else if(fly)updateFly(time);
  else controls.update();
+ if(!tour)storySpark?.update(null,time*.001,renderer?.getPixelRatio()||1);
  if(galaxy){
   galaxy.update(time*.001);
   // Focus follows the currently observed constellation; near and far stars defocus naturally.
@@ -581,6 +598,7 @@ function start(){
   focus:id=>ui.showGroup(id),
   story:()=>requestFullStory(),
   skipStory:()=>stopTour(),
+  guidingSpark:()=>storySpark?.getState?.()||null,
   setAppearance:s=>applySettings(s),
   overview
  };
