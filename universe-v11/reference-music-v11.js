@@ -48,11 +48,15 @@
  }
  function onState(event){
   if(event.target!==player)return;
+  const wasPlaying=playing;
   playing=event.data===1;
   if(playing){
    if(muted||!wanted){event.target.pauseVideo();return}
    preferReference(true);setStatus('Now playing');
+   // When audible autoplay is allowed, prepare the authentic voice and chimes as well.
+   if(!window.JL_V11_SOUND?.isEnabled?.())window.JL_V11_SOUND?.setEnabled?.(true);
   }else if(event.data===2){
+   if(wasPlaying&&!muted)wanted=false;
    setStatus('Music paused',true);
   }else if(event.data===0){
    wanted=false;setStatus('Play again',true);
@@ -129,7 +133,7 @@
  });
  // One ordinary first gesture is a fallback for browser-blocked audible autoplay.
  // Never restart after a visitor has deliberately closed or muted the music.
- document.addEventListener('click',event=>{
+ function onFirstGesture(event){
   if(!firstGesture||!event.isTrusted)return;
   firstGesture=false;
   if(event.target?.closest?.('#soundToggle,#v11PortraitSound,#v11ReferenceDock,#v11ReferenceOpen,#v11ReferenceCloseFromPanel'))return;
@@ -137,7 +141,9 @@
    window.JL_V11_SOUND?.setEnabled?.(true);
    if(!playing)requestPlay();
   }
- },true);
+ }
+ document.addEventListener('pointerup',onFirstGesture,true);
+ document.addEventListener('click',onFirstGesture,true);
  window.addEventListener('pagehide',()=>{if(ready&&player)try{player.pauseVideo()}catch(_){}});
  window.JL_V11_REFERENCE_MUSIC={open:userPlay,close,state:()=>({ready,playing,wanted,muted,startSeconds})};
  // Mount immediately, including during the portrait. The real player stays visible.
