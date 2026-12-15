@@ -635,4 +635,8 @@ function start(){
   window.JL_V11_STORY_PENDING=true;
  ui.status('The JL Universe 3D scene is initializing.');
 }
-start();
+if(new URLSearchParams(location.search).has('voice-studio')){
+ // Keep voice recording isolated from the million-point GPU render loop.
+ window.JL_V9_READY=true;
+ if($('loading'))$('loading').hidden=true;
+}else start();
