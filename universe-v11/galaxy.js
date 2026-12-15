@@ -185,6 +185,150 @@ function createRing(scene,p,r,color,opacity=0.25,tilt=0){
  ring.position.copy(p);ring.rotation.x=.22;ring.rotation.z=tilt;scene.add(ring);
  return ring;
 }
+
+/* A real 1,000,000-vertex distant starfield, generated directly in typed arrays.
+   No million-object JS list and only one GPU draw call. The shader is deliberately
+   lightweight: it is cheaper than the elaborate foreground star material. */
+function createDeepStarfield(count,aspect,cameraZ,fov){
+ const positions=new Float32Array(count*3);
+ const colors=new Uint8Array(count*3);
+ const luminosity=new Uint8Array(count);
+ const seeds=new Uint8Array(count);
+ const tan=Math.tan(THREE.MathUtils.degToRad(fov*.5));
+ const unit=1/4294967296;
+ for(let i=0;i<count;i++){
+  let h=(Math.imul(i+1,1664525)+1013904223)>>>0;
+  h^=h<<13;h^=h>>>17;h^=h<<5;
+  const z=-62-(h>>>0)*unit*252;
+  const halfH=tan*(cameraZ-z),halfW=halfH*aspect;
+  h^=h<<13;h^=h>>>17;h^=h<<5;
+  const x=((h>>>0)*unit*2-1)*halfW*1.13;
+  h^=h<<13;h^=h>>>17;h^=h<<5;
+  const y=((h>>>0)*unit*2-1)*halfH*1.14;
+  const j=i*3;positions[j]=x;positions[j+1]=y;positions[j+2]=z;
+  const kind=i%103;
+  if(kind===0){colors[j]=255;colors[j+1]=215;colors[j+2]=171}
+  else if(kind%13===0){colors[j]=178;colors[j+1]=204;colors[j+2]=255}
+  else{colors[j]=213;colors[j+1]=228;colors[j+2]=255}
+  h^=h<<13;h^=h>>>17;h^=h<<5;
+  const q=(h>>>0)*unit;
+  luminosity[i]=q>.9985?105:q>.970?42:q>.84?22:6+Math.floor(q*14);
+  seeds[i]=h>>>24;
+ }
+ const geometry=new THREE.BufferGeometry();
+ geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));
+ geometry.setAttribute('aColor',new THREE.Uint8BufferAttribute(colors,3,true));
+ geometry.setAttribute('aLum',new THREE.Uint8BufferAttribute(luminosity,1,true));
+ geometry.setAttribute('aSeed',new THREE.Uint8BufferAttribute(seeds,1,true));
+ const material=new THREE.ShaderMaterial({
+  vertexShader:[
+   'precision highp float;',
+   'attribute vec3 aColor;attribute float aLum;attribute float aSeed;',
+   'uniform float uTime;uniform float uDensity;uniform float uPixelRatio;uniform float uGlow;uniform float uMotion;',
+   'varying vec3 vColor;varying float vAlpha;',
+   'void main(){',
+   'vec4 eye=modelViewMatrix*vec4(position,1.);',
+   'gl_Position=projectionMatrix*eye;',
+   'float depth=max(1.,-eye.z);',
+   'gl_PointSize=clamp((.66+.36*aSeed)*uPixelRatio*clamp(115./depth,.60,1.12),.56*uPixelRatio,1.17*uPixelRatio);',
+   'float pulse=mix(1.,.86+.14*sin(uTime*(.34+1.3*aSeed)+aSeed*23.),uMotion);',
+   'vAlpha=aLum*uGlow*pulse*step(aSeed,uDensity);',
+   'vColor=aColor;',
+   '}'
+  ].join('\n'),
+  fragmentShader:[
+   'precision highp float;',
+   'varying vec3 vColor;varying float vAlpha;',
+   'void main(){',
+   'float radius=length(gl_PointCoord-.5)*2.;',
+   'float core=1.-smoothstep(.42,1.,radius);',
+   'float a=vAlpha*core;',
+   'if(a<.0015)discard;',
+   'gl_FragColor=vec4(vColor,a);',
+   '}'
+  ].join('\n'),
+  transparent:true,depthWrite:false,depthTest:true,
+  blending:THREE.AdditiveBlending,toneMapped:false,
+  uniforms:{uTime:{value:0},uDensity:{value:.73},uPixelRatio:{value:1},
+   uGlow:{value:1},uMotion:{value:1}}
+ });
+ const points=new THREE.Points(geometry,material);
+ points.frustumCulled=false;
+ points.renderOrder=-3;
+ return {points,material,count};
+}
+
+/* Occasional moving shooting stars. Each meteor is one lightweight animated
+   trail + an optical halo, so it does not simulate physics or add heavy meshes. */
+function createShootingStars(scene,aspect,mobile,cameraZ,fov,glowTexture){
+ const segments=15;
+ const paths=[];
+ for(let k=0;k<(mobile?2:3);k++){
+  const positions=new Float32Array(segments*2*3);
+  const rgb=new Float32Array(segments*2*3);
+  for(let i=0;i<segments;i++){
+   const intensity=Math.pow(1-i/segments,1.55);
+   const shade=[.78*intensity,.87*intensity,1.*intensity];
+   for(let v=0;v<2;v++){
+    const o=(i*2+v)*3;
+    rgb[o]=shade[0];rgb[o+1]=shade[1];rgb[o+2]=shade[2];
+   }
+  }
+  const geom=new THREE.BufferGeometry();
+  geom.setAttribute('position',new THREE.BufferAttribute(positions,3).setUsage(THREE.DynamicDrawUsage));
+  geom.setAttribute('color',new THREE.BufferAttribute(rgb,3));
+  const mat=new THREE.LineBasicMaterial({transparent:true,opacity:0,vertexColors:true,
+   depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending});
+  const trail=new THREE.LineSegments(geom,mat);trail.frustumCulled=false;trail.renderOrder=3;
+  scene.add(trail);
+  const halo=addHalo(scene,new THREE.Vector3(0,0,-18-k*7),'#d8e9ff',mobile?.52:.80,0,glowTexture);
+  halo.renderOrder=4;trail.visible=false;halo.visible=false;
+  paths.push({
+   trail,halo,positions,geom,mat,
+   period:8.5+k*3.85,offset:2.3+k*3.15,duration:1.00+k*.13,
+   startU:.19+rnd(k*31+7)*.48,startV:.11+rnd(k*23+9)*.26,
+   travelU:.16+rnd(k*19+1)*.08,travelV:.19+rnd(k*17+3)*.11,
+   z:-15-k*9
+  });
+ }
+ function hide(){for(const p of paths){p.trail.visible=false;p.halo.visible=false}}
+ function update(time){
+  for(const p of paths){
+   const phase=(time+p.offset)%p.period;
+   const active=phase<p.duration;
+   p.trail.visible=active;p.halo.visible=active;
+   if(!active)continue;
+   const t=phase/p.duration;
+   const rise=Math.min(1,t*8),fall=Math.min(1,(1-t)*5);
+   const fade=Math.max(0,Math.min(rise,fall));
+   const head=positionFromFraction([
+    p.startU+p.travelU*t,p.startV+p.travelV*t,p.z
+   ],cameraZ,fov,aspect);
+   p.halo.position.copy(head);p.halo.material.opacity=fade*.54;
+   p.mat.opacity=fade*.73;
+   for(let i=0;i<segments;i++){
+    const tail0=i/segments,tail1=(i+1)/segments;
+    const a=head.clone().add(new THREE.Vector3(
+     -p.travelU*tail0*22,-p.travelV*tail0*16,0));
+    const b=head.clone().add(new THREE.Vector3(
+     -p.travelU*tail1*22,-p.travelV*tail1*16,0));
+    // Frustum-space travel distances scale with scene dimensions.
+    const screenScale=2*Math.tan(THREE.MathUtils.degToRad(fov*.5))*(cameraZ-p.z);
+    const xScale=screenScale*aspect*.012,yScale=screenScale*.012;
+    const j=i*6;
+    p.positions[j]=head.x-(p.travelU*tail0*screenScale*aspect*.28);
+    p.positions[j+1]=head.y+(p.travelV*tail0*screenScale*.28);
+    p.positions[j+2]=p.z;
+    p.positions[j+3]=head.x-(p.travelU*tail1*screenScale*aspect*.28);
+    p.positions[j+4]=head.y+(p.travelV*tail1*screenScale*.28);
+    p.positions[j+5]=p.z;
+   }
+   p.geom.attributes.position.needsUpdate=true;
+  }
+ }
+ return {update,hide,count:paths.length};
+}
+
 function generateBackground(n,aspect,cameraZ,fov){
  const points=[],temp=THREE.MathUtils.degToRad(fov*.5),tan=Math.tan(temp);
  for(let i=0;i<n;i++){
@@ -377,6 +521,9 @@ export function makeGalaxy({aspect,mobile=false,data,cameraZ=42,fov=45,pixelRati
   groups[id]={position:p,core,halo,atmosphere,hit};hotspots.push(hit);
  }
  const ambientPoints=generateBackground(mobile?8500:28500,aspect,cameraZ,fov);
+ const millionStarfield=createDeepStarfield(mobile?60000:1000000,aspect,cameraZ,fov);
+ scene.add(millionStarfield.points);
+ const meteors=createShootingStars(scene,aspect,mobile,cameraZ,fov,sharedGlow);
  const foregroundPoints=generateForeground(mobile?63:154,aspect,cameraZ,fov);
  const nebulaPoints=makeNebulaWisps(aspect,mobile,cameraZ,fov);
  const softGalaxies=[];
@@ -484,8 +631,8 @@ export function makeGalaxy({aspect,mobile=false,data,cameraZ=42,fov=45,pixelRati
   makePoints(shapePoints,shader)
  ].filter(Boolean);
  points.forEach((mesh,index)=>{mesh.renderOrder=index===1?1:0;scene.add(mesh)});
- let glow=.6,density=.73,aperture=.8,twinkle=true,focusDist=cameraZ;
- function configure({glow:g=glow,density:d=density,blur=true,motion=true,pixelRatio:pr=pixelRatio,focusDistance:fd=focusDist}={}){
+ let glow=.6,density=.73,aperture=.8,twinkle=true,focusDist=cameraZ,shootingStars=true;
+ function configure({glow:g=glow,density:d=density,blur=true,motion=true,meteors:meteorEnabled=shootingStars,pixelRatio:pr=pixelRatio,focusDistance:fd=focusDist}={}){
   glow=clamp(g,0,1);density=clamp(d,.15,1);aperture=blur?.8:0;twinkle=motion;
   focusDist=fd;
   shader.uniforms.uPixelRatio.value=pr;
@@ -494,6 +641,11 @@ export function makeGalaxy({aspect,mobile=false,data,cameraZ=42,fov=45,pixelRati
   shader.uniforms.uDensity.value=density;
   shader.uniforms.uFocusDistance.value=focusDist;
   shader.uniforms.uTwinkle.value=twinkle?1:0;
+  shootingStars=!!meteorEnabled;
+  millionStarfield.material.uniforms.uDensity.value=density;
+  millionStarfield.material.uniforms.uPixelRatio.value=pr;
+  millionStarfield.material.uniforms.uGlow.value=.48+glow*.75;
+  millionStarfield.material.uniforms.uMotion.value=twinkle?1:0;
   for(const [id,o] of Object.entries(groups)){
    const primary=['corporate','job','code','creative','civic'].includes(id);
    const baseline=id==='visitor'?.65:id==='corporate'?.69:primary?.48:id==='orbit'?.57:.30;
@@ -503,6 +655,8 @@ export function makeGalaxy({aspect,mobile=false,data,cameraZ=42,fov=45,pixelRati
  }
  function update(time){
   shader.uniforms.uTime.value=time;
+  millionStarfield.material.uniforms.uTime.value=time;
+  if(shootingStars&&twinkle)meteors.update(time);else meteors.hide();
   if(twinkle)centralGroup.rotation.z=time*.0036;
   if(!twinkle)return;
   for(const t of trails){
@@ -527,6 +681,7 @@ export function makeGalaxy({aspect,mobile=false,data,cameraZ=42,fov=45,pixelRati
  configure();
  return {scene,groups,hotspots,products,projectStars,brandStars,update,dispose,configure,
   setCoreVisible:visible=>{centralGroup.visible=!!visible;centralHalo.visible=!!visible;centralWarmHalo.visible=!!visible},
-  counts:{central:centralSpiral.length,deep:ambientPoints.length,near:foregroundPoints.length,nebula:nebulaPoints.length,galaxies:softGalaxies.length,
+  setDistantStarsVisible:visible=>{millionStarfield.points.visible=!!visible},
+  counts:{millionStarfield:millionStarfield.count,shootingStars:meteors.count,central:centralSpiral.length,deep:ambientPoints.length,near:foregroundPoints.length,nebula:nebulaPoints.length,galaxies:softGalaxies.length,
    constellations:dustPoints.length,trails:shapePoints.length,facts:products.length,projects:projectStars.length,brands:brandStars.length}};
 }
