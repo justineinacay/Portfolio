@@ -65,6 +65,7 @@
  }
  function play(id){
   if(!enabled||!ready||!clips.has(id)||document.hidden)return false;
+  if(currentId===id&&voicePlayer&&!voicePlayer.ended)return true;
   stop();
   const item=clips.get(id);
   if(!voicePlayer)voicePlayer=new Audio();
