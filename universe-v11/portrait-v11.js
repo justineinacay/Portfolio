@@ -7,7 +7,6 @@
  const $=id=>document.getElementById(id);
  const root=$('v11PortraitIntro'),canvas=$('v11PortraitCanvas');
  const skipButton=$('v11PortraitSkip'),replayButton=$('v11PortraitReplay');
- const indicator=$('v11PortraitProgress');
  if(!root||!canvas||!skipButton||!replayButton)return;
  const source=window.JL_PORTRAIT_POINTS;
  const hasPortrait=!!source&&source.length===24000;
@@ -105,7 +104,6 @@
   if(ctx)ctx.clearRect(0,0,w,h);
   window.JL_V11_CONTINUUM?.setProgress?.(1);
   root.style.setProperty('--veil','1');
-  indicator.style.width='0';
   const continueToGalaxy=!skipped&&chainToStory;
   chainToStory=false;
   window.JL_V11_STORY_PENDING=continueToGalaxy;
@@ -120,11 +118,9 @@
   const diff=lastTime?Math.min(55,Math.max(0,now-lastTime)):16;
   elapsed+=diff;lastTime=now;
   const total=reduced.matches?3400:duration;
-  const progress=clamp(elapsed/total,0,1);
   const fadeAt=reduced.matches?2250:6300;
   const fadeLength=reduced.matches?1150:1200;
   root.style.opacity=String(1-ease(clamp((elapsed-fadeAt)/fadeLength,0,1)));
-  indicator.style.width=(progress*100).toFixed(2)+'%';
   const phase=elapsed>(reduced.matches?450:5350)?'release':elapsed>(reduced.matches?20:3300)?'formed':'assembling';
   if(root.dataset.phase!==phase){
    root.dataset.phase=phase;
