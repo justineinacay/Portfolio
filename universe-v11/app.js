@@ -27,16 +27,10 @@ let fly=null,tour=null,resizeTimer=0,lowFrames=0,avgFPS=0,qualityReduced=false;
 let audio=null,audioOn=false;
 let settings={glow:.60,density:1,blur:true,twinkle:true,core:true,performance:false,shootingStars:true};
 const camDrag={x:0,y:0,active:false};
-const narrations={
- corporate:['THE FOUNDATION','The experience that shaped my approach to marketing and growth.'],
- orbit:['THE CONNECTION','Different worlds, connected by one purpose.'],
- job:['JOB COLLECTIVES','Connecting talent and opportunity.'],
- code:['CODE COLLECTIVES','Building tools and systems for everyday challenges.'],
- creative:['CREATIVE COLLECTIVES','Turning ideas into memorable experiences.'],
- civic:['CIVIC COLLECTIVES','Imagining technology for the common good.'],
- visitor:['A NEW SPARK','Every star has a story. The next one could begin with you.']
-};
-const journeyOrder=['corporate','orbit','job','code','creative','civic','visitor'];
+// Single editable screenplay shared by portrait captions and the 3D chapter director.
+const storyBeats=(window.JL_V11_STORY?.beats||[]).filter(beat=>
+ beat&&typeof beat.id==='string'&&Number.isFinite(beat.duration)&&beat.duration>=1500);
+let pausedAt=0;
 
 function pixelRatio(){return Math.min(window.devicePixelRatio||1,qualityReduced?(mobile?1:1.18):(mobile?1.45:1.85))}
 function applySettings(s){
@@ -167,45 +161,78 @@ function updateFly(time){
 }
 function stopTour(returnHome=true){
  if(!tour)return;
- tour=null;ui.setTourState(false);
- controls.enabled=true;
+ tour=null;ui.setTourState(false);controls.enabled=true;
+ document.body.classList.remove('story-film');
+ delete document.body.dataset.storyChapter;
  if(returnHome)flyTo(homePosition,homeTarget,1200);
+ document.dispatchEvent(new CustomEvent('jl:story-stopped',{detail:{skipped:returnHome}}));
 }
-function tourPos(id){
- const p=galaxy.groups[id].position;
- return p.clone().add(new THREE.Vector3(mobile?.4:3.0,.6,mobile?14.6:16));
+function storyShot(beat){
+ if(beat.target==='home')return {position:homePosition.clone(),look:homeTarget.clone()};
+ const target=beat.target==='brand'?
+  (galaxy.brandStars||[]).find(x=>x.brand.id===beat.brand)?.position||galaxy.groups.corporate?.position:
+  galaxy.groups[beat.target]?.position;
+ if(!target)return {position:homePosition.clone(),look:homeTarget.clone()};
+ const offset=beat.target==='brand'?new THREE.Vector3(mobile?.3:1.95,.35,mobile?11.9:12.9):
+  new THREE.Vector3(mobile?.45:3.05,.75,mobile?13.2:16.5);
+ return {position:target.clone().add(offset),look:target.clone()};
 }
 function startTour(){
- if(reduceMotion.matches){ui.status('Motion reduction is enabled. All constellations are available through the navigation.');return}
- if(!galaxy)return;
+ if(!galaxy||!loaded){window.JL_V11_STORY_PENDING=true;return}
  if(tour)stopTour(false);
- ui.closeStory(false);
- clearFlight();
- const path=[camera.position.clone()],looks=[controls.target.clone()];
- journeyOrder.forEach(id=>{path.push(tourPos(id));looks.push(galaxy.groups[id].position.clone())});
- path.push(homePosition.clone());looks.push(homeTarget.clone());
- tour={
-  start:performance.now(),duration:34500,
-  curve:new THREE.CatmullRomCurve3(path,false,'centripetal'),
-  looks,chapter:-1
- };
+ if(!storyBeats.length){ui.status('Story unavailable. Explore the stars directly.');return}
+ ui.closeStory(false);clearFlight();
+ let elapsed=0;
+ const steps=storyBeats.map((beat,index)=>{
+  const part={...beat,index,start:elapsed,end:elapsed+beat.duration};
+  elapsed+=beat.duration;return part;
+ });
+ tour={start:performance.now(),duration:elapsed,steps,index:-1,
+  fromPosition:camera.position.clone(),fromTarget:controls.target.clone(),
+  toPosition:homePosition.clone(),toTarget:homeTarget.clone()};
  controls.enabled=false;
- ui.setTourState(true,'Follow the stars that shaped my work, ideas, and ventures.','THE JL UNIVERSE');
+ ui.setTourState(true,'The story behind the stars begins here.','MY STORY');
+ document.body.classList.add('story-film');
+ $('skipTour')?.focus({preventScroll:true});
+ document.dispatchEvent(new CustomEvent('jl:story-started',{detail:{chapters:steps.length,duration:elapsed}}));
+}
+function requestFullStory(){
+ if(window.JL_V11_PORTRAIT?.state?.().playing)return;
+ if(tour)stopTour(false);
+ if(window.JL_V11_PORTRAIT?.replayStory)window.JL_V11_PORTRAIT.replayStory();
+ else startTour();
 }
 function updateTour(time){
  if(!tour)return;
- const t=clamp((time-tour.start)/tour.duration,0,1);
- camera.position.copy(tour.curve.getPointAt(t));
- const pos=t*(tour.looks.length-1),index=Math.min(tour.looks.length-2,Math.floor(pos));
- controls.target.lerpVectors(tour.looks[index],tour.looks[index+1],ease(pos-index));
- camera.lookAt(controls.target);
- const current=Math.min(journeyOrder.length-1,Math.max(0,Math.round(pos-1)));
- if(current!==tour.chapter){
-  tour.chapter=current;
-  const ch=narrations[journeyOrder[current]];
-  if(ch)ui.setTourBeat(ch[1],ch[0]);
+ const elapsed=clamp(time-tour.start,0,tour.duration);
+ let index=tour.steps.findIndex(beat=>elapsed<beat.end);
+ if(index<0)index=tour.steps.length-1;
+ const beat=tour.steps[index];
+ if(index!==tour.index){
+  tour.index=index;tour.fromPosition.copy(camera.position);tour.fromTarget.copy(controls.target);
+  const shot=storyShot(beat);tour.toPosition.copy(shot.position);tour.toTarget.copy(shot.look);
+  ui.setTourBeat(beat.text,beat.section);
+  document.body.dataset.storyChapter=beat.target;
+  const label=$('v11FilmIndex');
+  if(label)label.textContent=String(index+1).padStart(2,'0')+' / '+String(tour.steps.length).padStart(2,'0');
+  const subtitle=$('narrationLine');
+  if(subtitle&&!reduceMotion.matches&&typeof subtitle.animate==='function'){
+   subtitle.animate([{opacity:.10,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)'}],
+    {duration:480,easing:'cubic-bezier(.22,1,.36,1)'});
+  }
  }
- if(t>=1)stopTour();
+ const local=clamp(elapsed-beat.start,0,beat.duration);
+ const blend=reduceMotion.matches?1:ease(clamp(local/Math.min(2500,beat.duration*.58),0,1));
+ camera.position.lerpVectors(tour.fromPosition,tour.toPosition,blend);
+ controls.target.lerpVectors(tour.fromTarget,tour.toTarget,blend);
+ camera.lookAt(controls.target);
+ const completion=Math.round(elapsed/tour.duration*100);
+ if($('v11FilmFill'))$('v11FilmFill').style.width=completion+'%';
+ if($('v11FilmProgress'))$('v11FilmProgress').setAttribute('aria-valuenow',String(completion));
+ if(elapsed>=tour.duration){
+  stopTour(false);
+  ui.status('The story has ended. Explore the constellations and discover more.');
+ }
 }
 function configureRenderer(){
  mobile=window.innerWidth<=760;
