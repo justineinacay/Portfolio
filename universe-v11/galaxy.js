@@ -555,6 +555,9 @@ function makeStellarContinuum(scene,{aspect,mobile,cameraZ,fov}){
    target[off+1]=Math.sin(theta)*xy;
    target[off+2]=z*rad;
   }
+  // The portrait's very first point becomes the guide spark's origin.
+  // Both are the same indexed, real 3D destination: no visual reset.
+  if(i===0){target[off]=0;target[off+1]=0;target[off+2]=0}
   const tone=colorMap[i%19===0?4:i%13===0?2:i%4===0?3:i%3===0?1:0];
   colors[off]=tone[0];colors[off+1]=tone[1];colors[off+2]=tone[2];
   power[i]=Math.floor((.23+.77*Math.pow(light,.65))*255);
@@ -607,6 +610,7 @@ function makeStellarContinuum(scene,{aspect,mobile,cameraZ,fov}){
  const v=new THREE.Vector3();
  return {
   count:n,mesh,target,start,
+  guideOrigin:()=>new THREE.Vector3(target[0],target[1],target[2]),
   setProgress:value=>{material.uniforms.uTravel.value=clamp(value,0,1)},
   progress:()=>material.uniforms.uTravel.value,
   update:(time,pixelRatio)=>{
