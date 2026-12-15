@@ -229,6 +229,16 @@
   if(/^https:\/\/[a-z0-9.-]+\/functions\/v1\/portfolio-analytics$/i.test(endpoint) && location.protocol==='https:'){
    fetch(endpoint+'?mode=count',{cache:'no-store',mode:'cors'}).then(r=>{if(!r.ok)throw Error('Unavailable');return r.json()}).then(applyPublicAnalytics).catch(()=>{});
   }
+  // Keep the film, portrait, nav and secondary sheets synchronized.
+  document.addEventListener('jl:portrait-started',()=>{
+   closeSheets(false);shell.dataset.chatLaunch='false';setNav('journey');
+  });
+  document.addEventListener('jl:portrait-finished',event=>{
+   if(!event.detail?.continueToGalaxy)setNav('explore');
+  });
+  document.addEventListener('jl:story-started',()=>setNav('journey'));
+  document.addEventListener('jl:story-stopped',()=>setNav('explore'));
+  if(window.JL_V11_PORTRAIT?.state?.().playing)setNav('journey');
   // Keep the top nav accurate when the camera tour finishes naturally.
   const observer=new MutationObserver(()=>{
    if(!document.body.classList.contains('touring')&&!document.body.classList.contains('portrait-playing')&&document.querySelector('.v11-nav-active')?.dataset.v11Action==='journey')setNav('explore');
