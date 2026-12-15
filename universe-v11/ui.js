@@ -161,10 +161,26 @@ export function buildInterface(data,callbacks){
   labels.forEach(el=>el.classList.remove('selected'));
   if(restore&&lastFocus?.isConnected)lastFocus.focus({preventScroll:true});
  }
+ function setPanelContext(id){
+  const panel=$('storyPanel');
+  panel.dataset.panelGroup=id;
+  $('panelLink').hidden=id==='visitor';
+  $('panelContactButton').hidden=id!=='visitor';
+ }
+ function renderVisitorInvite(){
+  const root=$('panelFacts');root.replaceChildren();
+  const invite=document.createElement('div');invite.className='visitor-invite';
+  safeText(invite,'strong','What if your idea became the next star?');
+  safeText(invite,'p','Tell me what sparked it, what you would love to change, and why it matters. You do not need a finished brief.');
+  const btn=safeText(invite,'button','Start with your story');btn.type='button';btn.setAttribute('data-story-contact','');
+  root.appendChild(invite);
+ }
  function linkFor(id){
-  if(id==='job')return {url:'https://jobcollectives.github.io/home/',title:'Explore Job Collectives'};
-  if(id==='orbit'||id==='civic'||id==='creative'||id==='code')return {url:'https://ourcollectives.github.io/home/',title:'Discover The Collectives'};
-  if(id==='visitor')return {url:'mailto:'+data.email+'?subject=Discuss%20a%20project',title:'Discuss a project'};
+  if(id==='job')return {url:'https://ourjobcollectives.github.io/home/',title:'Explore Job Collectives'};
+  if(id==='code')return {url:'https://ourcodecollectives.github.io/home/',title:'Explore Code Collectives'};
+  if(id==='creative')return {url:'https://ourcreativecollectives.github.io/home/',title:'Explore Creative Collectives'};
+  if(id==='orbit'||id==='civic')return {url:'https://ourcollectives.github.io/home/',title:'Discover The Collectives'};
+  if(id==='visitor')return {url:'#tell-your-story',title:'Tell your project story'};
   return {url:'../portfolio.html',title:'View professional portfolio'};
  }
  function renderRelated(facts=[],projects=[],active=null,brands=[]){
@@ -180,8 +196,9 @@ export function buildInterface(data,callbacks){
     safeText(button,'span',brand.title.slice(0,1),'brand-card-initial');
     const copy=safeText(button,'span','','brand-card-copy');
     safeText(copy,'strong',brand.title);
-    safeText(copy,'small',brand.role+' · '+brand.period);
-    button.title=brand.description;
+    safeText(copy,'small',brand.role);
+    safeText(copy,'span',brand.period,'brand-card-period');
+    button.title='Explore '+brand.title+' · '+brand.role;
     button.addEventListener('click',()=>showBrand(brand,button));
     list.appendChild(button);
    }
@@ -229,6 +246,7 @@ export function buildInterface(data,callbacks){
   lastFocus=source||document.activeElement;
   open=id;seen.add(id);progress();
   const panel=$('storyPanel');panel.hidden=false;
+  setPanelContext(id);
   $('panelKicker').textContent=g.eyebrow||'THE JL UNIVERSE';
   $('panelStatus').textContent=g.status||'PORTFOLIO STORY';
   $('panelTitle').textContent=g.title;
@@ -240,6 +258,7 @@ export function buildInterface(data,callbacks){
   const facts=data.facts.filter(f=>g.factGroups?.includes(f.group) &&
     !projects.some(p=>plain(p.title)===plain(f.title)));
   renderRelated(facts,projects,null,id==='corporate'?(data.brands||[]):[]);
+  if(id==='visitor')renderVisitorInvite();
   const link=linkFor(id),a=$('panelLink');
   a.href=link.url;a.replaceChildren(document.createTextNode(link.title+' '));
   const arrow=safeText(a,'span','↗');arrow.setAttribute('aria-hidden','true');
@@ -254,6 +273,7 @@ export function buildInterface(data,callbacks){
   closeChat(false);lastFocus=source||document.activeElement;
   open=f.id;seen.add(id);progress();
   $('storyPanel').hidden=false;
+  setPanelContext(id);
   $('panelKicker').textContent=g.title.toUpperCase()+' / A CONNECTED STAR';
   $('panelStatus').textContent=f.status||'Status to verify';
   $('panelTitle').textContent=f.title;
@@ -275,6 +295,7 @@ export function buildInterface(data,callbacks){
   closeChat(false);
   lastFocus=source||document.activeElement;open=brand.id;seen.add('corporate');progress();
   const panel=$('storyPanel');panel.hidden=false;
+  setPanelContext('corporate');
   $('panelKicker').textContent='CORPORATE / BRAND EXPERIENCE';
   $('panelStatus').textContent=brand.period;
   $('panelTitle').textContent=brand.title;
@@ -298,6 +319,7 @@ export function buildInterface(data,callbacks){
   lastFocus=source||document.activeElement;
   open=p.id;seen.add(id);progress();
   const panel=$('storyPanel');panel.hidden=false;
+  setPanelContext(id);
   $('panelKicker').textContent=g.title.toUpperCase()+' / PROJECT STAR';
   $('panelStatus').textContent=p.status||'Status to verify';
   $('panelTitle').textContent=p.title;
