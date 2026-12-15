@@ -36,14 +36,14 @@
   canvas.style.width=w+'px';canvas.style.height=h+'px';
   if(ctx)ctx.setTransform(dpr,0,0,dpr,0,0);
   if(!hasPortrait||!ctx)return;
-  const count=w<760?4000:8000,step=count===4000?2:1;
+  const count=w<=760?4000:8000,step=count===4000?2:1;
   const x=new Float32Array(count),y=new Float32Array(count),
    sx=new Float32Array(count),sy=new Float32Array(count),
    ex=new Float32Array(count),ey=new Float32Array(count),
    brightness=new Float32Array(count),delay=new Float32Array(count),
    size=new Float32Array(count),colors=new Uint8Array(count);
-  const scale=Math.min((w<760?.86:.61)*w/360,(w<760?.55:.70)*h/405,2.35);
-  const cx=w*.5,cy=h*(w<760?.415:.46);
+  const scale=Math.min((w<=760?.86:.61)*w/360,(w<=760?.55:.70)*h/405,2.35);
+  const cx=w*.5,cy=h*(w<=760?.415:.46);
   const edge=Math.min(w,h);
   for(let i=0;i<count;i++){
    const k=i*step,px=source[k*3],py=source[k*3+1];
@@ -57,7 +57,7 @@
    ey[i]=y[i]+(y[i]-cy)*(.20+r*.76)+Math.sin(angle)*edge*(.19+a*.47);
    brightness[i]=.23+Math.pow(lum,.69)*.71;
    delay[i]=hash(i*29+6);
-   size[i]=(w<760?.9:1.05)+hash(i*7+3)*.84+(lum>.86?.32:0);
+   size[i]=(w<=760?.9:1.05)+hash(i*7+3)*.84+(lum>.86?.32:0);
    colors[i]=lum>.78?0:i%19===0?4:i%13===0?2:i%4===0?3:1;
   }
   model={count,x,y,sx,sy,ex,ey,brightness,delay,size,colors,scale,cx,cy,targets:null};
