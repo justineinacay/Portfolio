@@ -114,10 +114,53 @@
   }
   related.appendChild(evidence);
  }
+ function renderCorporateOverview(){
+  const related=$('panelFacts');
+  if(!related||!data?.brands)return;
+  related.querySelector('.v11-corporate-overview')?.remove();
+  const shown=$('panelTitle')?.textContent||'Corporate';
+  const brand=(data.brands||[]).find(b=>b.title===shown);
+  const overview=document.createElement('div');overview.className='v11-corporate-overview';
+  const eyebrow=document.createElement('span');eyebrow.className='v11-overview-eyebrow';
+  eyebrow.textContent=brand?'AN EXPERIENCE IN THE UNIVERSE':'THE CAREER BEHIND THE UNIVERSE';
+  overview.appendChild(eyebrow);
+  const note=document.createElement('p');note.className='v11-overview-note';
+  note.textContent=brand?
+   'My work with '+brand.title+' as '+brand.role+' is one chapter of the experience that shaped how I approach growth and building.':
+   'My professional journey connects the organizations I have worked with, the problems I have solved, and the experience I continue bringing into the ventures I build.';
+  overview.appendChild(note);
+  const fields=document.createElement('div');fields.className='v11-overview-metrics';
+  for(const [label,value] of (brand?[
+    ['Role',brand.role],['Period',brand.period]
+   ]:[
+    ['Organizations',String((data.brands||[]).length)],
+    ['Documented highlights',String((data.facts||[]).filter(f=>f.group==='corp').length)]
+   ])){
+   const box=document.createElement('div');box.className='v11-overview-metric';
+   const heading=document.createElement('strong');heading.textContent=value;
+   const desc=document.createElement('span');desc.textContent=label;
+   box.append(heading,desc);fields.appendChild(box);
+  }
+  overview.appendChild(fields);
+  const more=document.createElement('button');more.type='button';more.className='v11-overview-all';
+  more.textContent=brand?'Discover other organizations':'Explore the organizations';
+  more.addEventListener('click',()=>activateCorporateTab('brands'));
+  overview.appendChild(more);
+  related.prepend(overview);
+ }
  function activateCorporateTab(mode){
   const valid=['overview','brands','experience','impact'];
   if(!valid.includes(mode))mode='overview';
-  $('storyPanel').dataset.corporateTab=mode;
+  const panel=$('storyPanel');
+  panel.dataset.corporateTab=mode;
+  if(mode==='overview')renderCorporateOverview();
+  const subheading=panel.querySelector('.story-related>span');
+  if(subheading)subheading.textContent={
+   overview:'THE STORY SO FAR',
+   brands:'BRANDS & ORGANIZATIONS',
+   experience:'ROLES & RESPONSIBILITIES',
+   impact:'DOCUMENTED WORK'
+  }[mode];
   document.querySelectorAll('[data-corporate-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.corporateTab===mode)));
   if(mode==='experience'||mode==='impact')renderExperienceProof();
  }
