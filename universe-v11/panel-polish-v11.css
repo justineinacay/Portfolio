@@ -232,3 +232,13 @@
  .story-panel .story-star{height:35px!important;min-height:35px!important}
  .story-panel .story-related{padding-top:10px!important}
 }
+
+/* Long role titles stay inside their own editorial fields. */
+.story-panel .v11-overview-metric strong{
+ font:650 12px/1.45 "DM Sans",sans-serif;
+ overflow-wrap:anywhere;word-break:normal;
+}
+.story-panel .v11-overview-metric strong:not(:first-child){font-size:12px}
+.story-panel[data-panel-group="corporate"] .story-related .v11-overview-all:focus-visible{
+ outline:2px solid #bcb4ff;outline-offset:3px;
+}
