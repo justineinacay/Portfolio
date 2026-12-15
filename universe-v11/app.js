@@ -311,6 +311,7 @@ function updateTour(time){
   window.JL_V11_SOUND?.onChapter?.(beat,index);
   window.JL_V11_VOICE?.onChapter?.(beat,index);
   document.body.dataset.storyChapter=beat.target;
+  document.body.dataset.storyBeat=beat.id;
   const subtitle=$('narrationLine');
   if(subtitle&&!reduceMotion.matches&&typeof subtitle.animate==='function'){
    subtitle.animate([{opacity:.10,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],
