@@ -308,11 +308,6 @@
   if(document.hidden){ctx.suspend().catch(()=>{})}
   else if(enabled)ctx.resume().then(()=>{if(!score)startScore()}).catch(()=>{});
  });
- // Story buttons are direct user gestures: audio can legally begin here.
- document.addEventListener('click',event=>{
-  if(enabled)return;
-  if(event.target.closest('#v11JourneyButton,#tourButton,#v11PortraitReplay,[data-v11-action="journey"]'))setEnabled(true);
- },true);
  window.addEventListener('pagehide',()=>{if(ctx){master.gain.value=0;stopScore()}});
  window.JL_V11_SOUND={toggle:()=>setEnabled(!(enabled&&ctx?.state==='running')),setEnabled,setScoreVolume,setExternalMusic,onPortraitPhase,onChapter,onMeteor,onTravel,onStarSelect,setNarrationActive,
   isEnabled:()=>enabled,isRunning:()=>!!(enabled&&ctx?.state==='running'),available:!!AC};
