@@ -5,8 +5,8 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { makeGalaxy } from './galaxy.js?v=17';
-import { buildInterface } from './ui.js?v=18';
+import { makeGalaxy } from './galaxy.js?v=18';
+import { buildInterface } from './ui.js?v=19';
 import { createStorySpark } from './story-spark-v11.js?v=1';
 
 const $=id=>document.getElementById(id);
@@ -32,6 +32,19 @@ function starQuality(){return qualityTier===2?.28:qualityTier===1?.55:1}
 let audio=null,audioOn=false;
 let settings={glow:.60,density:.75,blur:true,twinkle:true,core:true,performance:false,shootingStars:true};
 const camDrag={x:0,y:0,active:false};
+let lastUniverseInteraction=0;
+function ambientPan(dt,time){
+ if(reduceMotion.matches||settings.performance||!settings.twinkle||document.body.classList.contains('portrait-playing')||
+  camDrag.active||ui.current()||time-lastUniverseInteraction<6500||
+  ['atmosPanel','chatPanel','projectInquiry','v11ObservatoryPanel','v11PassportPanel','v11ConstellationMenu'].some(id=>{const el=$(id);return el&&!el.hidden}))return;
+ const offset=camera.position.clone().sub(controls.target);
+ const radians=dt*(mobile?.011:.016);
+ const x=offset.x,z=offset.z;
+ offset.x=x*Math.cos(radians)+z*Math.sin(radians);
+ offset.z=z*Math.cos(radians)-x*Math.sin(radians);
+ camera.position.copy(controls.target).add(offset);
+ camera.lookAt(controls.target);
+}
 // Single editable screenplay shared by portrait captions and the 3D chapter director.
 const storyBeats=(window.JL_V11_STORY?.beats||[]).filter(beat=>
  beat&&typeof beat.id==='string'&&Number.isFinite(beat.duration)&&beat.duration>=1500);
@@ -81,7 +94,7 @@ function focusGroup(id){
  if(tour)stopTour(false);
  const p=galaxy.groups[id].position;
  const offset=new THREE.Vector3(mobile?.2:3.6,.7,mobile?12.5:15.8);
- flyTo(p.clone().add(offset),p,1300);
+ flyTo(p.clone().add(offset),p,2700);
 }
 function focusFact(id,group){
  if(!galaxy)return;
@@ -89,7 +102,7 @@ function focusFact(id,group){
  if(!product){focusGroup(group);return}
  if(tour)stopTour(false);
  const p=product.position;
- flyTo(p.clone().add(new THREE.Vector3(mobile?.1:2.0,.3,mobile?10.8:12.2)),p,1200);
+ flyTo(p.clone().add(new THREE.Vector3(mobile?.1:2.0,.3,mobile?10.8:12.2)),p,2350);
 }
 function focusProject(id,group){
  if(!galaxy)return;
@@ -97,7 +110,7 @@ function focusProject(id,group){
  if(!star){focusGroup(group);return}
  if(tour)stopTour(false);
  const p=star.position;
- flyTo(p.clone().add(new THREE.Vector3(mobile?.15:2.15,.35,mobile?10.7:11.8)),p,1200);
+ flyTo(p.clone().add(new THREE.Vector3(mobile?.15:2.15,.35,mobile?10.7:11.8)),p,2350);
 }
 function focusBrand(id,group){
  if(!galaxy)return;
@@ -105,12 +118,12 @@ function focusBrand(id,group){
  if(!star){focusGroup(group);return}
  if(tour)stopTour(false);
  const p=star.position;
- flyTo(p.clone().add(new THREE.Vector3(mobile?.13:1.95,.25,mobile?10.6:11.7)),p,1200);
+ flyTo(p.clone().add(new THREE.Vector3(mobile?.13:1.95,.25,mobile?10.6:11.7)),p,2350);
 }
 function overview(){
  if(tour)stopTour(false);
  ui.closeStory(false);
- flyTo(homePosition,homeTarget,1400);
+ flyTo(homePosition,homeTarget,2800);
 }
 function zoom(scale){
  if(!controls||!camera)return;
@@ -214,22 +227,11 @@ function updateFly(time){
 }
 
 /* Cinematic playback is driven by the same clock as the 3D camera rail. */
-function filmTime(ms){
- const n=Math.max(0,Math.floor(ms/1000));
- return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
-}
 function paintFilmControls(elapsed,force=false){
  if(!tour)return;
- const tick=Math.floor(elapsed/150);
- if(!force&&tour.lastFilmTick===tick)return;
- tour.lastFilmTick=tick;
- const percent=clamp((elapsed/tour.duration)*100,0,100);
- const progress=$('v11FilmProgress');
- if(progress)progress.value=percent;
- const count=$('v11FilmChapterCount');
- if(count)count.textContent=String(Math.max(0,tour.index)+1).padStart(2,'0')+' / '+String(tour.steps.length).padStart(2,'0');
- const clock=$('v11FilmClock');
- if(clock)clock.textContent=filmTime(elapsed)+' / '+filmTime(tour.duration);
+ const key=tour.index+':'+!!tour.pauseAt;
+ if(!force&&tour.lastFilmTick===key)return;
+ tour.lastFilmTick=key;
  const pauseButton=$('v11FilmPause');
  if(pauseButton){
   const isPaused=!!tour.pauseAt;
@@ -278,7 +280,7 @@ function stopTour(returnHome=true){
  document.body.classList.remove('story-film','story-paused');
  delete document.body.dataset.storyChapter;
  delete document.body.dataset.storyBeat;
- if(returnHome)flyTo(homePosition,homeTarget,1200);
+ if(returnHome)flyTo(homePosition,homeTarget,2500);
  document.dispatchEvent(new CustomEvent('jl:story-stopped',{detail:{skipped:returnHome}}));
 }
 /* One spatially and temporally continuous 3D camera rail.
@@ -294,11 +296,11 @@ function storyShot(beat){
   galaxy.groups[beat.target]?.position;
  if(!target)return {position:homePosition.clone(),look:homeTarget.clone()};
  const angles={
-  experience:[-4.2,2.0,16.8],lessons:[3.5,-1.4,12.6],
-  'turning-point':[-4.7,2.8,15.5],job:[3.0,2.1,13.7],
-  code:[-3.3,-.8,13.3],creative:[4.8,2.1,14.2],
-  civic:[-4.1,1.8,14.6],connected:[5.8,-.8,17.2],
-  visitor:[-3.9,2.1,16.7]
+  experience:[-3.1,1.7,20.0],lessons:[2.4,.1,17.5],
+  'turning-point':[-3.5,2.3,20.5],job:[2.2,1.7,19.0],
+  code:[-2.1,.5,19.3],creative:[3.1,1.8,20.0],
+  civic:[-2.6,1.4,20.3],connected:[3.5,.6,24.0],
+  visitor:[-2.5,1.9,22.0]
  };
  const [x,y,z]=angles[beat.id]||[2.0,.7,15.4];
  const offset=new THREE.Vector3(mobile?x*.33:x,mobile?y*.66:y,mobile?z*.84:z);
@@ -348,7 +350,9 @@ function startTour(){
  ui.closeStory(false);clearFlight();
  let elapsed=0;
  const steps=storyBeats.map((beat,index)=>{
-  const duration=window.JL_V11_VOICE?.durationFor?.(beat.id,beat.duration)||beat.duration;
+  // Let every shot breathe after its narration, without a visible countdown.
+  const reading=window.JL_V11_VOICE?.durationFor?.(beat.id,beat.duration)||beat.duration;
+  const duration=Math.max(beat.duration*1.70,reading+2200);
   const part={...beat,index,duration,start:elapsed,end:elapsed+duration};
   elapsed+=duration;return part;
  });
@@ -401,7 +405,7 @@ function updateTour(time){
  const desiredLens=filmLens[beat.id]||FOV;
  filmFov=reduceMotion.matches?FOV:lerp(previousLens,desiredLens,ease(local));
  if(mobile)filmFov=lerp(FOV,filmFov,.5);
- const advance=Math.min(tour.duration,elapsed+(mobile?540:740));
+ const advance=Math.min(tour.duration,elapsed+(mobile?380:550));
  let aheadIndex=tour.steps.findIndex(item=>advance<item.end);
  if(aheadIndex<0)aheadIndex=tour.steps.length-1;
  interpolateRail(tour.rail,aheadIndex,advance,sparkAheadPosition,sparkAheadLook);
@@ -518,6 +522,9 @@ function identifyStar(x,y){
 }
 function interaction(){
  const el=renderer.domElement;
+ const markInteraction=()=>{lastUniverseInteraction=performance.now()};
+ controls.addEventListener('start',markInteraction);
+ el.addEventListener('wheel',markInteraction,{passive:true});
  el.addEventListener('pointerdown',e=>{camDrag.active=true;camDrag.x=e.clientX;camDrag.y=e.clientY});
  el.addEventListener('pointerup',e=>{
   if(!camDrag.active)return;
@@ -576,7 +583,7 @@ function frameStep(time){
  const dt=clamp(rawDt,.001,.10);lastTime=time;
  if(tour)updateTour(time);
  else if(fly)updateFly(time);
- else controls.update();
+ else {controls.update();ambientPan(dt,time)}
  if(!tour)filmFov=FOV;
  const targetLens=reduceMotion.matches?FOV:filmFov;
  const lens=lerp(camera.fov,targetLens,1-Math.exp(-dt*4.5));
@@ -615,11 +622,7 @@ function frameStep(time){
   if(brand)ui.showBrand(brand);
   else if(project)ui.showProject(project);
   else if(data.groups.some(g=>g.id===collective))ui.showGroup(collective);
-  else if(width>=1180&&!params.has('tour')&&
-   !window.JL_V11_PORTRAIT?.state?.().playing&&
-   !window.JL_V11_STORY_PENDING&&
-   !['story','portrait','film'].some(k=>params.get(k)==='1'))
-   ui.showGroup('corporate',null,true);
+  // Open on the unobstructed atlas; the visitor chooses a star.
  }
  if(window.JL_V11_STORY_PENDING&&loaded){
   window.JL_V11_STORY_PENDING=false;
