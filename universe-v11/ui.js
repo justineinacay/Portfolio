@@ -447,7 +447,7 @@ export function buildInterface(data,callbacks){
  function setTourState(value,text,chapter='THE JL UNIVERSE'){
   touring=value;
   $('narration').hidden=!value;
-  $('tourButton').textContent=value?'Skip flight':'✦ Guided flight';
+  $('tourButton').textContent=value?'Skip story':'Watch story';
   if(value){$('narrationChapter').textContent=chapter;$('narrationLine').textContent=text||'';}
   document.body.classList.toggle('touring',value);
  }
