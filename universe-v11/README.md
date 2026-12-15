@@ -9,6 +9,9 @@ Previous versions remain untouched at `../universe-v10/` and `../universe-v9/`.
 ## What is implemented
 
 - **Actual WebGL galaxy** using Three.js. A procedurally distributed, slowly rotating central spiral contains 14,200 desktop or 2,850 mobile shader-rendered stars; the galaxy is not a screenshot.
+- **One million distant stars on desktop:** a separate GPU star layer contains exactly 1,000,000 positions, packed in typed arrays and drawn as one shader-based points draw call. Mobile uses 60,000 additional far stars, and performance mode hides the expensive layer. The density slider changes the percentage displayed.
+- **Shooting stars:** intermittent meteor heads and moving trailing lines are actual scene objects with a toggle in Atmosphere. They stop with motion disabled or when the page is not active.
+- **Simplified visual hierarchy:** the central JL Universe subtitle and the horizon arc are removed. Translucent panels now transmit more of the starlight behind them.
 - **Living starlight:** animated stellar radiance, microglints, moving path lights, nebula wisps, distant starfield and local constellation dust. Motion pauses when the tab is hidden and respects the system's reduced-motion preference.
 - **Responsive constellation layout:** Corporate, Orbit, Job, Code, Creative, Civic, and Visitor; Orbit remains the connector, not another business division.
 - **Corporate experience:** Twelve authored brand records, navigable 3D stars, and separate Overview, Brands, Experience, and Impact views. The Impact view explicitly identifies résumé-reported information.
@@ -16,7 +19,7 @@ Previous versions remain untouched at `../universe-v10/` and `../universe-v9/`.
 - **Light-reactive glass:** pointer-driven specular highlights, transparent modal surfaces and optically layered panels.
 - **Visitor Observatory:** 47 catalogued projects, 12 named brands, saved client-side constellation progress and a recorded count **only if real analytics are configured**. The count is labelled browser sessions or page views based on the actual backend field returned. A count of distinct people is **not** inferred.
 - **Starlight Passport:** saves discovered groups in the current browser using `localStorage`; offers a read-only view of exploration progress and a copyable summary.
-- **Atmosphere:** existing 3-circle symbol, star luminosity and density sliders, cinematic depth, twinkling, core visibility and a true lower-resolution/lower-density performance mode, with preferences persisted locally.
+- **Atmosphere:** existing 3-circle symbol, star luminosity and density sliders, cinematic depth, twinkling, galactic core visibility, shooting star toggle and a true lower-resolution/lower-density performance mode, with preferences persisted locally.
 - **Universal Collectives Access:** existing official Collectives master mark and external link retained.
 
 ## Files
@@ -53,7 +56,9 @@ The existing first-party analytics code is referenced at `../assets/portfolio-an
 4. Complete or skip the camera journey and confirm the top nav returns to Explore.
 5. Open Observatory: project and brand counts should populate; the traffic count should be an em dash until a genuine backend is configured.
 6. Visit at least two constellations, reload, and open Passport; discoveries should persist in that browser.
-7. Turn off the galaxy core and enable performance mode in Atmosphere to confirm visible scene changes.
-8. Verify the official Collectives link and official JL monogram asset.
+7. Turn off the galaxy core and enable performance mode in Atmosphere to confirm visible scene changes. Check that distant stars reduce. Disable shooting stars and confirm the short meteor trails disappear.
+8. Check the universe without the central text and horizon arc, confirming that the broad distracting line is no longer present.
+9. Inspect FPS on older desktop GPUs, confirm reduced-motion behavior, and verify the fuller transparent glass retains readable text.
+10. Verify the official Collectives link and official JL monogram asset.
 
 Source-file syntax and required element IDs were checked during authoring. A browser-based rendering session has not yet been completed; visual behavior still requires device verification.
