@@ -6,7 +6,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { makeGalaxy } from './galaxy.js?v=13';
-import { buildInterface } from './ui.js?v=11';
+import { buildInterface } from './ui.js?v=12';
 
 const $=id=>document.getElementById(id);
 const data=window.JL_V9_DATA;
