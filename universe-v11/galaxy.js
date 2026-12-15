@@ -198,7 +198,7 @@ function createDeepStarfield(count,aspect,cameraZ,fov){
  const luminosity=new Uint8Array(count);
  const seeds=new Uint8Array(count);
  const unit=1/4294967296;
- const radiusMin3=150*150*150,radiusSpan3=470*470*470-radiusMin3;
+ const radiusMin3=185*185*185,radiusSpan3=555*555*555-radiusMin3;
  for(let i=0;i<count;i++){
   let h=(Math.imul(i+1,747796405)+2891336453)>>>0;
   const next=()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return (h>>>0)*unit};
@@ -353,11 +353,11 @@ function generateBackground(n,aspect,cameraZ,fov){
 function makeNebulaWisps(aspect,mobile,cameraZ,fov){
  const result=[];
  const veins=[
-  {u:.13,v:.60,z:-86,span:mobile?4:13,tilt:.23,a:'#5d8cce',b:'#9b68d2',count:mobile?250:1050},
-  {u:.50,v:.13,z:-102,span:mobile?3.7:12,tilt:-.30,a:'#7486d9',b:'#6ac0ce',count:mobile?210:950},
-  {u:.86,v:.81,z:-96,span:mobile?4:12,tilt:.45,a:'#ae7eae',b:'#688fc7',count:mobile?220:900},
-  {u:.74,v:.12,z:-74,span:mobile?3.1:10,tilt:.18,a:'#6f8cdd',b:'#ad74ce',count:mobile?155:740},
-  {u:.28,v:.86,z:-72,span:mobile?2.7:11,tilt:-.34,a:'#c28aac',b:'#6b93ce',count:mobile?155:740}
+  {u:.13,v:.60,z:-86,span:mobile?4:13,tilt:.23,a:'#5d8cce',b:'#9b68d2',count:mobile?135:540},
+  {u:.50,v:.13,z:-102,span:mobile?3.7:12,tilt:-.30,a:'#7486d9',b:'#6ac0ce',count:mobile?115:470},
+  {u:.86,v:.81,z:-96,span:mobile?4:12,tilt:.45,a:'#ae7eae',b:'#688fc7',count:mobile?120:450},
+  {u:.74,v:.12,z:-74,span:mobile?3.1:10,tilt:.18,a:'#6f8cdd',b:'#ad74ce',count:mobile?80:370},
+  {u:.28,v:.86,z:-72,span:mobile?2.7:11,tilt:-.34,a:'#c28aac',b:'#6b93ce',count:mobile?80:370}
  ];
  const ca=new THREE.Color(),cb=new THREE.Color(),mix=new THREE.Color();
  for(const vein of veins){
@@ -653,7 +653,7 @@ export function makeGalaxy({aspect,mobile=false,data,cameraZ=42,fov=45,pixelRati
   const hit=hiddenHit(scene,p,{kind:'group',group:id,id},mobile?.45:.58);
   groups[id]={position:p,core,halo,atmosphere,hit};hotspots.push(hit);
  }
- const ambientPoints=generateBackground(mobile?8500:28500,aspect,cameraZ,fov);
+ const ambientPoints=generateBackground(mobile?3300:12500,aspect,cameraZ,fov);
  const millionStarfield=createDeepStarfield(mobile?60000:1000000,aspect,cameraZ,fov);
  scene.add(millionStarfield.points);
  const meteors=createShootingStars(scene,aspect,mobile,cameraZ,fov,sharedGlow);
@@ -663,9 +663,9 @@ export function makeGalaxy({aspect,mobile=false,data,cameraZ=42,fov=45,pixelRati
  const w=2*Math.tan(THREE.MathUtils.degToRad(fov/2))*cameraZ*aspect;
  const h=w/aspect;
  const galSpec=[
-  {x:.096,y:.20,z:-51,size:mobile?1.45:4.15,count:mobile?860:3200,from:'#ffe0b6',to:'#829bff'},
-  {x:.41,y:.77,z:-32,size:mobile?1.75:5.2,count:mobile?980:3600,from:'#cbaeff',to:'#6096ff'},
-  {x:.92,y:.87,z:-68,size:mobile?1.5:6.1,count:mobile?850:3350,from:'#ffe0b2',to:'#96b1ff'}
+  {x:.096,y:.20,z:-51,size:mobile?1.45:4.15,count:mobile?480:1750,from:'#ffe0b6',to:'#829bff'},
+  {x:.41,y:.77,z:-32,size:mobile?1.75:5.2,count:mobile?530:1950,from:'#cbaeff',to:'#6096ff'},
+  {x:.92,y:.87,z:-68,size:mobile?1.5:6.1,count:mobile?450:1820,from:'#ffe0b2',to:'#96b1ff'}
  ];
  for(const g of galSpec){
   const center=positionFromFraction([g.x,g.y,g.z],cameraZ,fov,aspect);
@@ -673,8 +673,8 @@ export function makeGalaxy({aspect,mobile=false,data,cameraZ=42,fov=45,pixelRati
  }
  const dustPoints=[];
  for(const [id,obj] of Object.entries(groups)){
-  const amount=mobile?(id==='visitor'?235:id==='corporate'?720:600):
-   (id==='corporate'?3600:id==='orbit'?2550:id==='visitor'?760:2070);
+  const amount=mobile?(id==='visitor'?130:id==='corporate'?340:285):
+   (id==='corporate'?1750:id==='orbit'?1250:id==='visitor'?360:965);
   dustPoints.push(...constellationDust(obj.position,id,amount,mobile));
  }
  const shapePoints=[],trails=[];
@@ -748,13 +748,13 @@ export function makeGalaxy({aspect,mobile=false,data,cameraZ=42,fov=45,pixelRati
  // Positioned behind interactive stars so raycast targets remain usable.
  const coreCenter=positionFromFraction([mobile?.53:.515,mobile?.54:.535,-25],cameraZ,fov,aspect);
  const centralGroup=new THREE.Group();centralGroup.position.copy(coreCenter);
- const centralSpiral=galaxyCloud([0,0,0],mobile?7.3:17.2,'#ffe1ca','#8c84d8',mobile?2850:14200,1.57);
- for(const star of centralSpiral)star.lum*=.79;
+ const centralSpiral=galaxyCloud([0,0,0],mobile?7.3:17.2,'#ffe1ca','#8c84d8',mobile?1700:7650,1.57);
+ for(const star of centralSpiral)star.lum*=.61;
  const spiralPoints=makePoints(centralSpiral,shader);
  if(spiralPoints)centralGroup.add(spiralPoints);
  scene.add(centralGroup);
- const centralHalo=addHalo(scene,coreCenter,'#c8a5ff',mobile?6.5:16.2,.23,sharedGlow);
- const centralWarmHalo=addHalo(scene,coreCenter,'#ffdfb5',mobile?2.0:5.4,.25,sharedGlow);
+ const centralHalo=addHalo(scene,coreCenter,'#c8a5ff',mobile?6.5:16.2,.15,sharedGlow);
+ const centralWarmHalo=addHalo(scene,coreCenter,'#ffdfb5',mobile?2.0:5.4,.18,sharedGlow);
  const points=[
   makePoints(ambientPoints,shader),
   makePoints(foregroundPoints,shader),
@@ -779,7 +779,7 @@ export function makeGalaxy({aspect,mobile=false,data,cameraZ=42,fov=45,pixelRati
   millionStarfield.material.uniforms.uPixelRatio.value=pr;
   pixelRatio=pr;
   continuum?.update(shader.uniforms.uTime.value,pr);
-  millionStarfield.material.uniforms.uGlow.value=.30+glow*.32;
+  millionStarfield.material.uniforms.uGlow.value=.24+glow*.27;
   millionStarfield.material.uniforms.uMotion.value=twinkle?1:0;
   for(const [id,o] of Object.entries(groups)){
    const primary=['corporate','job','code','creative','civic'].includes(id);
