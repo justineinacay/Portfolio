@@ -126,16 +126,14 @@
   visitor:[220,329.6],finale:[174.6,261.6]};
  function sync(){
   if(portraitButton){
-   const voicePresent=!!window.JL_V11_VOICE?.available?.();
-   portraitButton.textContent=enabled?(voicePresent?'Narration and sound on':'Cinematic sound on'):
-    (voicePresent?'Hear Justine’s voice + score':'Enable cinematic score');
-   portraitButton.setAttribute('aria-pressed',String(enabled));
-   portraitButton.title=enabled?'Mute cinematic sound':'Enable cinematic sound';
+   portraitButton.textContent=enabled&&ctx?.state==='running'?'Sound on':'Enable sound';
+   portraitButton.setAttribute('aria-pressed',String(enabled&&ctx?.state==='running'));
+   portraitButton.title=enabled&&ctx?.state==='running'?'Mute cinematic sound':'Enable cinematic sound';
   }
   if(headerButton){
-   headerButton.setAttribute('aria-pressed',String(enabled));
-   headerButton.setAttribute('aria-label',enabled?'Mute cinematic soundtrack':'Enable cinematic soundtrack');
-   headerButton.title=enabled?'Mute cinematic sound':'Enable cinematic sound';
+   headerButton.setAttribute('aria-pressed',String(enabled&&ctx?.state==='running'));
+   headerButton.setAttribute('aria-label',enabled&&ctx?.state==='running'?'Mute cinematic soundtrack':'Enable cinematic soundtrack');
+   headerButton.title=enabled&&ctx?.state==='running'?'Mute cinematic sound':'Enable cinematic sound';
   }
  }
  function init(){
@@ -209,13 +207,12 @@
   if(value===enabled&&(!value||ctx?.state==='running'))return enabled;
   if(value&&!init()){sync();return false}
   enabled=!!value;
-  window.JL_V11_VOICE?.setEnabled?.(enabled);
   sync();
   if(ctx&&enabled){
    lastTravelLevel=-1;
    const promise=ctx.resume();
    // Nothing is sent to speakers until the browser authorizes the direct click.
-   if(promise?.catch)promise.catch(()=>{enabled=false;sync()});
+   if(promise?.then)promise.then(sync).catch(sync);
    const at=ctx.currentTime;
    master.gain.cancelScheduledValues(at);
    master.gain.setTargetAtTime(.60,at,.20);
@@ -301,9 +298,9 @@
   if(!enabled||!ctx)return;
   tone(740,ctx.currentTime,.24,.008);
  }
- document.addEventListener('jl:voice-ready',sync);
+
  if(portraitButton){
-  portraitButton.addEventListener('click',()=>setEnabled(!enabled));
+  portraitButton.addEventListener('click',()=>setEnabled(!(enabled&&ctx?.state==='running')));
   if(!AC){portraitButton.disabled=true;portraitButton.textContent='Sound unavailable'}
  }
  document.addEventListener('visibilitychange',()=>{
@@ -317,7 +314,7 @@
   if(event.target.closest('#v11JourneyButton,#tourButton,#v11PortraitReplay,[data-v11-action="journey"]'))setEnabled(true);
  },true);
  window.addEventListener('pagehide',()=>{if(ctx){master.gain.value=0;stopScore()}});
- window.JL_V11_SOUND={toggle:()=>setEnabled(!enabled),setEnabled,setScoreVolume,setExternalMusic,onPortraitPhase,onChapter,onMeteor,onTravel,onStarSelect,setNarrationActive,
-  isEnabled:()=>enabled,available:!!AC};
+ window.JL_V11_SOUND={toggle:()=>setEnabled(!(enabled&&ctx?.state==='running')),setEnabled,setScoreVolume,setExternalMusic,onPortraitPhase,onChapter,onMeteor,onTravel,onStarSelect,setNarrationActive,
+  isEnabled:()=>enabled,isRunning:()=>!!(enabled&&ctx?.state==='running'),available:!!AC};
  sync();
 })();
