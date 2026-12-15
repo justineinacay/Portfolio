@@ -128,7 +128,7 @@
   root.style.setProperty('--veil','1');
   root.style.removeProperty('--caption-opacity');
   canvas.style.opacity='1';
-  const continueToGalaxy=!skipped&&chainToStory&&!fallingBack;
+  const continueToGalaxy=!skipped&&chainToStory&&(!fallingBack||window.JL_V9_READY);
   const storyPrestarted=storyRequested;
   if(skipped&&storyPrestarted)document.dispatchEvent(new CustomEvent('jl:portrait-skipped'));
   chainToStory=false;
@@ -148,7 +148,7 @@
   const diff=lastTime?Math.min(55,Math.max(0,now-lastTime)):16;
   elapsed+=diff;lastTime=now;
   const quick=reduced.matches;
-  const total=quick?3400:duration;
+  const total=quick?3500:duration;
   if(!quick&&!sceneReady&&!fallingBack&&elapsed>=HANDOFF_START){
    // A slow Three.js load must not force the portrait to dissolve into
    // an empty universe. Hold the formed face for a bounded interval.
@@ -171,6 +171,7 @@
       {duration:600,easing:'cubic-bezier(.22,1,.36,1)'});
     }
    }
+   if(phase==='formed')window.JL_MIX.cue('intro');
    window.JL_V11_SOUND?.onPortraitPhase?.(phase);
   }
   if(quick){
@@ -253,5 +254,6 @@
    source:'JL Universe V6 approved studio photograph'})
  };
  document.addEventListener('jl:story-requested',()=>start(true,true));
- start(false,true);
+ // The entry dialog starts the portrait from a user gesture.
 })();
+
