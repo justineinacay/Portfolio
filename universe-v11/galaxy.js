@@ -573,7 +573,7 @@ function makeStellarContinuum(scene,{aspect,mobile,cameraZ,fov}){
   vertexShader:[
    'precision highp float;',
    'attribute vec3 aPortrait;attribute vec3 aColor;attribute float aPower;attribute float aSeed;',
-   'uniform float uTravel;uniform float uTime;uniform float uPixelRatio;',
+   'uniform float uTravel;uniform float uTime;uniform float uPixelRatio;uniform float uHandoff;',
    'varying vec3 vColor;varying float vAlpha;',
    'void main(){',
    'float t=clamp(uTravel,0.,1.);',
@@ -586,7 +586,7 @@ function makeStellarContinuum(scene,{aspect,mobile,cameraZ,fov}){
    'float depth=max(1.,-eye.z);',
    'float atten=clamp(38./depth,.4,1.9);',
    'gl_PointSize=clamp(mix(2.3,1.15,t)*atten*uPixelRatio,.58*uPixelRatio,4.8*uPixelRatio);',
-   'vAlpha=aPower*mix(.84,.14,t)*(.94+.06*sin(uTime*.42+aSeed*35.));',
+   'vAlpha=aPower*mix(.84,.14,t)*uHandoff*(.94+.06*sin(uTime*.42+aSeed*35.));',
    'vColor=aColor;',
    '}'
   ].join('\n'),
@@ -602,7 +602,7 @@ function makeStellarContinuum(scene,{aspect,mobile,cameraZ,fov}){
    '}'
   ].join('\n'),
   transparent:true,depthWrite:false,depthTest:true,blending:THREE.AdditiveBlending,toneMapped:false,
-  uniforms:{uTravel:{value:1},uTime:{value:0},uPixelRatio:{value:1}}
+  uniforms:{uTravel:{value:1},uHandoff:{value:1},uTime:{value:0},uPixelRatio:{value:1}}
  });
  const mesh=new THREE.Points(geometry,material);
  mesh.frustumCulled=false;mesh.renderOrder=2;
@@ -613,6 +613,8 @@ function makeStellarContinuum(scene,{aspect,mobile,cameraZ,fov}){
   guideOrigin:()=>new THREE.Vector3(target[0],target[1],target[2]),
   setProgress:value=>{material.uniforms.uTravel.value=clamp(value,0,1)},
   progress:()=>material.uniforms.uTravel.value,
+  setHandoff:value=>{material.uniforms.uHandoff.value=clamp(value,0,1)},
+  handoff:()=>material.uniforms.uHandoff.value,
   update:(time,pixelRatio)=>{
    material.uniforms.uTime.value=time;
    material.uniforms.uPixelRatio.value=pixelRatio;
