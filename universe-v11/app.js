@@ -172,6 +172,7 @@ function renderLabelPositions(){
   ui.placeLabel(id,sx,sy,inside,width,height);
   anchorPixels.push({id,x:sx,y:sy,visible:inside});
  }
+ ui.resolveAnchorLabels?.(anchorPixels,width,height);
  // Project names are deliberately smaller and contextual. At overview,
  // only selected high-priority names appear; zooming into a division reveals more.
  const distance=camera.position.distanceTo(controls.target);
