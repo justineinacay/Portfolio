@@ -86,38 +86,72 @@ export function buildInterface(data,callbacks){
  }
  /* Atlas readability: reserve the main interface's space and prevent
     constellation titles from writing across each other while the camera moves. */
+ /* Reserve actual interface and label rectangles in the same viewport
+    coordinate system. Approximate text widths caused visible collisions. */
+ let reservedUiRects=[];
+ const rectOf=el=>{
+  const r=el.getBoundingClientRect();
+  return {x:r.left,y:r.top,w:r.width,h:r.height};
+ };
+ const collides=(a,b,pad=7)=>
+  a.x<b.x+b.w+pad&&a.x+a.w+pad>b.x&&
+  a.y<b.y+b.h+pad&&a.y+a.h+pad>b.y;
+ const inside=(r,b,margin=4)=>
+  r.w>0&&r.h>0&&r.x>=b.left+margin&&r.y>=b.top+margin&&
+  r.x+r.w<=b.right-margin&&r.y+r.h<=b.bottom-margin;
+ function interfaceRects(){
+  const selectors=[
+   '.brand-left','.top-actions','.v11-nav',
+   '#v11Presence:not([hidden])','.v11-journey',
+   '#v11BottomTray:not([hidden])','.zoom-controls',
+   '.atmos-fab','.collectives-fab',
+   '#narration:not([hidden])','.focus-hint.show',
+   '.story-panel:not([hidden])','.v11-menu:not([hidden])',
+   '.v11-sheet:not([hidden])','.atmos-panel:not([hidden])',
+   '.chat-panel:not([hidden])','.v11-reference-dock:not([hidden])'
+  ];
+  const occupied=[];
+  for(const selector of selectors){
+   for(const element of document.querySelectorAll(selector)){
+    if(element.hidden||!element.getClientRects().length)continue;
+    const style=getComputedStyle(element);
+    if(style.display==='none'||style.visibility==='hidden'||Number(style.opacity)<.02)continue;
+    const box=rectOf(element);
+    if(box.w>1&&box.h>1)occupied.push(box);
+   }
+  }
+  return occupied;
+ }
  function resolveAnchorLabels(anchors,width,height){
   const bounds=$('labels')?.getBoundingClientRect();
   if(!bounds)return anchors;
-  const occupied=[];
-  for(const selector of ['.v11-nav','.v11-presence','.v11-journey',
-    '.story-panel:not([hidden])','.v11-menu:not([hidden])','.v11-sheet:not([hidden])',
-    '.atmos-panel:not([hidden])','.chat-panel:not([hidden])']){
-   for(const element of document.querySelectorAll(selector)){
-    if(getComputedStyle(element).visibility==='hidden'||getComputedStyle(element).display==='none')continue;
-    const b=element.getBoundingClientRect();
-    if(b.width>0&&b.height>0)occupied.push({x:b.left,y:b.top,w:b.width,h:b.height});
-   }
-  }
-  const prior=['orbit','corporate','job','code','creative','civic','visitor'];
-  const sorted=[...anchors].filter(x=>x.visible)
-   .sort((a,b)=>prior.indexOf(a.id)-prior.indexOf(b.id));
+  reservedUiRects=interfaceRects();
+  const occupied=[...reservedUiRects];
+  const order=['orbit','corporate','job','code','creative','civic','visitor'];
+  const sorted=[...anchors].filter(item=>item.visible)
+   .sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
   for(const item of sorted){
-   const el=labels.get(item.id);if(!el||el.hidden)continue;
-   const b=el.getBoundingClientRect();
-   const rect={x:b.left,y:b.top,w:b.width,h:b.height};
-   const within=rect.x>=bounds.left+5&&rect.x+rect.w<=bounds.right-5&&
-    rect.y>=bounds.top+88&&rect.y+rect.h<=bounds.bottom-70;
-   const colliding=occupied.some(o=>
-    rect.x<o.x+o.w+9&&rect.x+rect.w+9>o.x&&
-    rect.y<o.y+o.h+9&&rect.y+rect.h+9>o.y);
-   if(!within||colliding){el.hidden=true;item.visible=false}
-   else occupied.push(rect);
+   const el=labels.get(item.id);
+   if(!el||el.hidden)continue;
+   const r=rectOf(el);
+   const fits=inside(r,bounds,5)&&r.y>=bounds.top+(width<860?103:80)&&
+    r.y+r.h<=bounds.bottom+(width<860?-112:-87);
+   if(!fits||occupied.some(other=>collides(r,other,9))){
+    el.hidden=true;item.visible=false;
+   }else occupied.push(r);
   }
   return anchors;
  }
+ function occupiedWithAnchors(anchors){
+  const occupied=[...reservedUiRects];
+  for(const item of anchors){
+   if(!item.visible)continue;
+   const el=labels.get(item.id);
+   if(el&&!el.hidden)occupied.push(rectOf(el));
+  }
+  return occupied;
+ }
  function placeProjectLabels(items,width,height,focusedGroup,anchors=[]){
-  // Collision-aware billboard labels: main constellations always take precedence.
   const overviewDesktop=new Set([
    'project-nexus','project-atmosphere-sdk','project-constellation',
    'project-the-job-collectives','project-axis','project-naknak',
@@ -126,71 +160,62 @@ export function buildInterface(data,callbacks){
   ]);
   const overviewMobile=new Set(['project-nexus','project-atmosphere-sdk']);
   const leftSide=new Set(['project-nexus','project-atmosphere-sdk','project-superyouman']);
-  const isMobile=width<760;
-  const occupied=anchors.filter(a=>a.visible).map(a=>({
-   x:a.x-19,y:a.y-26,w:isMobile?92:155,h:isMobile?41:54
-  }));
-  const sorted=[...items].sort((a,b)=>{
-   const rank=p=>{
-    if(p.id==='project-nexus'||p.id==='project-atmosphere-sdk')return 5;
-    if(p.featured)return 3;
-    return 1;
-   };
-   return rank(b)-rank(a)||a.title.localeCompare(b.title);
-  });
+  const mobile=width<760;
+  const bounds=$('labels')?.getBoundingClientRect();
+  if(!bounds)return;
+  const occupied=occupiedWithAnchors(anchors);
+  const priority=p=>p.id==='project-nexus'||p.id==='project-atmosphere-sdk'?5:p.featured?3:1;
+  const sorted=[...items].sort((a,b)=>priority(b)-priority(a)||a.title.localeCompare(b.title));
   for(const item of sorted){
    const el=projectLabels.get(item.id);
    if(!el)continue;
    const selected=focusedGroup===item.group;
-   const eligible=selected||(isMobile?overviewMobile:overviewDesktop).has(item.id);
+   const eligible=selected||(mobile?overviewMobile:overviewDesktop).has(item.id);
    const x=item.x,y=item.y;
-   if(!eligible||!item.visible||x<22||x>width-22||y<(isMobile?105:84)||y>height-(isMobile?144:112)){
+   if(!eligible||!item.visible||x<22||x>width-22||y<(mobile?105:84)||y>height-(mobile?144:112)){
     el.hidden=true;continue;
    }
    const parentAnchor=anchors.find(a=>a.id===item.group);
    const left=leftSide.has(item.id)||(parentAnchor&&x<parentAnchor.x-17)||(x>width*.79);
-   const textWidth=Math.min(135,Math.max(38,item.title.length*(isMobile?4.6:5.4)+16));
-   const rect={x:left?x-textWidth-12:x+12,y:y-20,w:textWidth,h:23};
-   const pad=selected?4:10;
-   const overlaps=occupied.some(o=>
-    rect.x<o.x+o.w+pad&&rect.x+rect.w+pad>o.x&&
-    rect.y<o.y+o.h+pad&&rect.y+rect.h+pad>o.y
-   );
-   if(overlaps){el.hidden=true;continue;}
-   el.hidden=false;
    el.style.left=x+'px';el.style.top=y+'px';
    el.style.transform=left?'translate(calc(-100% - 11px),-17px)':'translate(12px,-17px)';
    el.classList.toggle('in-focus',selected);
-   occupied.push(rect);
+   el.hidden=false;
+   const real=rectOf(el);
+   const pad=selected?5:9;
+   if(!inside(real,bounds,6)||occupied.some(other=>collides(real,other,pad))){
+    el.hidden=true;continue;
+   }
+   occupied.push(real);
   }
  }
-
  function placeBrandLabels(items,width,height,focusedGroup,anchors=[]){
   const curated=new Set(['brand-kovatron','brand-chainsmoker','brand-remoteline','brand-suzuki']);
   const mobile=width<760;
-  const occupied=anchors.filter(a=>a.visible).map(a=>({x:a.x-40,y:a.y-28,w:mobile?105:170,h:56}));
-  // Brands cannot cover the smaller project labels from the same frame.
-  for(const element of projectLabels.values()){
-   if(element.hidden)continue;
-   const b=element.getBoundingClientRect(),box=$('labels').getBoundingClientRect();
-   occupied.push({x:b.left-box.left,y:b.top-box.top,w:b.width,h:b.height});
+  const bounds=$('labels')?.getBoundingClientRect();
+  if(!bounds)return;
+  const occupied=occupiedWithAnchors(anchors);
+  for(const el of projectLabels.values()){
+   if(!el.hidden&&el.getClientRects().length)occupied.push(rectOf(el));
   }
   for(const item of items){
-   const label=brandLabels.get(item.id);if(!label)continue;
+   const label=brandLabels.get(item.id);
+   if(!label)continue;
    const show=focusedGroup==='corporate'||(!mobile&&curated.has(item.id));
-   if(!show||!item.visible||item.x<30||item.x>width-30||item.y<90||item.y>height-(mobile?160:110)){
+   if(!show||!item.visible||item.x<30||item.x>width-30||
+       item.y<90||item.y>height-(mobile?160:110)){
     label.hidden=true;continue;
    }
    const left=item.x>width*.34;
-   const w=Math.min(160,Math.max(50,item.title.length*(mobile?4.8:5.3)+14));
-   const rect={x:left?item.x-w-15:item.x+13,y:item.y-12,w,h:26};
-   if(occupied.some(o=>rect.x<o.x+o.w+5&&rect.x+rect.w+5>o.x&&rect.y<o.y+o.h+5&&rect.y+rect.h+5>o.y)){
-    label.hidden=true;continue;
-   }
-   label.hidden=false;label.style.left=item.x+'px';label.style.top=item.y+'px';
+   label.style.left=item.x+'px';label.style.top=item.y+'px';
    label.style.transform=left?'translate(calc(-100% - 13px),-50%)':'translate(13px,-50%)';
    label.classList.toggle('in-focus',focusedGroup==='corporate');
-   occupied.push(rect);
+   label.hidden=false;
+   const real=rectOf(label);
+   if(!inside(real,bounds,6)||occupied.some(other=>collides(real,other,6))){
+    label.hidden=true;continue;
+   }
+   occupied.push(real);
   }
  }
  function closeStory(restore=true){
