@@ -249,6 +249,7 @@ function toggleFilmPause(){
   window.JL_V11_VOICE?.pause?.();
   window.JL_V11_SOUND?.onTravel?.(0,false);
  }
+ document.body.classList.toggle('story-paused',!!tour.pauseAt);
  paintFilmControls(clamp((tour.pauseAt||now)-tour.start,0,tour.duration),true);
 }
 function jumpFilmChapter(offset){
@@ -271,7 +272,7 @@ function stopTour(returnHome=true){
  tour=null;ui.setTourState(false);controls.enabled=true;
  storySpark?.hide();
  window.JL_V11_SOUND?.onTravel?.(0,false);
- document.body.classList.remove('story-film');
+ document.body.classList.remove('story-film','story-paused');
  delete document.body.dataset.storyChapter;
  delete document.body.dataset.storyBeat;
  if(returnHome)flyTo(homePosition,homeTarget,1200);
@@ -348,6 +349,7 @@ function startTour(){
  controls.enabled=false;
  ui.setTourState(true,storyBeats[0].text,storyBeats[0].section);
  document.body.classList.add('story-film');
+ document.body.classList.remove('story-paused');
  $('skipTour')?.focus({preventScroll:true});
  document.dispatchEvent(new CustomEvent('jl:story-started',{detail:{chapters:steps.length,duration:elapsed}}));
  paintFilmControls(0,true);
