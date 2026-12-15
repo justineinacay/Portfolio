@@ -136,14 +136,15 @@
    blur:!!$('depthToggle')?.checked,
    twinkle:!!$('twinkleToggle')?.checked,
    core:!!$('v11GalacticCoreToggle')?.checked,
-   performance:!!$('v11PerformanceToggle')?.checked
+   performance:!!$('v11PerformanceToggle')?.checked,
+   shootingStars:!!$('v11MeteorToggle')?.checked
   });
  }
  function applyAtmosphereExtra(){
-  const core=$('v11GalacticCoreToggle').checked,performance=$('v11PerformanceToggle').checked;
+  const core=$('v11GalacticCoreToggle').checked,performance=$('v11PerformanceToggle').checked,shootingStars=$('v11MeteorToggle').checked;
   shell.classList.toggle('v11-core-off',!core);
   shell.classList.toggle('v11-performance',performance);
-  window.JL_V11_DIAGNOSTICS?.setAppearance?.({core,performance});
+  window.JL_V11_DIAGNOSTICS?.setAppearance?.({core,performance,shootingStars});
   saveAtmosphere();
  }
  function init(){
@@ -211,10 +212,12 @@
    if(typeof prefs.twinkle==='boolean')$('twinkleToggle').checked=prefs.twinkle;
    if(typeof prefs.core==='boolean')$('v11GalacticCoreToggle').checked=prefs.core;
    if(typeof prefs.performance==='boolean')$('v11PerformanceToggle').checked=prefs.performance;
+   if(typeof prefs.shootingStars==='boolean')$('v11MeteorToggle').checked=prefs.shootingStars;
    $('glowSlider').dispatchEvent(new Event('input',{bubbles:true}));
   }
   $('v11GalacticCoreToggle').addEventListener('change',applyAtmosphereExtra);
   $('v11PerformanceToggle').addEventListener('change',applyAtmosphereExtra);
+  $('v11MeteorToggle').addEventListener('change',applyAtmosphereExtra);
   for(const id of ['glowSlider','densitySlider','depthToggle','twinkleToggle']){
    $(id).addEventListener('change',saveAtmosphere);
   }
