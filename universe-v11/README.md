@@ -10,17 +10,28 @@ Previous versions remain untouched at `../universe-v10/` and `../universe-v9/`.
 
 The opening sequence in V11 now uses the **original approved Justine studio-photo point cloud from V6**, not a synthetic replacement face. It reads `../universe-v6/portrait-data.js` (8,000 points) and uses `../assets/justine-formal.webp` as a subdued, real photographic reference.
 
-- On the first eligible visit in each browser tab/session, the portrait assembles automatically into Justine's likeness from moving stars, holds for identification, then scatters into the main 3D galaxy after a ~7.5 second cinematic.
-- A **Skip introduction** button and Escape allow instant entry.
-- The **Replay portrait** star icon in the top navigation plays the animation again. A direct link with `?portrait=1` or `?film=1` also replays.
+- On the first eligible visit in each browser tab/session, the portrait assembles automatically into Justine's likeness from moving stars, holds for identification, then scatters into the main 3D galaxy after a ~7.5 second introduction.
+- **The opening now continues directly into a complete, 11-chapter autobiographical galaxy film**, using the real 3D camera and the existing seven portfolio anchor groups. The authored story lasts about 53.5 seconds after the photo, around 61 seconds total, and can be skipped at any point.
+- **Skip to universe** during the portrait and **Skip to universe** during the film immediately restore the interactive portfolio without restarting the animation.
+- **My Story / Watch My Story** and the star-shaped replay icon in the header replay the story **starting with the original photographic portrait**. A direct link with `?story=1`, `?portrait=1`, or `?film=1` forces the opening even if already visited.
 - `?explore=1`, deep links to a brand/project/collective and `?tour=1` bypass the automatic introduction so navigation is immediate.
 - Reduced-motion preferences bypass automatic motion; a requested replay presents the still portrait in a short accessible sequence.
 - On mobile the portrait uses 4,000 of the original points to reduce canvas load; the full 8,000 points are shown on desktop. The existing Three.js universe renders behind the overlay and is not replaced.
 - The skip and replay controls are actual buttons and the universe is inert during the portrait dialog so keyboard navigation stays focused.
 
+### The personal story, in order
+
+The first-person chapters are: Who I Am, The Foundation, What I Learned, The Turning Point, People (Job Collectives), Technology (Code Collectives), Creativity (Creative Collectives), Service (Civic Collectives), One Purpose (Orbit), What Comes Next (Visitor), and My Universe (wide galaxy finale).
+
+The film is grounded in the public portfolio's real corporate experience, current project statuses and four division structure. Civic platforms are **explored and developed**, not claimed to be deployed. The film does not invent early childhood experiences, business figures, client results or a recorded voiceover.
+
+**Story timing and direct links:** The opening contains ~7.5 seconds of portrait assembly and release, then 53.5 seconds of timed camera movements, chapter text and a live progress bar. Deep links to specific brands/projects continue to bypass the automatic opening. `?explore=1` opens the atlas immediately; `?tour=1` runs the galaxy portion only.
+
+**Screenplay files:** `story-v11.js` stores the 11 editable chapter texts, timings and camera anchors. `story-v11.css` styles the responsive caption overlay, chapter counter and progress indicator. `app.js` directs the actual Three.js camera; `portrait-v11.js` hands off to that story only after the photo's natural completion. The initial portrait and full film are deliberately accessible as separate phases.
+
 ### Opening scene files
 
-`portrait-v11.css` contains the isolated full-screen scene and responsive photo treatment. `portrait-v11.js` handles the real particle morph, lifecycle, replay and skip. Neither modifies the underlying user photograph or publishes a newly generated face.
+`portrait-v11.css` contains the isolated full-screen scene and responsive photo treatment. `portrait-v11.js` handles the real particle morph, lifecycle, replay, skip and handoff into the full story. Neither modifies the underlying user photograph or publishes a newly generated face.
 
 ## What is implemented
 
@@ -31,7 +42,7 @@ The opening sequence in V11 now uses the **original approved Justine studio-phot
 - **Living starlight:** animated stellar radiance, microglints, moving path lights, nebula wisps, distant starfield and local constellation dust. Motion pauses when the tab is hidden and respects the system's reduced-motion preference.
 - **Responsive constellation layout:** Corporate, Orbit, Job, Code, Creative, Civic, and Visitor; Orbit remains the connector, not another business division.
 - **Corporate experience:** Twelve authored brand records, navigable 3D stars, and separate Overview, Brands, Experience, and Impact views. The Impact view explicitly identifies résumé-reported information.
-- **Cinematic camera tour:** Seven authored scenes, keyboard-accessible navigation, start/skip controls, a timed camera path and synchronized on-screen narration. No generated spoken voice is implied.
+- **Cinematic camera tour:** Eleven carefully timed authored chapters, keyboard-accessible navigation, replay/skip controls, scene-directed Three.js camera movements and synchronized on-screen captions. A recorded spoken voiceover is **not** included.
 - **Light-reactive glass:** pointer-driven specular highlights, transparent modal surfaces and optically layered panels.
 - **Visitor Observatory:** 47 catalogued projects, 12 named brands, saved client-side constellation progress and a recorded count **only if real analytics are configured**. The count is labelled browser sessions or page views based on the actual backend field returned. A count of distinct people is **not** inferred.
 - **Starlight Passport:** saves discovered groups in the current browser using `localStorage`; offers a read-only view of exploration progress and a copyable summary.
