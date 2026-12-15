@@ -1,0 +1,114 @@
+/* JL Universe V11.12 — private narration studio accessed via ?voice-studio=1.
+   The public portfolio retains its immersive universe; only the owner sees
+   this editing screen when opening the explicit studio URL. */
+.voice-studio{
+ position:fixed;inset:0;z-index:200;
+ display:flex;align-items:stretch;justify-content:center;
+ padding:clamp(8px,2vw,24px);
+ background:radial-gradient(ellipse at 50% 33%,#151a37 0%,#070b1b 59%,#02040c 100%);
+ color:#f4f4ff;font-family:"DM Sans",Arial,sans-serif;
+}
+.voice-studio-shell{
+ width:min(930px,100%);height:100%;
+ display:flex;flex-direction:column;min-height:0;
+ border:1px solid rgba(190,203,250,.22);
+ background:linear-gradient(152deg,rgba(21,28,62,.74),rgba(5,9,26,.68));
+ -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+ border-radius:23px;overflow:hidden;
+ box-shadow:0 20px 95px rgba(0,0,0,.34);
+}
+.voice-studio-header{
+ display:flex;justify-content:space-between;align-items:flex-start;gap:16px;
+ padding:clamp(18px,3vw,32px) clamp(18px,3vw,34px) 19px;
+ flex-shrink:0;
+}
+.voice-studio-kicker{
+ font:750 9px/1.5 "Manrope",sans-serif;
+ letter-spacing:.18em;color:#b8aff8;
+}
+.voice-studio-header h1{
+ font:400 clamp(27px,3.5vw,42px)/1.16 Georgia,serif;
+ letter-spacing:-.03em;margin:10px 0 9px;
+}
+.voice-studio-header p{
+ color:#b4c3e2;margin:0;
+ font:400 12px/1.7 "DM Sans",sans-serif;
+}
+#voiceStudioClose{
+ flex:0 0 37px;width:37px;height:37px;display:grid;place-items:center;
+ font:400 25px "DM Sans",sans-serif;border-radius:50%;
+ border:1px solid rgba(173,184,243,.31);
+ background:rgba(40,42,85,.33);color:#e2e9ff;cursor:pointer;
+}
+.voice-studio-note{
+ margin:0 clamp(18px,3vw,34px) 18px;
+ padding:11px 15px;border-radius:11px;
+ border:1px solid rgba(180,167,250,.21);
+ background:rgba(88,76,174,.13);
+ color:#bfcbeb;font:400 11px/1.65 "DM Sans",sans-serif;
+ flex-shrink:0;
+}
+.voice-studio-note strong{color:#efeaff;font-weight:650}
+.voice-studio-list{
+ min-height:0;overflow-y:auto;flex:1;
+ padding:0 clamp(18px,3vw,34px) 12px;
+ overscroll-behavior:contain;
+ scrollbar-width:thin;scrollbar-color:rgba(178,185,238,.35) transparent;
+}
+.voice-studio-row{
+ border-top:1px solid rgba(178,193,239,.13);
+ padding:17px 0 20px;
+}
+.voice-studio-row-top{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.voice-studio-section{font:750 9px "Manrope",sans-serif;letter-spacing:.12em;color:#b3a7f3}
+.voice-studio-recorded{font:500 10px "DM Sans",sans-serif;color:#8fa0c2}
+.voice-studio-row[data-recorded="true"] .voice-studio-recorded{color:#acdccf}
+.voice-studio-line{
+ font:400 clamp(15px,2vw,19px)/1.55 Georgia,serif;
+ letter-spacing:-.012em;color:#f5f5ff;
+ margin:11px 0 14px;max-width:750px;
+}
+.voice-studio-row-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.voice-studio-row-actions button,.voice-studio-footer-actions button,.voice-studio-footer-actions label{
+ font:650 10px "DM Sans",sans-serif;
+ border:1px solid rgba(173,195,246,.28);
+ background:rgba(34,44,91,.29);
+ color:#ebefff;min-height:34px;padding:9px 13px;
+ border-radius:9px;cursor:pointer;
+ transition:background .2s,border-color .2s;
+}
+.voice-studio-row-actions button:hover:not(:disabled),.voice-studio-footer-actions button:hover:not(:disabled),
+.voice-studio-footer-actions label:hover{background:rgba(81,84,164,.4);border-color:rgba(218,223,255,.62)}
+.voice-studio-row-actions button:disabled,.voice-studio-footer-actions button:disabled{opacity:.45;cursor:default}
+.voice-studio-row-actions .voice-studio-record,
+.voice-studio-footer-actions #voiceStudioExport{
+ background:linear-gradient(110deg,rgba(111,87,212,.58),rgba(64,77,160,.52));
+ border-color:rgba(187,171,248,.48);
+}
+.voice-studio-footer{
+ flex-shrink:0;display:flex;align-items:center;justify-content:space-between;
+ gap:18px;padding:17px clamp(18px,3vw,34px);
+ border-top:1px solid rgba(178,193,239,.2);
+ background:rgba(7,13,33,.71);
+}
+.voice-studio-footer>div:first-child{display:flex;flex-direction:column;gap:5px;max-width:490px}
+#voiceStudioCount{font:650 11px "DM Sans",sans-serif;color:#edeaff}
+#voiceStudioStatus{font:400 10px/1.6 "DM Sans",sans-serif;color:#aebcda}
+.voice-studio-footer-actions{display:flex;align-items:center;gap:9px;flex-shrink:0;flex-wrap:wrap}
+.voice-studio-footer-actions label{display:inline-flex;align-items:center}
+.voice-studio button:focus-visible,.voice-studio label:focus-within{
+ outline:2px solid #b4a7ff;outline-offset:3px;
+}
+@media(max-width:720px){
+ .voice-studio{padding:0}
+ .voice-studio-shell{border-radius:0;border:0}
+ .voice-studio-header{padding:21px 17px 15px}
+ .voice-studio-note{margin:0 17px 8px}
+ .voice-studio-list{padding:0 17px 10px}
+ .voice-studio-footer{padding:13px 17px 16px;flex-direction:column;align-items:stretch;gap:11px}
+ .voice-studio-footer-actions{justify-content:space-between}
+ .voice-studio-header h1{font-size:29px}
+}
+@media(prefers-reduced-motion:reduce){
+ .voice-studio-row-actions button,.voice-studio-footer-actions button{transition:none}
+}
