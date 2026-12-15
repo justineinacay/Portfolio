@@ -1,0 +1,176 @@
+/* JL Universe V11.4 — original V6 8,000-point portrait of Justine.
+   Source mask: ../universe-v6/portrait-data.js (studio-photo-derived).
+   Ambient particles assemble into his actual portrait before transitioning
+   into the existing Three.js universe. */
+(()=>{
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ const root=$('v11PortraitIntro'),canvas=$('v11PortraitCanvas');
+ const skipButton=$('v11PortraitSkip'),replayButton=$('v11PortraitReplay');
+ const photo=$('v11PortraitPhoto'),indicator=$('v11PortraitProgress');
+ if(!root||!canvas||!skipButton||!replayButton)return;
+ const source=window.JL_PORTRAIT_POINTS;
+ const hasPortrait=!!source&&source.length===24000;
+ const ctx=canvas.getContext('2d',{alpha:true,desynchronized:true});
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const params=new URLSearchParams(location.search);
+ const force=params.get('portrait')==='1'||params.get('film')==='1';
+ const bypass=params.get('explore')==='1'||params.has('project')||params.has('brand')||
+  params.has('collective')||params.get('tour')==='1';
+ const store='jl-universe-portrait-intro-seen';
+ const duration=7500;
+ const rgb=['#eaf3ff','#b9cdf7','#e8d4ff','#e2eafa','#f0dcca'];
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ const ease=t=>t*t*(3-2*t);
+ function hash(n){
+  let x=Math.imul(n+1,0x45d9f3b)>>>0;
+  x^=x>>>16;x=Math.imul(x,0x45d9f3b)>>>0;x^=x>>>16;
+  return x/4294967296;
+ }
+ let model=null,w=0,h=0,dpr=1,raf=0,elapsed=0,lastTime=0,playing=false;
+ let returnFocus=null,formerInert=false;
+ function createModel(){
+  w=Math.max(1,window.innerWidth);h=Math.max(1,window.innerHeight);
+  dpr=Math.min(2,window.devicePixelRatio||1);
+  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+  canvas.style.width=w+'px';canvas.style.height=h+'px';
+  if(ctx)ctx.setTransform(dpr,0,0,dpr,0,0);
+  if(!hasPortrait||!ctx)return;
+  const count=w<740?4000:8000,step=count===4000?2:1;
+  const x=new Float32Array(count),y=new Float32Array(count),
+   sx=new Float32Array(count),sy=new Float32Array(count),
+   ex=new Float32Array(count),ey=new Float32Array(count),
+   brightness=new Float32Array(count),delay=new Float32Array(count),
+   size=new Float32Array(count),colors=new Uint8Array(count);
+  const scale=Math.min((w<740?.86:.61)*w/360,(w<740?.55:.70)*h/405,2.35);
+  const cx=w*.5,cy=h*(w<740?.415:.46);
+  const edge=Math.min(w,h);
+  for(let i=0;i<count;i++){
+   const k=i*step,px=source[k*3],py=source[k*3+1];
+   const lum=clamp(source[k*3+2]/255,0,1);
+   const a=hash(i*13+4),r=hash(i*17+8),angle=hash(i*19+11)*Math.PI*2;
+   const spread=edge*(.24+.95*r);
+   x[i]=cx+(px-180)*scale;y[i]=cy+(py-203)*scale;
+   sx[i]=cx+Math.cos(angle)*spread;
+   sy[i]=cy+Math.sin(angle)*spread*.77;
+   ex[i]=x[i]+(x[i]-cx)*(.20+r*.76)+Math.cos(angle)*edge*(.22+a*.61);
+   ey[i]=y[i]+(y[i]-cy)*(.20+r*.76)+Math.sin(angle)*edge*(.19+a*.47);
+   brightness[i]=.23+Math.pow(lum,.69)*.71;
+   delay[i]=hash(i*29+6);
+   size[i]=(w<740?.9:1.05)+hash(i*7+3)*.84+(lum>.86?.32:0);
+   colors[i]=lum>.78?0:i%19===0?4:i%13===0?2:i%4===0?3:1;
+  }
+  model={count,x,y,sx,sy,ex,ey,brightness,delay,size,colors,scale,cx,cy};
+ }
+ function paint(ms){
+  if(!ctx)return;
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+  const quick=reduced.matches;
+  if(!model){
+   photo.style.opacity=quick?'0.7':String(.45*clamp((ms-600)/1500,0,1));
+   return;
+  }
+  const {count,x,y,sx,sy,ex,ey,brightness,delay,size,colors}=model;
+  const depart=quick?0:ease(clamp((ms-5350)/1850,0,1));
+  const emerging=quick?1:clamp((ms-200)/650,0,1);
+  for(let i=0;i<count;i++){
+   const arrival=quick?1:ease(clamp((ms-250-delay[i]*950)/2650,0,1));
+   const px=sx[i]+(x[i]-sx[i])*arrival+(ex[i]-x[i])*depart;
+   const py=sy[i]+(y[i]-sy[i])*arrival+(ey[i]-y[i])*depart;
+   const alpha=emerging*(.12+.88*arrival)*brightness[i]*(1-depart*.88);
+   if(alpha<.012)continue;
+   ctx.fillStyle=rgb[colors[i]];
+   ctx.globalAlpha=clamp(alpha,0,1);
+   const dot=size[i]*(1+arrival*.17)+depart*.35;
+   ctx.fillRect(px,py,dot,dot);
+   // Sparse controlled optical glints, not a glowing square grid.
+   if(i%113===0&&arrival>.44&&depart<.9){
+    ctx.globalAlpha=.21*arrival*(1-depart);
+    ctx.fillRect(px-3,py+.2,7,.65);
+    ctx.fillRect(px+.2,py-3,.65,7);
+   }
+  }
+  ctx.globalAlpha=1;
+  // Original studio photo adds only subtle tonal definition at peak assembly.
+  const appearance=quick?1:ease(clamp((ms-3200)/850,0,1));
+  const disappearance=quick?1:1-ease(clamp((ms-5600)/1050,0,1));
+  photo.style.opacity=String(.18*appearance*disappearance);
+ }
+ function finish(){
+  if(!playing)return;
+  playing=false;
+  if(raf)cancelAnimationFrame(raf);raf=0;
+  root.hidden=true;root.style.opacity='1';root.removeAttribute('data-phase');
+  document.body.classList.remove('portrait-playing');
+  const shell=$('shell');if(shell)shell.inert=formerInert;
+  if(ctx)ctx.clearRect(0,0,w,h);
+  photo.style.opacity='0';
+  indicator.style.width='0';
+  document.dispatchEvent(new CustomEvent('jl:portrait-finished'));
+  // Restore focus only for an explicitly replayed film, not on first load.
+  if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});
+  returnFocus=null;
+ }
+ function tick(now){
+  if(!playing)return;
+  const diff=lastTime?Math.min(55,Math.max(0,now-lastTime)):16;
+  elapsed+=diff;lastTime=now;
+  const total=reduced.matches?3400:duration;
+  const progress=clamp(elapsed/total,0,1);
+  const fadeAt=reduced.matches?2250:6300;
+  const fadeLength=reduced.matches?1150:1200;
+  root.style.opacity=String(1-ease(clamp((elapsed-fadeAt)/fadeLength,0,1)));
+  indicator.style.width=(progress*100).toFixed(2)+'%';
+  root.dataset.phase=elapsed>(reduced.matches?450:5350)?'release':elapsed>(reduced.matches?20:3300)?'formed':'assembling';
+  paint(elapsed);
+  if(elapsed>=total){finish();return}
+  raf=requestAnimationFrame(tick);
+ }
+ function start(explicit=false){
+  if(!ctx&&!photo)return;
+  if(playing&&raf)cancelAnimationFrame(raf);
+  if(!explicit&&(!force&&(bypass||reduced.matches)))return;
+  if(!explicit&&!force){
+   try{if(sessionStorage.getItem(store)==='yes')return}catch(_){}
+  }
+  try{sessionStorage.setItem(store,'yes')}catch(_){}
+  if(explicit)returnFocus=document.activeElement;
+  else returnFocus=null;
+  // If the main scene has a separate fallback route, keep the skip link usable.
+  formerInert=!!$('shell')?.inert;
+  $('shell').inert=true;
+  createModel();
+  elapsed=0;lastTime=0;root.style.opacity='1';
+  root.hidden=false;root.dataset.phase='assembling';
+  document.body.classList.add('portrait-playing');
+  playing=true;skipButton.focus({preventScroll:true});
+  if(raf)cancelAnimationFrame(raf);
+  raf=requestAnimationFrame(tick);
+  document.dispatchEvent(new CustomEvent('jl:portrait-started'));
+ }
+ skipButton.addEventListener('click',finish);
+ replayButton.addEventListener('click',()=>start(true));
+ document.addEventListener('keydown',e=>{
+  if(!playing)return;
+  if(e.key==='Escape'){e.stopImmediatePropagation();e.preventDefault();finish()}
+ });
+ let resizeMark=0;
+ window.addEventListener('resize',()=>{
+  if(!playing)return;
+  if(Math.abs(window.innerWidth-w)<35&&Math.abs(window.innerHeight-h)<35)return;
+  // Reconstruct normalized face positions without resetting the film clock.
+  const now=performance.now();if(now-resizeMark<180)return;resizeMark=now;
+  createModel();paint(elapsed);
+ },{passive:true});
+ document.addEventListener('visibilitychange',()=>{
+  if(!playing)return;
+  if(document.hidden){if(raf)cancelAnimationFrame(raf);raf=0;lastTime=0}
+  else if(!raf){lastTime=performance.now();raf=requestAnimationFrame(tick)}
+ });
+ window.JL_V11_PORTRAIT={
+  replay:()=>start(true),skip:finish,
+  state:()=>({playing,elapsed:Math.round(elapsed),portraitPoints:hasPortrait?8000:0,
+   displayedPoints:model?.count||0,source:'JL Universe V6 approved studio photograph'})
+ };
+ start(false);
+})();
