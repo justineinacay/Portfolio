@@ -6,6 +6,22 @@ https://justineinacay.github.io/Portfolio/universe-v11/
 
 Previous versions remain untouched at `../universe-v10/` and `../universe-v9/`.
 
+## The opening portrait has been restored
+
+The opening sequence in V11 now uses the **original approved Justine studio-photo point cloud from V6**, not a synthetic replacement face. It reads `../universe-v6/portrait-data.js` (8,000 points) and uses `../assets/justine-formal.webp` as a subdued, real photographic reference.
+
+- On the first eligible visit in each browser tab/session, the portrait assembles automatically into Justine's likeness from moving stars, holds for identification, then scatters into the main 3D galaxy after a ~7.5 second cinematic.
+- A **Skip introduction** button and Escape allow instant entry.
+- The **Replay portrait** star icon in the top navigation plays the animation again. A direct link with `?portrait=1` or `?film=1` also replays.
+- `?explore=1`, deep links to a brand/project/collective and `?tour=1` bypass the automatic introduction so navigation is immediate.
+- Reduced-motion preferences bypass automatic motion; a requested replay presents the still portrait in a short accessible sequence.
+- On mobile the portrait uses 4,000 of the original points to reduce canvas load; the full 8,000 points are shown on desktop. The existing Three.js universe renders behind the overlay and is not replaced.
+- The skip and replay controls are actual buttons and the universe is inert during the portrait dialog so keyboard navigation stays focused.
+
+### Opening scene files
+
+`portrait-v11.css` contains the isolated full-screen scene and responsive photo treatment. `portrait-v11.js` handles the real particle morph, lifecycle, replay and skip. Neither modifies the underlying user photograph or publishes a newly generated face.
+
 ## What is implemented
 
 - **Actual WebGL galaxy** using Three.js. A procedurally distributed, slowly rotating central spiral contains 14,200 desktop or 2,850 mobile shader-rendered stars; the galaxy is not a screenshot.
@@ -50,7 +66,7 @@ The existing first-party analytics code is referenced at `../assets/portfolio-an
 
 ## Suggested manual production checks
 
-1. Open in Chrome, Safari and on iPhone, allow the initial three.js shader compilation, then verify that Corporate opens automatically at desktop width.
+1. Open in Chrome, Safari and on iPhone: confirm the initial star portrait resembles the original V6 image, stars disperse into the 3D atlas, and the skip/replay buttons work. Test a new tab, refresh, \`?portrait=1\` and reduced-motion mode. After the portrait finishes, verify Corporate opens automatically at desktop width.
 2. Select each of the seven constellation labels; verify camera focus, keyboard focus, role descriptions and project cards.
 3. Open the corporate Brand, Experience and Impact tabs; ensure they show distinct sets of authored content.
 4. Complete or skip the camera journey and confirm the top nav returns to Explore.
