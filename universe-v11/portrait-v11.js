@@ -107,8 +107,9 @@
   photo.style.opacity='0';
   indicator.style.width='0';
   document.dispatchEvent(new CustomEvent('jl:portrait-finished'));
-  // Restore focus only for an explicitly replayed film, not on first load.
+  // Restore focus to replay, or to the universe after its automatic introduction.
   if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});
+  else if(document.activeElement===skipButton)$('mainContent')?.focus({preventScroll:true});
   returnFocus=null;
  }
  function tick(now){
