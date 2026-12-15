@@ -242,7 +242,7 @@ function createDeepStarfield(count,aspect,cameraZ,fov){
    'vAlpha=aLum*uGlow*pulse*step(aSeed,uDensity);',
    'vColor=aColor;',
    '}'
-  ].join('\\n'),
+  ].join('\n'),
   fragmentShader:[
    'precision highp float;',
    'varying vec3 vColor;varying float vAlpha;',
@@ -252,7 +252,7 @@ function createDeepStarfield(count,aspect,cameraZ,fov){
    'if(opacity<.001)discard;',
    'gl_FragColor=vec4(vColor,opacity);',
    '}'
-  ].join('\\n'),
+  ].join('\n'),
   transparent:true,depthWrite:false,depthTest:true,
   blending:THREE.AdditiveBlending,toneMapped:false,
   uniforms:{uTime:{value:0},uDensity:{value:1},uPixelRatio:{value:1},
