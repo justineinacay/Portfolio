@@ -231,7 +231,7 @@
   }
   // Keep the top nav accurate when the camera tour finishes naturally.
   const observer=new MutationObserver(()=>{
-   if(!document.body.classList.contains('touring')&&document.querySelector('.v11-nav-active')?.dataset.v11Action==='journey')setNav('explore');
+   if(!document.body.classList.contains('touring')&&!document.body.classList.contains('portrait-playing')&&document.querySelector('.v11-nav-active')?.dataset.v11Action==='journey')setNav('explore');
   });
   observer.observe(document.body,{attributes:true,attributeFilter:['class']});
  }
