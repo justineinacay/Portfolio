@@ -16,7 +16,7 @@
   [87.31,130.81,174.61,261.63],
   [65.41,130.81,164.81,196.00]
  ];
- let score=null,scoreTimer=null,scoreStep=0,scoreNext=0,scoreVolume=.40,scoreIntensity=.55;
+ let score=null,scoreTimer=null,scoreStep=0,scoreNext=0,scoreVolume=.40,scoreIntensity=.55,externalMusic=false;
  function scoreNote(freq,at,duration,level=.022,wave='sine'){
   if(!enabled||!ctx||!score||!Number.isFinite(freq))return;
   const osc=ctx.createOscillator(),gain=ctx.createGain(),low=ctx.createBiquadFilter();
@@ -34,7 +34,7 @@
   if(!score||!ctx)return;
   const t=ctx.currentTime;
   score.bus.gain.cancelScheduledValues(t);
-  score.bus.gain.setTargetAtTime(Math.max(.00001,scoreVolume*.82*(.52+scoreIntensity*.60)),t,.85);
+  score.bus.gain.setTargetAtTime(externalMusic?0:Math.max(.00001,scoreVolume*.82*(.52+scoreIntensity*.60)),t,.85);
  }
  function scoreTick(){
   if(!enabled||!score||!ctx||ctx.state!=='running')return;
@@ -112,6 +112,11 @@
   return scoreVolume;
  }
  document.getElementById('musicVolume')?.addEventListener('input',event=>setScoreVolume(Number(event.target.value)/100));
+ function setExternalMusic(active){
+  externalMusic=!!active;scoreGain();
+  if(bed&&ctx)bed.group.gain.setTargetAtTime(externalMusic?0:.006,ctx.currentTime,.26);
+ }
+
 
  const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
  const sceneTones={who:[196,261.6],experience:[174.6,261.6],lessons:[220,293.7],
@@ -179,7 +184,7 @@
   if(!enabled||!ctx||bed)return;
   const now=ctx.currentTime,group=ctx.createGain();
   group.gain.setValueAtTime(0,now);
-  group.gain.linearRampToValueAtTime(.006,now+1.2);
+  group.gain.linearRampToValueAtTime(externalMusic?0:.006,now+1.2);
   group.connect(master);
   const oscillators=[73.42,110.00,146.83].map((f,i)=>{
    const osc=ctx.createOscillator(),g=ctx.createGain();
@@ -290,7 +295,7 @@
   if(event.target.closest('#v11JourneyButton,#tourButton,#v11PortraitReplay,[data-v11-action="journey"]'))setEnabled(true);
  },true);
  window.addEventListener('pagehide',()=>{if(ctx){master.gain.value=0;stopScore()}});
- window.JL_V11_SOUND={toggle:()=>setEnabled(!enabled),setEnabled,setScoreVolume,onPortraitPhase,onChapter,onMeteor,onTravel,setNarrationActive,
+ window.JL_V11_SOUND={toggle:()=>setEnabled(!enabled),setEnabled,setScoreVolume,setExternalMusic,onPortraitPhase,onChapter,onMeteor,onTravel,setNarrationActive,
   isEnabled:()=>enabled,available:!!AC};
  sync();
 })();
