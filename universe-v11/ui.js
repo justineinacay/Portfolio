@@ -358,7 +358,9 @@ export function buildInterface(data,callbacks){
   }
   if(/tell me (more )?about (this|here|what i see)|explain this (star|constellation|area)|what is (nearby|around me|here)/.test(s)){
    const title=context?.title||'JL Universe';
-   const detail=currentProject?.definition||currentBrand?.description||currentGroup?.summary||
+   const asksConstellation=/constellation|area|nearby/.test(s);
+   const detail=(asksConstellation?currentGroup?.summary:null)||currentProject?.definition||
+    currentBrand?.description||currentGroup?.summary||
     'The four divisions of The Collectives connect through Orbit. Corporate holds career and brand experience.';
    return {text:title+'\n\n'+detail+'\n\nSelect a nearby star to explore its documented story.',group:currentGroup?.id||'orbit',project:currentProject?.id||null};
   }
