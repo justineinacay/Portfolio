@@ -227,3 +227,34 @@ body{background:#010208}
  .v11-title-star,.v11-cosmic-glow span{animation:none!important}
  .v11-journey,.v11-passport-meter span,.v11-tray-passport i b{transition:none!important}
 }
+
+/* V11.2 — quieter space, no sweeping horizon or ring-line overlays.
+   Preserve the real 3D stars behind lightly translucent glass. */
+.v11-horizon,.v11-cosmic-glow>span,.v11-universe-title{display:none!important}
+.story-panel,.chat-panel,.chat-form,.atmos-panel,.nav-pill,.brand-card,.project-card{
+ background:rgba(10,14,35,.22)!important;
+ -webkit-backdrop-filter:blur(9px) saturate(118%)!important;
+ backdrop-filter:blur(9px) saturate(118%)!important;
+ border-color:rgba(194,211,254,.30)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.17),0 18px 55px rgba(0,0,0,.19)!important;
+}
+.story-panel{
+ background:linear-gradient(140deg,rgba(31,37,81,.25),rgba(8,14,34,.19))!important;
+}
+.brand-card,.project-card{background:rgba(21,31,63,.14)!important}
+.v11-menu,.v11-sheet{
+ background:linear-gradient(143deg,rgba(29,38,80,.36),rgba(8,13,35,.35))!important;
+ -webkit-backdrop-filter:blur(12px) saturate(128%)!important;
+ backdrop-filter:blur(12px) saturate(128%)!important;
+}
+.v11-observatory-tray{
+ background:linear-gradient(115deg,rgba(13,23,54,.27),rgba(20,18,49,.25),rgba(13,22,48,.27))!important;
+ -webkit-backdrop-filter:blur(10px) saturate(130%);
+ backdrop-filter:blur(10px) saturate(130%);
+}
+.v11-nav{background:rgba(7,13,29,.32)}
+.v11-journey{background:linear-gradient(110deg,rgba(23,33,74,.33),rgba(14,16,38,.31),rgba(44,28,78,.32))}
+.v11-cosmic-glow{
+ opacity:.46;
+ background:radial-gradient(ellipse 32% 24% at 51% 52%,rgba(246,182,156,.09),rgba(123,92,196,.05) 33%,transparent 82%);
+}
