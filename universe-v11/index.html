@@ -19,8 +19,8 @@
 <link rel="stylesheet" href="./panel-polish-v11.css?v=3">
 <link rel="stylesheet" href="./project-inquiry-v11.css?v=1">
 <link rel="stylesheet" href="./voice-studio-v11.css?v=3">
-<link rel="stylesheet" href="./cinematic-atmosphere-v11.css?v=2">
-<link rel="stylesheet" href="./layout-safety-v11.css?v=3">
+<link rel="stylesheet" href="./cinematic-atmosphere-v11.css?v=3">
+<link rel="stylesheet" href="./layout-safety-v11.css?v=4">
 <script type="importmap">
 {"imports":{
   "three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
@@ -101,7 +101,7 @@
       <label class="setting-check"><input type="checkbox" id="v11PerformanceToggle"> Performance mode</label>
       <label for="musicVolume">Soundtrack volume <output id="musicVolumeValue">40%</output></label>
       <input id="musicVolume" type="range" min="0" max="100" value="40" step="5">
-      <div class="soundtrack-tip">Original cinematic music. Use the sound button to play or mute.</div>
+      <div class="soundtrack-tip">Control the soundtrack volume. Use the sound button to turn music, narration and star chimes on or off.</div>
       <p>Stars breathe continuously, even when you are not moving. Motion preferences and performance limits are respected.</p>
     </section>
     <div id="focusHint" class="focus-hint">EVERY STAR HAS A STORY · SELECT ONE TO EXPLORE</div>
@@ -139,11 +139,6 @@
   <div id="narration" class="narration v11-story-narration" aria-live="off" hidden>
     <span id="narrationChapter">MY STORY</span>
     <p id="narrationLine" aria-live="polite" aria-atomic="true"></p>
-    <div class="v11-film-progress" aria-label="Story film progress">
-      <span id="v11FilmChapterCount">01 / 11</span>
-      <progress id="v11FilmProgress" max="100" value="0" aria-label="Film progress"></progress>
-      <span id="v11FilmClock">0:00 / 1:00</span>
-    </div>
     <div class="v11-film-controls">
       <button type="button" id="v11FilmPrevious" aria-label="Previous story chapter">Previous</button>
       <button type="button" id="v11FilmPause" aria-label="Pause story" aria-pressed="false">Pause</button>
@@ -267,13 +262,13 @@
 <script defer src="./immersive-v11.js?v=15"></script>
 <script defer src="./story-v11.js?v=4"></script>
 <script defer src="../universe-v6/portrait-data.js?v=7"></script>
-<script defer src="./cinema-audio-v11.js?v=8"></script>
-<script defer src="./reference-music-v11.js?v=2"></script>
+<script defer src="./cinema-audio-v11.js?v=9"></script>
+<script defer src="./reference-music-v11.js?v=3"></script>
 <script defer src="./voice-narration-v11.js?v=6"></script>
 <script defer src="./voice-studio-v11.js?v=5"></script>
 <script defer src="./portrait-v11.js?v=11"></script>
 <script defer src="./project-inquiry-v11.js?v=2"></script>
-<script type="module" src="./app.js?v=36"></script>
+<script type="module" src="./app.js?v=37"></script>
 <script>
   window.addEventListener('DOMContentLoaded',()=>{
     setTimeout(()=>{
