@@ -84,6 +84,42 @@ export function buildInterface(data,callbacks){
   const cramped=w<690;
   if(cramped && (y<75||y>h-112))el.style.opacity='.60';else el.style.opacity='1';
  }
+ /* Atlas readability: reserve the main interface's space and prevent
+    constellation titles from writing across each other while the camera moves. */
+ let lastAnchorCollision=0;
+ function resolveAnchorLabels(anchors,width,height){
+  const now=performance.now();
+  if(now-lastAnchorCollision<85)return anchors;
+  lastAnchorCollision=now;
+  const bounds=$('labels')?.getBoundingClientRect();
+  if(!bounds)return anchors;
+  const occupied=[];
+  for(const selector of ['.v11-nav','.v11-presence','.v11-journey',
+    '.story-panel:not([hidden])','.v11-menu:not([hidden])','.v11-sheet:not([hidden])',
+    '.atmos-panel:not([hidden])','.chat-panel:not([hidden])']){
+   for(const element of document.querySelectorAll(selector)){
+    if(getComputedStyle(element).visibility==='hidden'||getComputedStyle(element).display==='none')continue;
+    const b=element.getBoundingClientRect();
+    if(b.width>0&&b.height>0)occupied.push({x:b.left,y:b.top,w:b.width,h:b.height});
+   }
+  }
+  const prior=['orbit','corporate','job','code','creative','civic','visitor'];
+  const sorted=[...anchors].filter(x=>x.visible)
+   .sort((a,b)=>prior.indexOf(a.id)-prior.indexOf(b.id));
+  for(const item of sorted){
+   const el=labels.get(item.id);if(!el||el.hidden)continue;
+   const b=el.getBoundingClientRect();
+   const rect={x:b.left,y:b.top,w:b.width,h:b.height};
+   const within=rect.x>=bounds.left+5&&rect.x+rect.w<=bounds.right-5&&
+    rect.y>=bounds.top+88&&rect.y+rect.h<=bounds.bottom-70;
+   const colliding=occupied.some(o=>
+    rect.x<o.x+o.w+9&&rect.x+rect.w+9>o.x&&
+    rect.y<o.y+o.h+9&&rect.y+rect.h+9>o.y);
+   if(!within||colliding){el.hidden=true;item.visible=false}
+   else occupied.push(rect);
+  }
+  return anchors;
+ }
  function placeProjectLabels(items,width,height,focusedGroup,anchors=[]){
   // Collision-aware billboard labels: main constellations always take precedence.
   const overviewDesktop=new Set([
@@ -137,6 +173,12 @@ export function buildInterface(data,callbacks){
   const curated=new Set(['brand-kovatron','brand-chainsmoker','brand-remoteline','brand-suzuki']);
   const mobile=width<760;
   const occupied=anchors.filter(a=>a.visible).map(a=>({x:a.x-40,y:a.y-28,w:mobile?105:170,h:56}));
+  // Brands cannot cover the smaller project labels from the same frame.
+  for(const element of projectLabels.values()){
+   if(element.hidden)continue;
+   const b=element.getBoundingClientRect(),box=$('labels').getBoundingClientRect();
+   occupied.push({x:b.left-box.left,y:b.top-box.top,w:b.width,h:b.height});
+  }
   for(const item of items){
    const label=brandLabels.get(item.id);if(!label)continue;
    const show=focusedGroup==='corporate'||(!mobile&&curated.has(item.id));
@@ -535,7 +577,7 @@ export function buildInterface(data,callbacks){
   }
   status(reason);
  }
- return {labels,projectLabels,brandLabels,placeLabel,placeProjectLabels,placeBrandLabels,showGroup,showFact,showProject,showBrand,closeStory,setLoaded,fallback,progress,status,setTourState,
+ return {labels,projectLabels,brandLabels,placeLabel,resolveAnchorLabels,placeProjectLabels,placeBrandLabels,showGroup,showFact,showProject,showBrand,closeStory,setLoaded,fallback,progress,status,setTourState,
    setTourBeat:(text,chapter)=>{$('narrationLine').textContent=text;$('narrationChapter').textContent=chapter},
    current:()=>open,isTouring:()=>touring};
 }
