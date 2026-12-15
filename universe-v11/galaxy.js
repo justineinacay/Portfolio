@@ -361,7 +361,10 @@ function makeNebulaWisps(aspect,mobile,cameraZ,fov){
   {u:.50,v:.13,z:-102,span:mobile?3.7:12,tilt:-.30,a:'#7486d9',b:'#6ac0ce',count:mobile?115:470},
   {u:.86,v:.81,z:-96,span:mobile?4:12,tilt:.45,a:'#ae7eae',b:'#688fc7',count:mobile?120:450},
   {u:.74,v:.12,z:-74,span:mobile?3.1:10,tilt:.18,a:'#6f8cdd',b:'#ad74ce',count:mobile?80:370},
-  {u:.28,v:.86,z:-72,span:mobile?2.7:11,tilt:-.34,a:'#c28aac',b:'#6b93ce',count:mobile?80:370}
+  {u:.28,v:.86,z:-72,span:mobile?3.5:14,tilt:-.34,a:'#9c60e6',b:'#537bdc',count:mobile?115:520},
+   {u:.31,v:.35,z:-105,span:mobile?5:20,tilt:.42,a:'#503bdc',b:'#9c6cf9',count:mobile?165:740},
+   {u:.73,v:.62,z:-113,span:mobile?5:21,tilt:-.52,a:'#3259c8',b:'#7654dd',count:mobile?160:690},
+   {u:.57,v:.88,z:-130,span:mobile?4:18,tilt:.22,a:'#526bde',b:'#9b62e8',count:mobile?115:560}
  ];
  const ca=new THREE.Color(),cb=new THREE.Color(),mix=new THREE.Color();
  for(const vein of veins){
@@ -370,7 +373,7 @@ function makeNebulaWisps(aspect,mobile,cameraZ,fov){
   for(let i=0;i<vein.count;i++){
    const t=rnd(i*29+5)*2-1;
    const bend=Math.sin(t*3.5+vein.tilt)*vein.span*.15;
-   const spread=(rnd(i*17+6)-.5)*vein.span*.16;
+   const spread=(rnd(i*17+6)-.5)*vein.span*.29;
    const along=t*vein.span;
    const x=center.x+along*.80+bend*.16-spread*vein.tilt;
    const y=center.y+along*vein.tilt*.5+bend+spread;
@@ -378,8 +381,8 @@ function makeNebulaWisps(aspect,mobile,cameraZ,fov){
    mix.copy(ca).lerp(cb,rnd(i*11+8));
    const q=rnd(i*7+9);
    result.push({x,y,z,color:'#'+mix.getHexString(),
-     lum:q>.994?.13:.008+rnd(i*13+11)*.027,
-     size:q>.98?3.1:1.2+rnd(i*47+3)*2.2,bokeh:0});
+     lum:q>.994?.16:.013+rnd(i*13+11)*.039,
+     size:q>.98?3.4:1.3+rnd(i*47+3)*2.9,bokeh:q>.55?.42:0});
   }
  }
  return result;
@@ -669,6 +672,18 @@ export function makeGalaxy({aspect,mobile=false,data,cameraZ=42,fov=45,pixelRati
  const meteors=createShootingStars(scene,aspect,mobile,cameraZ,fov,sharedGlow);
  const foregroundPoints=generateForeground(mobile?63:154,aspect,cameraZ,fov);
  const nebulaPoints=makeNebulaWisps(aspect,mobile,cameraZ,fov);
+ // World-space gas clouds remain behind all named stars and move with camera parallax.
+ const nebulaHalos=[
+  [.15,.45,-99,'#5147cf',mobile?18:57,.14],
+  [.34,.27,-110,'#7042d7',mobile?16:49,.12],
+  [.70,.64,-106,'#385fcf',mobile?19:59,.14],
+  [.83,.28,-126,'#5e3cc5',mobile?15:46,.10],
+  [.49,.82,-124,'#6a55d7',mobile?18:54,.09]
+ ].map(([u,v,z,color,size,opacity])=>{
+  const cloud=addHalo(scene,positionFromFraction([u,v,z],cameraZ,fov,aspect),color,size,opacity,sharedGlow);
+  cloud.material.depthTest=true;cloud.renderOrder=-2;
+  return {cloud,opacity};
+ });
  const softGalaxies=[];
  const w=2*Math.tan(THREE.MathUtils.degToRad(fov/2))*cameraZ*aspect;
  const h=w/aspect;
@@ -787,6 +802,7 @@ export function makeGalaxy({aspect,mobile=false,data,cameraZ=42,fov=45,pixelRati
    millionStarfield.points.geometry.setDrawRange(0,Math.floor(millionStarfield.count*quality));
   }
   shader.uniforms.uPixelRatio.value=pr;
+  for(const {cloud,opacity} of nebulaHalos)cloud.material.opacity=opacity*(.55+glow*.70)*(quality<.4?.62:1);
   shader.uniforms.uLuminosity.value=.70+glow*.69;
   shader.uniforms.uAperture.value=aperture;
   shader.uniforms.uDensity.value=density;
@@ -837,6 +853,6 @@ export function makeGalaxy({aspect,mobile=false,data,cameraZ=42,fov=45,pixelRati
   setCoreVisible:visible=>{for(const item of [centralGroup,centralHalo,centralWarmHalo,outerCoreHalo,innerCoreHalo])item.visible=!!visible},
   setDistantStarsVisible:visible=>{millionStarfield.points.visible=!!visible},
   getRenderedDeepStars:()=>millionStarfield.points.visible?Math.floor(millionStarfield.count*quality):0,
-   counts:{portraitContinuum:continuum?.count||0,millionStarfield:millionStarfield.count,shootingStars:meteors.count,central:centralSpiral.length,deep:ambientPoints.length,near:foregroundPoints.length,nebula:nebulaPoints.length,galaxies:softGalaxies.length,
+   counts:{nebulaClouds:nebulaHalos.length,portraitContinuum:continuum?.count||0,millionStarfield:millionStarfield.count,shootingStars:meteors.count,central:centralSpiral.length,deep:ambientPoints.length,near:foregroundPoints.length,nebula:nebulaPoints.length,galaxies:softGalaxies.length,
    constellations:dustPoints.length,trails:shapePoints.length,facts:products.length,projects:projectStars.length,brands:brandStars.length}};
 }
