@@ -127,8 +127,7 @@
   raf=requestAnimationFrame(tick);
  }
  function start(explicit=false){
-  if(!ctx&&!photo)return;
-  if(playing&&raf)cancelAnimationFrame(raf);
+  if(!ctx&&!photo||playing)return;
   if(!explicit&&(!force&&(bypass||reduced.matches)))return;
   if(!explicit&&!force){
    try{if(sessionStorage.getItem(store)==='yes')return}catch(_){}
