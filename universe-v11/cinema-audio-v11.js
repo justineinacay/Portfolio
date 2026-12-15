@@ -282,7 +282,12 @@
  }
  /* Original synthesized star-selection chimes: no external sample downloads. */
  function onStarSelect(region='orbit',kind='group'){
-  if(!enabled||!ctx||ctx.state!=='running')return;
+  if(!enabled||!ctx)return;
+  if(ctx.state!=='running'){
+   // The first trusted star click can unlock Web Audio just before the chime.
+   ctx.resume().then(()=>{if(enabled&&ctx.state==='running')onStarSelect(region,kind)}).catch(()=>{});
+   return;
+  }
   const at=ctx.currentTime;
   if(at-lastStarSound<.20)return;
   lastStarSound=at;
