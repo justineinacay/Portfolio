@@ -17,7 +17,7 @@
  root.setAttribute('aria-labelledby','voiceStudioTitle');
  root.innerHTML=`<div class="voice-studio-shell">
    <header class="voice-studio-header">
-    <div><span class="voice-studio-kicker">JL UNIVERSE • PRIVATE RECORDING WORKSPACE</span>
+    <div><span class="voice-studio-kicker">JL UNIVERSE • ON-DEVICE VOICE STUDIO</span>
     <h1 id="voiceStudioTitle">Give the universe your voice.</h1>
     <p>Record the story as you would tell it. Each clip follows its own camera chapter so the narration flows naturally.</p></div>
     <button type="button" id="voiceStudioClose" aria-label="Close voice recording studio">×</button>
