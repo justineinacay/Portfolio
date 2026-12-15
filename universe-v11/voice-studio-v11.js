@@ -215,7 +215,8 @@
  async function replaceEnhanced(id,file){
   if(!file||recorder)return;
   if(file.size>16000000||file.size<1000){setStatus('Choose an audio recording between 1 KB and 16 MB.');return}
-  const mime=file.type||(/\\.mp3$/i.test(file.name)?'audio/mpeg':/\\.m4a$/i.test(file.name)?'audio/mp4':'audio/wav');
+  const lower=file.name.toLowerCase();
+  const mime=file.type||(lower.endsWith('.mp3')?'audio/mpeg':lower.endsWith('.m4a')?'audio/mp4':'audio/wav');
   if(!mime.startsWith('audio/')){setStatus('Please select a valid audio file.');return}
   try{
    stopPreview();
