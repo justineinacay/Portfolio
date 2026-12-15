@@ -5,7 +5,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { makeGalaxy } from './galaxy.js?v=15';
+import { makeGalaxy } from './galaxy.js?v=16';
 import { buildInterface } from './ui.js?v=16';
 import { createStorySpark } from './story-spark-v11.js?v=1';
 
@@ -394,7 +394,9 @@ function refreshScene(){
  galaxy=makeGalaxy({aspect:width/height,mobile,data,cameraZ:INITIAL_Z,fov:FOV,pixelRatio:renderer.getPixelRatio()});
  storySpark=createStorySpark(THREE,galaxy.scene,{mobile,reducedMotion:reduceMotion.matches});
  if(tour)storySpark?.show(controls.target,tour.steps[Math.max(0,tour.index)]?.target||'home');
- galaxy.continuum?.setProgress(window.JL_V11_PORTRAIT?.state?.().playing?0:1);
+ const portraitState=window.JL_V11_PORTRAIT?.state?.();
+ galaxy.continuum?.setProgress(portraitState?.playing?portraitState.travel:1);
+ galaxy.continuum?.setHandoff(portraitState?.playing?portraitState.handoff:1);
  if(old)old.dispose();
  setupPostprocess();
  applySettings(settings);
@@ -557,6 +559,15 @@ function start(){
  try{configureRenderer();resize();interaction();
   window.JL_V11_CONTINUUM={
    setProgress:t=>galaxy?.continuum?.setProgress(t),
+   setHandoff:t=>galaxy?.continuum?.setHandoff(t),
+   setIntroPose:progress=>{
+    if(!camera||!controls||tour||fly)return;
+    const t=clamp(progress,0,1);
+    // Gently enter the same universe before the first authored camera beat.
+    camera.position.copy(homePosition).addScaledVector(new THREE.Vector3(-.83,.42,-3.9),t);
+    controls.target.copy(homeTarget).addScaledVector(new THREE.Vector3(-.72,.22,-1.9),t);
+    camera.lookAt(controls.target);
+   },
    projectedTargets:()=>galaxy?.continuum?.projectedTargets(camera,width,height)||null,
    count:()=>galaxy?.continuum?.count||0,
    resetCamera:()=>{if(!camera||!controls)return;clearFlight();camera.position.copy(homePosition);controls.target.copy(homeTarget);controls.update()}
@@ -581,12 +592,20 @@ function start(){
  });
  document.addEventListener('jl:portrait-started',()=>{
   if(tour)stopTour(false);
+  ui.closeStory(false);
   window.JL_V11_CONTINUUM?.resetCamera();
   window.JL_V11_CONTINUUM?.setProgress(0);
+  window.JL_V11_CONTINUUM?.setHandoff(0);
  });
  document.addEventListener('jl:portrait-finished',event=>{
   window.JL_V11_CONTINUUM?.setProgress(1);
-  if(event.detail?.continueToGalaxy)window.JL_V11_STORY_PENDING=true;
+  window.JL_V11_CONTINUUM?.setHandoff(1);
+  if(event.detail?.continueToGalaxy&&!event.detail?.storyPrestarted)
+   window.JL_V11_STORY_PENDING=true;
+ });
+ document.addEventListener('jl:portrait-skipped',()=>{
+  window.JL_V11_STORY_PENDING=false;
+  if(tour)stopTour(false);
  });
  window.JL_V11_DIAGNOSTICS=window.JL_V9_DIAGNOSTICS={
   status:()=>({
@@ -594,6 +613,8 @@ function start(){
    counts:galaxy?.counts,starlight:settings.glow,density:settings.density,performance:settings.performance,core:settings.core,shootingStars:settings.shootingStars,
    realCamera:camera?.position.toArray(),bloom:!!composer,
    samePortraitStars:galaxy?.continuum?.count||0,
+   portraitCrossfade:galaxy?.continuum?.handoff?.()||0,
+   portraitDispersal:galaxy?.continuum?.progress?.()||0,
    depthOfField:settings.blur,selected:ui.current(),mobile
   }),
   focus:id=>ui.showGroup(id),
