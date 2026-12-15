@@ -1,89 +1,105 @@
-/* JL Universe V11.5 — cinematic first-person story film.
-   Maintain the underlying 3D scene, sensible contrast, motion preferences. */
-.story-film .v11-journey,
-.story-film .v11-observatory-tray,
-.story-film .chat-dock,
-.story-film .atmos-fab,
-.story-film .collectives-fab,
-.story-film .zoom-controls{
- opacity:0!important;
- pointer-events:none!important;
+/* JL Universe V11.9 — readable cinema subtitles, not a center-screen card.
+   The constellation and guiding spark occupy the stage; the narration never
+   fills or blacks out the center of the universe. */
+body.story-film .v11-journey,
+body.story-film .v11-observatory-tray,
+body.story-film .chat-dock,
+body.story-film .atmos-fab,
+body.story-film .collectives-fab,
+body.story-film .zoom-controls{
+ opacity:0!important;pointer-events:none!important;
 }
-.story-film .narration{z-index:38}
-.v11-story-narration{
- left:50%;bottom:clamp(75px,12vh,140px);
- width:min(760px,calc(100vw - 40px));
- padding:28px clamp(22px,4vw,48px) 19px;
- border-radius:23px;
- background:linear-gradient(165deg,rgba(9,14,38,.14),rgba(3,7,21,.30));
- border:1px solid rgba(168,190,245,.09);
- -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
- box-shadow:0 12px 50px rgba(0,0,0,.13);
+body.story-film .narration{z-index:38}
+body.story-film .v11-story-narration{
+ position:absolute;
+ left:clamp(18px,3.8vw,61px)!important;right:auto!important;
+ bottom:clamp(32px,9.5vh,112px)!important;top:auto!important;
+ transform:none!important;
+ width:min(385px,calc(100vw - 44px))!important;
+ max-width:385px!important;
+ padding:16px 17px 12px!important;
+ text-align:left!important;
+ border:0!important;border-left:1px solid rgba(183,178,248,.34)!important;
+ border-radius:5px 15px 15px 5px!important;
+ background:linear-gradient(100deg,rgba(1,4,17,.66),rgba(2,4,15,.30) 76%,rgba(1,3,12,.08))!important;
+ -webkit-backdrop-filter:blur(4px)!important;
+ backdrop-filter:blur(4px)!important;
+ box-shadow:none!important;
+ pointer-events:none;
 }
 .v11-story-narration>span{
+ display:block;
  color:#c0b8fc;
- font:700 10px/1.6 "Manrope",sans-serif;
- letter-spacing:.25em;
- text-shadow:0 2px 16px rgba(2,3,17,.95);
+ font:700 9px/1.5 "Manrope",sans-serif;
+ letter-spacing:.22em;
+ text-shadow:0 2px 13px #000d;
 }
 .v11-story-narration p{
- margin:11px auto 17px;
- font:400 clamp(20px,2.4vw,30px)/1.38 Georgia,"Times New Roman",serif;
- text-shadow:0 2px 22px rgba(0,0,12,.97);
- color:#f4f6ff;
- letter-spacing:-.018em;
- max-width:640px;
+ margin:7px 0 11px!important;
+ max-width:355px;
+ color:#f7f7ff;
+ font:400 clamp(17px,1.75vw,21px)/1.41 Georgia,"Times New Roman",serif!important;
+ letter-spacing:-.006em;
+ text-shadow:0 2px 13px #000,0 2px 26px rgba(0,0,0,.86);
 }
 .v11-film-controls{
- display:flex;align-items:center;justify-content:flex-end;margin-top:8px;
+ display:flex;justify-content:flex-start;align-items:center;
+ margin:0!important;padding:0!important;
 }
 .v11-story-narration .v11-film-controls button{
  flex:none;pointer-events:auto;
- margin:0;padding:7px 15px;
- font:700 10px "Manrope",sans-serif;
- color:#e4eaff;
- border:1px solid rgba(174,194,246,.35);
+ border:1px solid rgba(185,194,239,.28);
+ color:#d4deff;
+ font:600 10px/1.3 "Manrope",sans-serif;
+ padding:7px 12px;margin:0;
  border-radius:99px;
- background:rgba(10,19,48,.35);
- -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
- transition:background .2s,border .2s;
+ background:rgba(28,35,73,.24);
+ -webkit-backdrop-filter:blur(7px);
+ backdrop-filter:blur(7px);
+ cursor:pointer;transition:color .2s ease,border-color .2s ease,background .2s ease;
 }
 .v11-story-narration .v11-film-controls button:hover,
 .v11-story-narration .v11-film-controls button:focus-visible{
- background:rgba(74,83,151,.35);border-color:rgba(216,226,255,.8);
+ color:#fff;background:rgba(87,84,145,.42);border-color:rgba(228,233,255,.83);
 }
-.story-film[data-story-chapter="job"] .v11-story-narration>span{color:#a9c9ff}
-.story-film[data-story-chapter="code"] .v11-story-narration>span{color:#a7f0df}
-.story-film[data-story-chapter="creative"] .v11-story-narration>span{color:#f8e09a}
-.story-film[data-story-chapter="civic"] .v11-story-narration>span{color:#ffacbc}
-.story-film[data-story-chapter="orbit"] .v11-story-narration>span{color:#d2b5ff}
-.story-film[data-story-chapter="corporate"] .v11-story-narration>span{color:#dfeaff}
-.story-film[data-story-chapter="visitor"] .v11-story-narration>span{color:#b9d2ff}
-.story-film .v11-nav{opacity:.88}
-.story-film .v11-nav [data-v11-action="journey"]{
+body.story-film[data-story-chapter="job"] .v11-story-narration>span{color:#a9c9ff}
+body.story-film[data-story-chapter="code"] .v11-story-narration>span{color:#a7f0df}
+body.story-film[data-story-chapter="creative"] .v11-story-narration>span{color:#f8e09a}
+body.story-film[data-story-chapter="civic"] .v11-story-narration>span{color:#ffacbc}
+body.story-film[data-story-chapter="orbit"] .v11-story-narration>span{color:#d2b5ff}
+body.story-film[data-story-chapter="corporate"] .v11-story-narration>span{color:#dfeaff}
+body.story-film[data-story-chapter="visitor"] .v11-story-narration>span{color:#b9d2ff}
+body.story-film .v11-nav{opacity:.86}
+body.story-film .v11-nav [data-v11-action="journey"]{
  color:#fff;background:rgba(115,94,219,.33);
 }
-.story-film .v11-search-toggle{opacity:.35;pointer-events:none}
-@media(max-width:860px){
- .v11-story-narration{
-  bottom:calc(105px + env(safe-area-inset-bottom,0px));
-  padding:23px 21px 16px;
-  border-radius:19px;
+body.story-film .v11-search-toggle{opacity:.35;pointer-events:none}
+@media(max-width:850px){
+ body.story-film .v11-story-narration{
+  left:18px!important;bottom:calc(60px + env(safe-area-inset-bottom,0px))!important;
+  max-width:min(345px,calc(100vw - 36px))!important;
+  width:min(345px,calc(100vw - 36px))!important;
+  padding:13px 14px 10px!important;
  }
- .v11-story-narration p{font-size:clamp(19px,4vw,26px)}
- .story-film .quick-links{display:none}
+ .v11-story-narration p{font-size:18px!important;line-height:1.43!important}
 }
 @media(max-width:600px){
- .v11-story-narration{bottom:calc(98px + env(safe-area-inset-bottom,0px));width:calc(100vw - 24px);padding:19px 17px 15px}
- .v11-story-narration p{font-size:20px;line-height:1.45;margin:8px 0 13px}
- .v11-story-narration>span{font-size:8px;letter-spacing:.17em}
- .v11-film-controls{justify-content:flex-end}
-  .v11-story-narration .v11-film-controls button{padding:8px 10px;font-size:9px}
+ body.story-film .v11-story-narration{
+  left:12px!important;
+  bottom:calc(81px + env(safe-area-inset-bottom,0px))!important;
+  width:min(335px,calc(100vw - 24px))!important;
+  max-width:min(335px,calc(100vw - 24px))!important;
+  padding:11px 13px 9px!important;
+ }
+ .v11-story-narration p{font-size:17px!important;line-height:1.42!important;margin:6px 0 9px!important}
+ .v11-story-narration>span{font-size:8px;letter-spacing:.15em}
+ .v11-story-narration .v11-film-controls button{font-size:9px;padding:6px 10px}
+ body.story-film .quick-links{display:none}
 }
-@media(max-height:620px){
- .v11-story-narration{bottom:62px;padding:15px 24px 10px}
- .v11-story-narration p{font-size:19px;margin:7px 0 10px}
+@media(max-height:560px) and (min-width:601px){
+ body.story-film .v11-story-narration{bottom:22px!important;padding:11px 13px 8px!important}
+ .v11-story-narration p{font-size:18px!important;margin:5px 0 8px!important}
 }
 @media(prefers-reduced-motion:reduce){
- .story-film .v11-nav,.v11-story-narration .v11-film-controls button{transition:none!important}
+ .v11-story-narration .v11-film-controls button{transition:none!important}
 }
