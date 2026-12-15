@@ -16,7 +16,8 @@
   [87.31,130.81,174.61,261.63],
   [65.41,130.81,164.81,196.00]
  ];
- let score=null,scoreTimer=null,scoreStep=0,scoreNext=0,scoreVolume=.40,scoreIntensity=.55,externalMusic=false;
+ let score=null,scoreTimer=null,scoreStep=0,scoreNext=0,scoreVolume=.40,scoreIntensity=.55,externalMusic=false,narrationActive=false;
+ let lastStarSound=-Infinity;
  function scoreNote(freq,at,duration,level=.022,wave='sine'){
   if(!enabled||!ctx||!score||!Number.isFinite(freq))return;
   const osc=ctx.createOscillator(),gain=ctx.createGain(),low=ctx.createBiquadFilter();
@@ -205,6 +206,7 @@
   for(const {osc,g}of old.oscillators){osc.stop(at+1);osc.onended=()=>{osc.disconnect();g.disconnect()}}
  }
  function setEnabled(value){
+  if(value===enabled&&(!value||ctx?.state==='running'))return enabled;
   if(value&&!init()){sync();return false}
   enabled=!!value;
   window.JL_V11_VOICE?.setEnabled?.(enabled);
@@ -230,6 +232,7 @@
    if(flight)flight.gain.gain.setTargetAtTime(0,at,.12);
    lastTravelLevel=-1;
   }
+  document.dispatchEvent(new CustomEvent('jl:sound-enabled',{detail:{enabled}}));
   return enabled;
  }
  /* A continuous, speed-reactive airflow follows the actual camera rail.
@@ -255,6 +258,8 @@
   flight.filter.frequency.setTargetAtTime(240+level*1200,t,.27);
  }
  function setNarrationActive(speaking){
+  narrationActive=!!speaking;
+  document.dispatchEvent(new CustomEvent('jl:narration-audio',{detail:{speaking:narrationActive}}));
   if(!enabled||!ctx||ctx.state!=='running')return;
   // Leave dialogue clear and gentle rather than competing with sound effects.
   master.gain.setTargetAtTime(speaking?.15:.60,ctx.currentTime,.18);
@@ -274,6 +279,18 @@
   tone(frequencies[0],at+.05,.85,.022);
   tone(frequencies[1],at+.15,1.12,.013);
   if(beat?.id==='finale'){tone(392,at+.35,1.9,.018);breeze(1.65,.038,true)}
+ }
+ /* Original synthesized star-selection chimes: no external sample downloads. */
+ function onStarSelect(region='orbit',kind='group'){
+  if(!enabled||!ctx||ctx.state!=='running')return;
+  const at=ctx.currentTime;
+  if(at-lastStarSound<.20)return;
+  lastStarSound=at;
+  const roots={corporate:523.25,orbit:493.88,job:440,code:587.33,creative:659.25,civic:392,visitor:554.37};
+  const root=roots[region]||493.88,level=narrationActive?.016:kind==='group'?.065:.046;
+  tone(root,at+.005,.42,level);
+  tone(root*1.5,at+.045,.63,level*.62);
+  if(kind==='group')tone(root*2,at+.095,.85,level*.30);
  }
  function onMeteor(){
   if(!enabled||!ctx)return;
@@ -295,7 +312,7 @@
   if(event.target.closest('#v11JourneyButton,#tourButton,#v11PortraitReplay,[data-v11-action="journey"]'))setEnabled(true);
  },true);
  window.addEventListener('pagehide',()=>{if(ctx){master.gain.value=0;stopScore()}});
- window.JL_V11_SOUND={toggle:()=>setEnabled(!enabled),setEnabled,setScoreVolume,setExternalMusic,onPortraitPhase,onChapter,onMeteor,onTravel,setNarrationActive,
+ window.JL_V11_SOUND={toggle:()=>setEnabled(!enabled),setEnabled,setScoreVolume,setExternalMusic,onPortraitPhase,onChapter,onMeteor,onTravel,onStarSelect,setNarrationActive,
   isEnabled:()=>enabled,available:!!AC};
  sync();
 })();
