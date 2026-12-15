@@ -14,7 +14,7 @@
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const params=new URLSearchParams(location.search);
  const force=params.get('portrait')==='1'||params.get('film')==='1'||params.get('story')==='1';
- const bypass=params.get('explore')==='1'||params.has('project')||params.has('brand')||
+ const bypass=params.has('voice-studio')||params.get('explore')==='1'||params.has('project')||params.has('brand')||
   params.has('collective')||params.get('tour')==='1';
  const store='jl-universe-portrait-intro-seen';
  const duration=9400;
@@ -170,6 +170,7 @@
     }
    }
    window.JL_V11_SOUND?.onPortraitPhase?.(phase);
+   window.JL_V11_VOICE?.onPortraitPhase?.(phase);
   }
   if(quick){
    root.style.opacity=String(1-ease(clamp((elapsed-2900)/500,0,1)));
