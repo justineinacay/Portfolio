@@ -8,12 +8,12 @@ window.JL_V11_STORY = Object.freeze({
  portrait:{
   voiceIntro:'Hi, I’m Justine Inacay. A question led me into marketing.',
   beginning:'Before the universe, there was a question.',
-  formed:'Hi, I’m Justine Inacay. A question led me into marketing.',
-  release:'There, I learned to connect people, creativity, and opportunity.'
+  formed:'A question led me into marketing.',
+  release:'That was only the beginning.'
  },
  beats:[
   {id:'who',section:'A BEGINNING',target:'home',duration:4900,
-   text:'There, I learned how people, creativity, and opportunity connect.'},
+   text:'There, I learned to connect people, creativity, and opportunity.'},
   {id:'experience',section:'THE WORK',target:'corporate',duration:5400,
    text:'Across industries, I worked with brands, campaigns, and teams. Every experience taught me what growth really takes.'},
   {id:'lessons',section:'WHAT I LEARNED',target:'brand',brand:'brand-kovatron',duration:4700,
