@@ -7,7 +7,7 @@
 <meta name="description" content="The JL Universe — Justine Luis Inacay's immersive 3D marketing and venture portfolio. Discover the stars behind the work.">
 <meta property="og:title" content="The JL Universe — Every star has a story">
 <meta property="og:description" content="Explore Justine Inacay's career, The Collectives, and the projects he's building.">
-<title>The JL Universe V11 | Justine Luis Inacay</title>
+<title>The JL Universe V12 | Justine Luis Inacay</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -26,8 +26,12 @@
   "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
 }}
 </script>
+<link rel="stylesheet" href="./opening.css?v=1">
 </head>
 <body>
+<dialog id="cinemaGate" aria-labelledby="gateTitle"><i class="light"></i><small>JUSTINE INACAY &nbsp; / &nbsp; JL UNIVERSE</small>
+<h1 id="gateTitle">Every star<br>has a story.</h1>
+<button id="playFilm">Play my story</button><button id="enterAtlas">Explore freely</button></dialog>
 <a class="skip-link" href="#mainContent">Skip the universe and explore portfolio stories</a>
 <div id="shell" class="shell">
   <div id="space" class="space" aria-label="Three-dimensional portfolio star atlas">
@@ -51,7 +55,7 @@
       <a class="wordmark" href="../portfolio.html" aria-label="Justine Inacay portfolio">
         <img src="../jl-town/assets/buildings/JL_Town_Buildings/Official_JL_Monogram_Transparent.png" alt="" width="35" height="35">
         <span class="brand-separator" aria-hidden="true"></span>
-        <span class="brand-name">JL UNIVERSE <small>V11  /  THE LIVING UNIVERSE</small></span>
+        <span class="brand-name">JL UNIVERSE <small>V12  /  THE LIVING UNIVERSE</small></span>
       </a>
       <button type="button" id="exploreTop" class="small-text-link">Explore</button>
     </div>
@@ -100,7 +104,8 @@
       <label class="setting-check"><input type="checkbox" id="v11PerformanceToggle"> Performance mode</label>
       <label for="musicVolume">Soundtrack volume <output id="musicVolumeValue">85%</output></label>
       <input id="musicVolume" type="range" min="0" max="100" value="85" step="5">
-      <div class="soundtrack-tip">Music and star chimes. Use the sound button to enable or mute audio.</div>
+      <label for="voiceLevel">Narration <output id="voicePercent">100%</output></label><input id="voiceLevel" type="range" min="0" max="100" value="100" step="5">
+<div class="soundtrack-tip" id="mixStatus">Orbit · Original score. Narrated by Justine Inacay.</div>
       <p>Stars breathe continuously, even when you are not moving. Motion preferences and performance limits are respected.</p>
     </section>
     <div id="focusHint" class="focus-hint">EVERY STAR HAS A STORY · SELECT ONE TO EXPLORE</div>
@@ -142,7 +147,7 @@
       <button type="button" id="v11FilmPrevious" aria-label="Previous story chapter">Previous</button>
       <button type="button" id="v11FilmPause" aria-label="Pause story" aria-pressed="false">Pause</button>
       <button type="button" id="v11FilmNext" aria-label="Next story chapter">Next</button>
-      <button type="button" id="skipTour" aria-label="Skip the story and enter the interactive universe">Explore freely</button>
+      <button id="voiceSwitch" type="button" aria-pressed="true">Voice on</button><button type="button" id="skipTour" aria-label="Skip the story and enter the interactive universe">Explore freely</button>
     </div>
   </div>
 
@@ -262,18 +267,18 @@
 <script defer src="./story-v11.js?v=4"></script>
 <script defer src="../universe-v6/portrait-data.js?v=7"></script>
 <script defer src="./cinema-audio-v11.js?v=11"></script>
-<script defer src="./reference-music-v11.js?v=4"></script>
-<script defer src="./portrait-v11.js?v=13"></script>
+<script defer src="./mix.js?v=1"></script>
+<script defer src="./portrait-v11.js?v=14"></script>
 <script defer src="./project-inquiry-v11.js?v=2"></script>
-<script type="module" src="./app.js?v=38"></script>
+<script type="module" src="./app.js?v=39"></script>
 <script>
   window.addEventListener('DOMContentLoaded',()=>{
     setTimeout(()=>{
       if(window.JL_V9_READY) return;
       document.getElementById('loading').hidden=true;
       const fallback=document.getElementById('fallback');
-      if(!fallback||!fallback.hidden)return;
-      fallback.hidden=false;
+      if(!fallback)return;
+      fallback.hidden=document.body.classList.contains('story-film')||document.body.classList.contains('portrait-playing');
       const links=[
         ['Professional portfolio','../portfolio.html'],
         ['The Collectives','https://ourcollectives.github.io/home/'],
