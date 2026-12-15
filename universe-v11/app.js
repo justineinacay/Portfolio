@@ -6,7 +6,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { makeGalaxy } from './galaxy.js?v=16';
-import { buildInterface } from './ui.js?v=16';
+import { buildInterface } from './ui.js?v=17';
 import { createStorySpark } from './story-spark-v11.js?v=1';
 
 const $=id=>document.getElementById(id);
