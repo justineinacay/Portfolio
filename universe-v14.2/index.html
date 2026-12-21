@@ -7,7 +7,7 @@
 <meta name="description" content="The JL Universe — Justine Luis Inacay's immersive 3D marketing and venture portfolio. Discover the stars behind the work.">
 <meta property="og:title" content="The JL Universe — Every star has a story">
 <meta property="og:description" content="Explore Justine Inacay's career, The Collectives, and the projects he's building.">
-<title>The JL Universe V15 | Justine Luis Inacay</title>
+<title>The JL Universe | Justine Luis Inacay</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1936,14 +1936,14 @@ body.story-film #shell .v15-dock,body.portrait-playing #shell .v15-dock{display:
 .a14-site-link{display:inline-flex;align-items:center;justify-content:center;padding:10px 15px;border-radius:100px;border:1px solid #a795d9aa;background:#272142;color:#f3eeff;text-decoration:none;font-weight:700;margin-top:12px;line-height:1.3}
 .a14-site-link:hover{background:#3a305a;color:#fff}
 .a14-site-link:focus-visible,#panelLink:focus-visible{outline:2px solid #dccfff;outline-offset:3px}
-.v15-founder-cta{display:block;margin:9px auto 0;padding:8px 15px;color:#d7cbff;text-decoration:none;font-size:12px;min-height:40px}.v15-founder-cta:hover{text-decoration:underline}.v15-hero-copy .a14-site-link{display:inline-flex;align-items:center;margin:8px 8px 0 0;max-width:100%;white-space:normal}
+.v15-founder-cta{display:block;margin:9px auto 0;padding:8px 15px;color:#d7cbff;text-decoration:none;font-size:12px;min-height:40px}.v15-founder-cta:hover{text-decoration:underline}.v15-hero-copy .a14-site-link{display:inline-flex;align-items:center;margin:8px 8px 0 0;max-width:100%;white-space:normal}.v15-entry-links{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 8px;margin-top:5px}.v15-entry-links .v15-founder-cta,.v15-menu-work{min-height:44px;display:inline-flex;align-items:center;box-sizing:border-box}.v15-entry-links .v15-founder-cta{margin:0}.v15-founder-cta:focus-visible,.v15-menu-work:focus-visible{outline:2px solid #dccfff;outline-offset:2px}
 </style></head>
 <body>
 <script>window.JL_RENDERED_NARRATION={};</script>
 
 <dialog id="cinemaGate" aria-labelledby="gateTitle"><img class="jl-intro" src="./media/e6265b0e34f6ad0edf7c.png" alt=""><small>JUSTINE INACAY &nbsp; / &nbsp; JL UNIVERSE</small>
 <h1 id="gateTitle">Every star<br>has a story.</h1>
-<button id="playFilm">Play my story</button><button id="enterAtlas">Explore freely</button><button id="v14Purpose" type="button">Choose your journey</button><a class="v15-founder-cta" href="https://ourcollectives.github.io/home/" target="_blank" rel="noopener noreferrer">Work with The Collectives ↗</a></dialog>
+<button id="playFilm">Play my story</button><button id="enterAtlas">Explore freely</button><button id="v14Purpose" type="button">Choose your journey</button><div class="v15-entry-links"><a class="v15-founder-cta" href="https://ourcollectives.github.io/home/" target="_blank" rel="noopener noreferrer">Work with The Collectives</a><a class="v15-founder-cta" href="mailto:justineluisinacay@gmail.com">Contact Justine</a></div></dialog>
 <a class="skip-link" href="#mainContent">Skip the universe and explore portfolio stories</a>
 <div id="shell" class="shell">
   <div id="space" class="space" aria-label="Three-dimensional portfolio star atlas">
@@ -2110,6 +2110,7 @@ body.story-film #shell .v15-dock,body.portrait-playing #shell .v15-dock{display:
   </section>
   <nav id="v11ConstellationMenu" class="v11-menu" aria-label="Jump to a constellation" hidden>
     <span class="v11-sheet-kicker">EXPLORE 7 CONSTELLATIONS</span>
+    <a class="a14-site-link v15-menu-work" href="https://ourcollectives.github.io/home/">Work with The Collectives</a>
     <button type="button" data-group="corporate">Corporate <small>Career & Brands</small></button>
     <button type="button" data-group="orbit">Orbit <small>The connective core</small></button>
     <button type="button" data-group="job">Job Collectives <small>People & Opportunity</small></button>
@@ -7981,6 +7982,7 @@ three/build/three.module.js:
  <div class="a14-body" id="v14Browse">
   <h1>Every star has a story.</h1>
   <p>Choose a journey or discover a constellation at your own pace.</p>
+  <a class="a14-site-link v15-menu-work" href="https://ourcollectives.github.io/home/">Work with The Collectives</a>
   <div class="a14-routes" id="v14Routes"></div>
   <h2>Discover the universe</h2>
   <label for="v14Query" class="sr-only">Search projects, brands and accomplishments</label><input id="v14Query" type="search" placeholder="Search projects, brands, skills…" autocomplete="off">
@@ -8008,11 +8010,11 @@ const records=[
 const byId=new Map(records.map(r=>[r.id,r]));
 const parentByChild=new Map(data.brands.flatMap(b=>(b.subbrands||[]).map(child=>[child.id,b.id])));
 const cases={
- 'brand-chainsmoker':{context:'Ramadan 2026 restaurant campaign',work:'Restaurant marketing, seasonal campaign activity and local digital creative.',metrics:[['33.37%','Sales growth year over year'],['$51,175.10','Ramadan 2026 sales'],['293','Units recorded in 2026'],['32.58%','Unit growth year over year']],note:'Self-reported campaign records. 2025 baseline: $38,372.10 and 221 units. Currency is as reported; results are not independently audited.'},
- 'brand-autohub':{context:'Automotive regional activations',work:'Dealership promotions, digital campaigns and regional activations.',metrics:[['30%','Increase in showroom traffic and inquiries'],['15%','Reduction in operating marketing expenses']],note:'Résumé-reported outcomes. Attribution and measurement period have not been independently verified.'},
- 'brand-wbridges':{context:'Recruitment marketing and employer branding',work:'Job fairs, recruitment content and short-form social campaigns.',metrics:[['75%','Growth in verified applications and walk-ins during peak periods']],note:'Résumé-reported outcome. No independent verification.'},
- 'brand-remoteline':{context:'Multichannel acquisition across consulting clients',work:'Meta, LinkedIn and Google Ads for clients in the USA and Israel.',metrics:[['40–60%','Qualified lead growth'],['$6–$8','Reported cost per lead, from approximately $20'],['20–30%','Improvement in funnel performance']],note:'Résumé-reported ranges. No independent verification.'},
- 'brand-sweetheart':{context:'Shared restaurant-brand engagement',work:'Integrated digital and local campaigns across Canada and the USA.',metrics:[['51%','Reported store-visit growth'],['48%','Reported delivery-platform revenue growth'],['120k+','Organic views for micro-influencer campaigns']],note:'Résumé-reported outcomes across restaurant brands. No independent verification.'},
+ 'brand-chainsmoker':{context:'Ramadan 2026 restaurant campaign',work:'Restaurant marketing, seasonal campaign activity and local digital creative.',note:'Selected work and responsibilities; performance figures are not published here.'},
+ 'brand-autohub':{context:'Automotive regional activations',work:'Dealership promotions, digital campaigns and regional activations.',note:'Selected work and responsibilities; performance figures are not published here.'},
+ 'brand-wbridges':{context:'Recruitment marketing and employer branding',work:'Job fairs, recruitment content and short-form social campaigns.',note:'Selected work and responsibilities; performance figures are not published here.'},
+ 'brand-remoteline':{context:'Multichannel acquisition across consulting clients',work:'Meta, LinkedIn and Google Ads for clients in the USA and Israel.',note:'Selected work and responsibilities; performance figures are not published here.'},
+ 'brand-sweetheart':{context:'Shared restaurant-brand engagement',work:'Integrated digital and local campaigns across Canada and the USA.',note:'Selected work and responsibilities; performance figures are not published here.'},
  'brand-kovatron':{context:'Marketing department as a service',work:'Head of Growth: positioning, brand identity, marketing infrastructure and growth planning.',note:'Current role and ongoing work. No performance outcome has been claimed.'},
  'project-ezam-tours-travel':{context:'Travel agency brand and website',work:'Travel brand identity and website experience, supporting trip discovery and inquiries.',note:'Design work recorded in the portfolio. Traffic and conversion outcomes are not documented.'},
  'project-golden-teeth-ortho-dental-center':{context:'Dental clinic identity and web experience',work:'Brand identity, visual system and website design for an orthodontic and dental practice.',note:'Design work recorded in the portfolio. No patient or conversion results are claimed.'}
