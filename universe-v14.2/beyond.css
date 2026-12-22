@@ -1,0 +1,18 @@
+/* V17 layers; original galaxy, official logo and audio assets remain untouched. */
+#v14Atlas .a14-routes{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+#v14Atlas .a14-route{min-width:0;min-height:94px;text-align:left;position:relative;overflow:hidden}
+#v14Atlas .a14-route:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 0 0,color-mix(in srgb,var(--c) 14%,transparent),transparent 70%);opacity:.65}
+#v14Atlas .a14-route strong{font-size:14px}
+#v14Atlas .a14-route small{line-height:1.45}
+#v14Atlas .jl17-resume{min-height:44px;margin:0 0 10px;padding:8px 15px;border:1px solid #bca2ff77;background:#bca2ff22;color:#fff;border-radius:12px;cursor:pointer}
+#v14Atlas .jl17-preview{margin:20px 0;border:1px solid #aaa6cf33;border-radius:16px;overflow:hidden;background:#10111e}
+#v14Atlas .jl17-preview a{display:block;line-height:0}
+#v14Atlas .jl17-preview img{width:100%;height:auto;aspect-ratio:800/504;object-fit:cover;display:block}
+#v14Atlas .jl17-preview figcaption{font-size:11px;color:#bbb7ce;padding:10px 13px}
+.jl17-suggestions{display:flex;gap:6px;padding:7px 12px;overflow-x:auto;flex-shrink:0;scrollbar-width:thin}
+.jl17-suggestions button,#shell #atmosPanel #jl17Auto{font:600 12px system-ui,sans-serif;border:1px solid #bca2ff40;background:#bca2ff12;color:#e5ddff;border-radius:12px;padding:9px 12px;min-height:38px;cursor:pointer}
+.jl17-suggestions button{white-space:nowrap}
+#shell #atmosPanel #jl17Auto{width:100%;margin:0 0 10px;min-height:44px}
+#v14Atlas button:focus-visible,.jl17-suggestions button:focus-visible,#jl17Auto:focus-visible{outline:2px solid #d5c4ff;outline-offset:3px}
+@media(max-width:760px){#v14Atlas .a14-routes{grid-template-columns:repeat(2,minmax(0,1fr))}#v14Atlas .a14-route{min-height:92px}}
+@media(prefers-reduced-motion:no-preference){#v14Atlas .jl17-preview img{transition:filter .3s,transform .48s}#v14Atlas .jl17-preview a:hover img{filter:brightness(1.06);transform:scale(1.012)}}
