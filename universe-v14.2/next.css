@@ -1,0 +1,19 @@
+/* V19: focused controls only inside the Atlas, Orbit and Observatory. */
+#v14Atlas .jl19-career{display:grid;gap:18px}
+#v14Atlas .jl19-career[hidden]{display:none!important}
+.jl19-career-head{padding:18px;border:1px solid #bca2ff48;background:radial-gradient(ellipse at 0 0,#8b51f522,transparent 70%),#11131e;border-radius:18px}
+.jl19-career-head h1{margin:0 0 6px}.jl19-career-head p{margin:8px 0}
+.jl19-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.jl19-button{cursor:pointer;min-height:44px;padding:11px 14px;border:1px solid #bca2ff55;background:#bca2ff18;border-radius:12px;color:#e8e2ff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;font:600 13px system-ui,sans-serif}
+.jl19-career>.jl19-button{justify-self:start}.jl19-muted{font-size:12px;color:#b3aec8;line-height:1.5}
+.jl19-career-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.jl19-career-item{background:#11131e;border:1px solid #ffffff20;border-radius:12px;color:#f7f4ff;text-align:left;padding:14px;display:grid;gap:6px;cursor:pointer;min-width:0}
+.jl19-career-item span{font-size:13px;color:#d6cdf5}.jl19-career-item small{font-size:11px;color:#aaa5bc}
+.jl19-preview-dialog{width:min(850px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:#10111e;color:#fff;border:1px solid #bca2ff66;border-radius:18px;padding:16px;box-sizing:border-box}
+.jl19-preview-dialog::backdrop{background:#000b;backdrop-filter:blur(10px)}
+.jl19-preview-dialog img{display:block;width:100%;height:auto;border-radius:10px;margin:12px 0}
+.jl19-preview-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#v14Atlas .jl17-preview button{display:block;padding:0;border:0;background:transparent;width:100%;cursor:zoom-in;line-height:0}
+.jl19-privacy{padding:14px;border-top:1px solid #bca2ff26;margin-top:14px}
+.jl19-privacy input{accent-color:#bca2ff}
+@media(max-width:600px){.jl19-career-list{grid-template-columns:1fr}.jl19-actions>*{width:100%}.jl19-career-head{padding:14px}}

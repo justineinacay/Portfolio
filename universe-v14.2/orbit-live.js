@@ -24,8 +24,8 @@ async function ask(question,selected){
 function attach(bubble,result){
  if(!bubble)return;bubble.dataset.jl17='true';
  function append(label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;bubble.append(b)}
- for(const id of result.ids){const r=records.get(id);if(r)append('Explore '+r.title,()=>{$('closeChat').click();window.JL_V14_ATLAS?.showRecord(id)})}
- if(result.route)append('Start guided journey',()=>{$('closeChat').click();window.JL_V14_ATLAS?.startRoute(result.route)})
+ for(const id of result.ids){const r=records.get(id);if(r){append('Explore '+r.title,()=>{$('closeChat').click();window.JL_V14_ATLAS?.showRecord(id)});if(window.JL19)append('Locate '+r.title,()=>window.JL19.navigate(id))}}
+ if(result.route)append('Start guided journey',()=>{$('closeChat').click();result.route==='career'&&window.JL19?window.JL19.career():window.JL_V14_ATLAS?.startRoute(result.route)})
 }
 window.JLOrbitLive={ask,attach,remember,pending:()=>busy};
 })();

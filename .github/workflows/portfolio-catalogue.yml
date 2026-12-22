@@ -1,0 +1,23 @@
+name: Portfolio catalogue review
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '35 2 * * *'
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check published pages and discover public repositories
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CATALOGUE_REPORT: catalogue-review.json
+        run: python3 universe-v14.2/catalogue-sync.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: catalogue-review
+          path: |
+            catalogue-review.json
+            universe-v14.2/project-registry.json
