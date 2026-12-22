@@ -44,7 +44,7 @@ if(form&&messages){
   const bubble=messages.lastElementChild;if(!bubble?.classList.contains('guide')||bubble.dataset.jl17)return;
   bubble.dataset.jl17='true';
   const attach=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',fn);bubble.append(b)};
-  if(queued){const id=queued;attach('View story',()=>{$('closeChat').click();window.JL_V14_ATLAS?.showRecord(id)})}
+  if(queued&&!bubble.querySelector('button')){const id=queued;attach('View story',()=>{$('closeChat').click();window.JL_V14_ATLAS?.showRecord(id)})}
   if(route){const id=route;attach('Start journey',()=>{$('closeChat').click();window.JL_V14_ATLAS?.startRoute(id)})}
   queued=null;route=null;
  }).observe(messages,{childList:true});
@@ -52,7 +52,7 @@ if(form&&messages){
  function suggest(){
   suggestions.replaceChildren();
   const current=context();const prompts=current?['Tell me about '+current.title,'Is '+current.title+' available online?']:['Show me marketing projects','Recommend finance projects','Recruiter journey'];
-  for(const prompt of prompts){const b=document.createElement('button');b.type='button';b.textContent=prompt;b.onclick=()=>{$('chatQuestion').value=prompt;form.requestSubmit()};suggestions.append(b)}
+  for(const prompt of prompts){const b=document.createElement('button');b.type='button';b.textContent=prompt==='Show me marketing projects'?'Marketing':prompt==='Recommend finance projects'?'Finance':prompt==='Recruiter journey'?'Career':prompt.startsWith('Tell me about ')?'About this star':'Availability';b.title=prompt;b.setAttribute('aria-label',prompt);b.onclick=()=>{$('chatQuestion').value=prompt;form.requestSubmit()};suggestions.append(b)}
  }
  $('chatPanel').insertBefore(suggestions,messages);
  document.addEventListener('jl:universe-context',suggest);suggest();
