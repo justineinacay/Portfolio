@@ -51,8 +51,8 @@ if(form&&messages){
  const suggestions=document.createElement('div');suggestions.className='jl17-suggestions';suggestions.setAttribute('aria-label','Suggested questions');
  function suggest(){
   suggestions.replaceChildren();
-  const current=context();const prompts=current?['Tell me about '+current.title,'Is '+current.title+' available online?']:['Show me marketing projects','Recommend finance projects','Recruiter journey'];
-  for(const prompt of prompts){const b=document.createElement('button');b.type='button';b.textContent=prompt==='Show me marketing projects'?'Marketing':prompt==='Recommend finance projects'?'Finance':prompt==='Recruiter journey'?'Career':prompt.startsWith('Tell me about ')?'About this star':'Availability';b.title=prompt;b.setAttribute('aria-label',prompt);b.onclick=()=>{$('chatQuestion').value=prompt;form.requestSubmit()};suggestions.append(b)}
+  const current=context();const prompts=current?['Tell me about '+current.title,'Is '+current.title+' available online?']:["I'm a recruiter", "I'm a prospective client", "I'm interested in partnering", "I'm here to explore"];
+  for(const prompt of prompts){const b=document.createElement('button');b.type='button';b.textContent=prompt==="I'm a recruiter"?'Career':prompt==="I'm a prospective client"?'Hire':prompt==="I'm interested in partnering"?'Partner':prompt==="I'm here to explore"?'Explore':prompt.startsWith('Tell me about ')?'About this star':'Availability';b.title=prompt;b.setAttribute('aria-label',prompt);b.onclick=()=>{$('chatQuestion').value=prompt;form.requestSubmit()};suggestions.append(b)}
  }
  $('chatPanel').insertBefore(suggestions,messages);
  document.addEventListener('jl:universe-context',suggest);suggest();

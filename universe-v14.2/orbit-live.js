@@ -15,6 +15,7 @@ function status(text){const node=$('orbitLiveStatus');if(node)node.textContent=t
 function remember(question,answer){history.push({role:'user',content:question.slice(0,400)},{role:'assistant',content:answer.slice(0,500)});if(history.length>6)history.splice(0,history.length-6)}
 async function ask(question,selected){
  if(busy)return null;
+ const tailored=window.JL26?.choose(question);if(tailored){remember(question,tailored.answer);status("Personalized guide");return tailored}
  // Simple factual lookups are answered directly from the published catalogue.
  // Broader questions and follow-ups still use live conversational AI.
  const exact=question.trim().match(/^(?:tell me about|what is|what are|explain)\s+(.+?)[?.!]*$/i);
@@ -30,7 +31,7 @@ async function ask(question,selected){
  busy=true;$('chatSend').disabled=true;$('chatForm').setAttribute('aria-busy','true');status('Thinking…');
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),18000);
  try{
-  const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question,selected:records.has(selected)?selected:null,history}),signal:controller.signal,credentials:'omit',cache:'no-store'});
+  const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question,selected:records.has(selected)?selected:null,history:window.JL26?.context()? [window.JL26.context(),...history.slice(-5)]:history}),signal:controller.signal,credentials:'omit',cache:'no-store'});
   if(!r.ok)throw Error(r.status===429?'limit':'unavailable');
   const answer=await r.json();
   if(answer.source!=='ai'||typeof answer.answer!=='string'||!answer.answer.trim())throw Error('invalid');

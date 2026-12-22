@@ -1,0 +1,18 @@
+/* V20: native depth, subtle photographic contrast, no extra animated render layers. */
+#shell .cosmic-vignette{
+ background:radial-gradient(ellipse 83% 80% at 50% 47%,transparent 28%,rgba(0,1,7,.095) 72%,rgba(0,0,5,.44) 100%)!important
+}
+#shell .v11-cinematic-aura{opacity:.24}
+#shell .v11-cinematic-aura::before{opacity:.37}
+#shell .v11-cinematic-aura::after{opacity:.42}
+body.story-film #shell .v11-cinematic-aura{opacity:.52}
+body.portrait-playing #shell .v11-cinematic-aura{opacity:.48}
+body.story-film #shell .cosmic-vignette{background:radial-gradient(ellipse 88% 80% at 50% 45%,transparent 29%,rgba(0,0,7,.18) 72%,rgba(0,0,5,.49) 100%)!important}
+#shell.v11-performance .v11-cinematic-aura{opacity:.18}
+@media(prefers-reduced-motion:reduce){#shell .v11-cinematic-aura::before,#shell .v11-cinematic-aura::after{animation:none!important}}
+
+/* Device voice controls appear only when supported. All actions retain readable labels. */
+#chatPanel .chat-heading .jl26-voice-control{flex:0 0 40px;width:40px;height:40px;border:1px solid #bca2ff45;border-radius:50%;display:grid;place-items:center;color:#e6deff;background:#bca2ff12;cursor:pointer}
+#shell #chatForm .jl26-voice-control{flex:0 0 36px!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;display:grid;place-items:center;background:#bca2ff12;border:1px solid #bca2ff40;color:#e6deff}
+#shell #chatForm .jl26-voice-control[aria-pressed=true],#chatPanel .chat-heading .jl26-voice-control[aria-pressed=true]{background:#8b51f551;border-color:#bca2ff;color:white}
+@media(max-width:380px){#shell .chat-dock #chatForm .jl26-voice-control{flex-basis:30px!important;min-width:30px!important;width:30px!important;height:30px!important;min-height:30px!important}}
