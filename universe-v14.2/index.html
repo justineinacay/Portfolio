@@ -2177,7 +2177,7 @@ body:has(#cinemaGate[open]) #shell .chat-dock{visibility:hidden!important;opacit
         <input id="musicVolume" type="range" min="0" max="100" value="85" step="5">
         <label for="voiceLevel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1m-7 8v3m-4 0h8"/></svg><span>Narration</span><output id="voicePercent">100%</output></label><input id="voiceLevel" type="range" min="0" max="100" value="100" step="5">
       </div>
-      <details class="jl-atmos-info"><summary>Audio credits</summary><div class="soundtrack-tip" id="mixStatus">Orbit · Original score. Justine Inacay · Recorded and AI cloned narration.</div></details>
+      <details class="jl-atmos-info"><summary>Audio credits</summary><div class="soundtrack-tip" id="mixStatus">Orbit · Original score. Justine Inacay · Original recorded narration, lightly mastered. Intro and first chapter retain the earlier AI-assisted takes.</div></details>
     </section>
     <div id="focusHint" class="focus-hint">EVERY STAR HAS A STORY · SELECT ONE TO EXPLORE</div>
     <button type="button" id="v11JourneyButton" class="v11-journey" aria-label="Watch my story" title="Watch my story"><span class="v11-journey-play" aria-hidden="true">▶</span><span><strong>Watch My Story</strong></span></button>
@@ -2727,7 +2727,7 @@ window.JL_V11_STORY = Object.freeze({
   {id:'connected',section:'ONE PURPOSE',target:'orbit',duration:5000,
    text:'Four different worlds, one shared purpose. Orbit connects the work and keeps the universe moving together.'},
   {id:'visitor',section:'STILL GROWING',target:'visitor',duration:4800,
-   text:'This universe is still growing. Every project, every challenge, and every connection helps shape what comes next.'},
+   text:'I believe this universe is still growing. Every project, every challenge, and every connection helps shape what comes next.'},
   {id:'finale',section:'EVERY STAR HAS A STORY',target:'home',duration:5400,
    text:'I am still building this universe, one idea at a time. Every star has a story. Perhaps the next one begins with you.'}
  ]
@@ -3021,7 +3021,7 @@ window.JL_PORTRAIT_POINTS = new Uint16Array([221,85,146,151,114,166,96,240,22,21
 </script>
 <script>(()=>{
  const $=id=>document.getElementById(id), engine=window.JL_V11_SOUND;
- const durations={"intro": 1.318, "who": 5.622, "experience": 10.325, "lessons": 6.303, "turning-point": 7.644, "job": 6.789, "code": 7.955, "creative": 7.621, "civic": 7.87, "connected": 9.242, "visitor": 8.355, "finale": 9.791};
+ const durations={"intro": 1.404, "who": 5.904, "experience": 10.8, "lessons": 8.208, "turning-point": 8.424, "job": 7.416, "code": 8.604, "creative": 8.604, "civic": 9.0, "connected": 9.504, "visitor": 9.54, "finale": 11.052};
  const clips={}, gate=$('cinemaGate'), status=$('mixStatus');
  let ctx,music,voice,bed,current,paused=false,muted=false,enabled=false,ready,started=false;
  const adjust=()=>{
@@ -3029,7 +3029,7 @@ window.JL_PORTRAIT_POINTS = new Uint16Array([221,85,146,151,114,166,96,240,22,21
   const speak=!!(current&&!muted&&enabled&&$('voiceLevel').value>0);
   engine.setNarrationActive?.(speak);
   voice.gain.setTargetAtTime(enabled&&!muted?Number($('voiceLevel').value)/100:0,ctx.currentTime,.024);
-  music.gain.setTargetAtTime(enabled?Number($('musicVolume').value)/100*(speak?.25:.74):0,ctx.currentTime,speak?.09:.72);
+  music.gain.setTargetAtTime(enabled?Number($('musicVolume').value)/100*(speak?.25:.74):0,ctx.currentTime,speak?.12:.95);
  };
  function load(){
   if(ready)return ready;
@@ -3038,6 +3038,16 @@ window.JL_PORTRAIT_POINTS = new Uint16Array([221,85,146,151,114,166,96,240,22,21
   music.gain.value=voice.gain.value=0;music.connect(ctx.destination);voice.connect(ctx.destination);
   const narration=window.JL_RENDERED_NARRATION||{};
  const decode=async id=>{
+   // Prefer natural, lightly mastered narration; retain prior assets as fallback.
+   if(id!=='orbit'){
+    try{
+      const response=await fetch('./audio-natural-v18/'+id+'.mp3');
+      if(!response.ok)throw Error('Narration unavailable');
+      const sample=await ctx.decodeAudioData(await response.arrayBuffer());
+      if(sample.duration<.25)throw Error('Invalid narration');
+      clips[id]=sample;durations[id]=sample.duration;return;
+    }catch{}
+   }
    if(id!=='orbit' && typeof narration[id]==='string' && narration[id]){
     try{
      const sample=await ctx.decodeAudioData(Uint8Array.from(atob(narration[id]),c=>c.charCodeAt(0)).buffer);
@@ -3049,7 +3059,7 @@ window.JL_PORTRAIT_POINTS = new Uint16Array([221,85,146,151,114,166,96,240,22,21
    try{
     const raw=window.JL_AUDIO?.[id];
     const bytes=raw?Uint8Array.from(atob(raw),c=>c.charCodeAt(0)).buffer:await (await fetch('./audio/'+id+'.mp3')).arrayBuffer();
-    clips[id]=await ctx.decodeAudioData(bytes);
+    clips[id]=await ctx.decodeAudioData(bytes);if(id!=='orbit')durations[id]=clips[id].duration;
    }catch{status.textContent='Some audio is unavailable. Captions remain on.'}
   };
   ready=Promise.all(['orbit',...Object.keys(durations)].map(decode)).then(()=>{
@@ -3091,7 +3101,7 @@ window.JL_PORTRAIT_POINTS = new Uint16Array([221,85,146,151,114,166,96,240,22,21
  document.addEventListener('jl:portrait-started',()=>{stop();paused=false;transport()});
  document.addEventListener('jl:portrait-finished',e=>{if(!e.detail?.storyPrestarted||e.detail?.skipped)stop()});
  document.addEventListener('jl:story-stopped',()=>{stop();paused=false;transport()});
- window.JL_MIX={cue,duration:id=>Math.ceil(1000*(durations[id]||0))+1300,pause:value=>{paused=value;transport()}};
+ window.JL_MIX={cue,duration:id=>Math.ceil(1000*(durations[id]||0))+1300,pause:value=>{paused=value;transport()},diagnostics:()=>({loaded:Object.keys(clips),durations:{...durations},playing:!!current,paused})};
  async function enter(play){
   if(started)return;started=true;
   if(play){
