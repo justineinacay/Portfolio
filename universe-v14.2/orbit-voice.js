@@ -33,36 +33,44 @@ function init(){
  const panel=$('chatPanel'),form=$('chatForm'),question=$('chatQuestion'),messages=$('chatMessages'),status=$('orbitLiveStatus');
  if(!panel||!form||!question||!messages)return;
  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
- const synth=window.speechSynthesis;
- let recognition=null,approved=false,readReplies=false,readButton,micButton,originalDraft='';
+ const voiceEndpoint="https://jl-universe-orbit-ai.collectives-preview-justine.workers.dev/voice";
+ let recognition=null,approved=false,readReplies=false,readButton,micButton,originalDraft='',player=null,request=null,audioUrl=null,serial=0; const replyAudio=new WeakMap();
  const announce=text=>{if(status)status.textContent=text};
- function haltSpeech(){if(readReplies||synth?.speaking)synth?.cancel()}
+ function haltSpeech(){serial++;request?.abort();request=null;if(player){player.pause();player=null}if(audioUrl){URL.revokeObjectURL(audioUrl);audioUrl=null}}
  function haltMic(){
   const current=recognition;recognition=null;
   if(current)try{current.abort()}catch{}
   refreshMic();
  }
  function refreshMic(){if(!micButton)return;micButton.innerHTML=icon(recognition?'stop':'mic');micButton.setAttribute('aria-pressed',String(!!recognition));micButton.setAttribute('aria-label',recognition?'Stop listening':'Dictate a question');micButton.title=micButton.getAttribute('aria-label')}
- function read(bubble){
-  if(!readReplies||!synth||panel.hidden||document.hidden||recognition||!bubble)return;
-  const text=bubble.querySelector('span')?.textContent?.trim();if(!text)return;
-  haltSpeech();
-  const utterance=new SpeechSynthesisUtterance(text);utterance.rate=.91;utterance.pitch=1;utterance.volume=.86;
-  const lang=/\b(ang|mga|po|salamat|kumusta|paano)\b/i.test(text)?'fil':'en';
-  const voices=synth.getVoices().filter(v=>v.lang.toLowerCase().startsWith(lang));
-  const voice=voices.find(v=>v.localService&&/natural|enhanced|premium/i.test(v.name))||voices.find(v=>v.localService)||voices.find(v=>v.default)||voices[0];
-  if(voice){utterance.voice=voice;utterance.lang=voice.lang}else utterance.lang=lang==='fil'?'fil-PH':'en-US';
-  utterance.onerror=()=>{if(readReplies)announce('Voice unavailable · text remains available')};
-  try{synth.speak(utterance)}catch{announce('Voice unavailable · text remains available')}
+ async function read(bubble,explicit=false){
+  if((!readReplies&&!explicit)||panel.hidden||document.hidden||recognition||!bubble)return;
+  const result=replyAudio.get(bubble);if(!result?.voice){announce('Cloned voice unavailable · text remains available');return}
+  haltSpeech();const generation=serial;const controller=request=new AbortController();
+  announce('Preparing Justine’s AI voice…');
+  try{
+   const r=await fetch(voiceEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:result.answer,token:result.voice}),signal:controller.signal});
+   if(!r.ok)throw Error(r.status===429?'limit':'unavailable');
+   const blob=await r.blob();if(generation!==serial||panel.hidden||document.hidden)return;
+   audioUrl=URL.createObjectURL(blob);const a=player=new Audio(audioUrl);a.volume=.88;
+   a.onended=()=>{if(player===a){haltSpeech();announce('AI connected')}};
+   await a.play();if(generation===serial)announce('Speaking · Justine’s AI voice');
+  }catch(e){if(generation!==serial)return;haltSpeech();announce(e.message==='limit'?'Voice limit reached · text remains available':'Cloned voice unavailable · text remains available')}
  }
- if(synth&&typeof window.SpeechSynthesisUtterance==='function'){
-  readButton=button('Read replies aloud','muted',()=>{
-   readReplies=!readReplies;readButton.setAttribute('aria-pressed',String(readReplies));readButton.innerHTML=icon(readReplies?'speak':'muted');readButton.title=readReplies?'Mute spoken replies':'Read replies aloud';readButton.setAttribute('aria-label',readButton.title);
-   if(readReplies)read([...messages.querySelectorAll('.bubble.guide')].at(-1));else haltSpeech();
-  });readButton.setAttribute('aria-pressed','false');
-  panel.querySelector('.chat-heading')?.insertBefore(readButton,$('closeChat'));
-  new MutationObserver(entries=>{for(const entry of entries)for(const node of entry.addedNodes)if(node.nodeType===1&&node.classList.contains('guide'))read(node)}).observe(messages,{childList:true});
+ function attachVoice(bubble,result){
+  if(!result?.voice){if(readReplies)announce('Cloned voice unavailable · text remains available');return}
+  replyAudio.set(bubble,result);
+  const play=button('Play this reply in Justine’s AI voice','speak',()=>read(bubble,true));
+  play.style.marginTop='8px';bubble.append(play);
+  if(readReplies)read(bubble);
  }
+ readButton=button('Enable Justine’s AI voice','muted',()=>{
+   readReplies=!readReplies;readButton.setAttribute('aria-pressed',String(readReplies));readButton.innerHTML=icon(readReplies?'speak':'muted');readButton.title=readReplies?'Mute spoken replies':'Enable Justine’s AI voice';readButton.setAttribute('aria-label',readButton.title);
+   if(readReplies){const last=[...messages.querySelectorAll('.bubble.guide')].at(-1);if(last&&replyAudio.has(last))read(last);else announce('Cloned voice enabled for the next AI reply')}
+   else{haltSpeech();announce('Spoken replies muted')}
+ });readButton.setAttribute('aria-pressed','false');
+ panel.querySelector('.chat-heading')?.insertBefore(readButton,$('closeChat'));
+ window.JL26Voice={enabled:()=>readReplies,attach:attachVoice};
  if(Speech){
   micButton=button('Dictate a question','mic',()=>{
    if(recognition){try{recognition.stop()}catch{haltMic()}return}
@@ -81,11 +89,11 @@ function init(){
   });micButton.setAttribute('aria-pressed','false');form.insertBefore(micButton,$('chatSend'));
   form.addEventListener('submit',haltMic,true);
  }
- function sync(){if(panel.hidden){haltMic();haltSpeech();readReplies=false;if(readButton){readButton.setAttribute('aria-pressed','false');readButton.innerHTML=icon('muted');readButton.title='Read replies aloud';readButton.setAttribute('aria-label',readButton.title)}}}
+ function sync(){if(panel.hidden){haltMic();haltSpeech();readReplies=false;if(readButton){readButton.setAttribute('aria-pressed','false');readButton.innerHTML=icon('muted');readButton.title='Enable Justine’s AI voice';readButton.setAttribute('aria-label',readButton.title)}}}
  new MutationObserver(sync).observe(panel,{attributes:true,attributeFilter:['hidden']});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){haltMic();haltSpeech()}});
  for(const name of ['jl:story-started','jl:portrait-started'])document.addEventListener(name,()=>{haltMic();haltSpeech()});
 }
-window.JL26=Object.freeze({choose,context,profiles});
+window.JL26=Object.freeze({choose,context,profiles,voiceEnabled:()=>window.JL26Voice?.enabled()||false,attachVoice:(bubble,result)=>window.JL26Voice?.attach(bubble,result)});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();

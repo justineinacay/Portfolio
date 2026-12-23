@@ -2209,7 +2209,7 @@ window.JLPrelude={reveal(gate){
         <input id="musicVolume" type="range" min="0" max="100" value="85" step="5">
         <label for="voiceLevel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1m-7 8v3m-4 0h8"/></svg><span>Narration</span><output id="voicePercent">100%</output></label><input id="voiceLevel" type="range" min="0" max="100" value="100" step="5">
       </div>
-      <details class="jl-atmos-info"><summary>Audio credits</summary><div class="soundtrack-tip" id="mixStatus">Orbit · Original score. Justine Inacay · Original recorded narration, lightly mastered. Intro and first chapter retain the earlier AI-assisted takes.</div></details>
+      <details class="jl-atmos-info"><summary>Audio credits</summary><div class="soundtrack-tip" id="mixStatus">Orbit · Original score. Justine Inacay · AI-cloned narration produced with ElevenLabs, using Justine’s authorized voice.</div></details>
     </section>
     <div id="focusHint" class="focus-hint">EVERY STAR HAS A STORY · SELECT ONE TO EXPLORE</div>
     <button type="button" id="v11JourneyButton" class="v11-journey" aria-label="Watch my story" title="Watch my story"><span class="v11-journey-play" aria-hidden="true">▶</span><span><strong>Watch My Story</strong></span></button>
@@ -3073,14 +3073,14 @@ window.JL_PORTRAIT_POINTS = new Uint16Array([221,85,146,151,114,166,96,240,22,21
    // Prefer natural, lightly mastered narration; retain prior assets as fallback.
    if(id!=='orbit'){
     try{
-      const response=await fetch(id==='intro'?'./audio-v27/intro.mp3':'./audio-natural-v18/'+id+'.mp3');
+      const response=await fetch('./audio-eleven-v28/'+id+'.mp3');
       if(!response.ok)throw Error('Narration unavailable');
       const sample=await ctx.decodeAudioData(await response.arrayBuffer());
       if(sample.duration<.25)throw Error('Invalid narration');
       clips[id]=sample;durations[id]=sample.duration;return;
     }catch{}
    }
-   if(id==='intro'){try{const response=await fetch('./audio-natural-v18/intro.mp3');if(!response.ok)throw Error('Narration unavailable');const sample=await ctx.decodeAudioData(await response.arrayBuffer());if(sample.duration>.25){clips[id]=sample;durations[id]=sample.duration;return}}catch{}}
+   if(id!=='orbit'){try{const response=await fetch(id==='intro'?'./audio-v27/intro.mp3':'./audio-natural-v18/'+id+'.mp3');if(!response.ok)throw Error('Narration unavailable');const sample=await ctx.decodeAudioData(await response.arrayBuffer());if(sample.duration>.25){clips[id]=sample;durations[id]=sample.duration;return}}catch{}}
    if(id!=='orbit' && typeof narration[id]==='string' && narration[id]){
     try{
      const sample=await ctx.decodeAudioData(Uint8Array.from(atob(narration[id]),c=>c.charCodeAt(0)).buffer);
@@ -8380,6 +8380,6 @@ renderList();syncCase();
 window.JLLaunchConstellation=()=>{if(window.JLEnteringHQ)return;window.JLEnteringHQ=true;const go=()=>location.assign(new URL('constellation/index.html?from=portfolio',location.href).href);if(window.JLStellarArrival)window.JLStellarArrival({depart:true,done:go});else go()};
 window.addEventListener('pageshow',()=>{window.JLEnteringHQ=false;document.getElementById('stellarArrival')?.remove()});
 </script>
-<script src="./assets/atmosphere/2.0.0/atmosphere.js"></script><script src="./immersion.js"></script><script src="./beyond.js?v=26"></script><script src="./orbit-live.js?v=26"></script><script src="./next.js?v=19"></script><script src="./orbit-voice.js?v=26"></script>
+<script src="./assets/atmosphere/2.0.0/atmosphere.js"></script><script src="./immersion.js"></script><script src="./beyond.js?v=26"></script><script src="./orbit-live.js?v=28"></script><script src="./next.js?v=19"></script><script src="./orbit-voice.js?v=28"></script>
 </body>
 </html>

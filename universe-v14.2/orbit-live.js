@@ -20,7 +20,7 @@ async function ask(question,selected){
  // Broader questions and follow-ups still use live conversational AI.
  const exact=question.trim().match(/^(?:tell me about|what is|what are|explain)\s+(.+?)[?.!]*$/i);
  const record=exact&&records.get(canonicalNames.get(nameKey(exact[1])));
- if(record){
+ if(record&&!window.JL26?.voiceEnabled?.()){
   const group=data.groups.find(g=>g.id===record.group);
   const description=record.definition||record.summary||record.description;
   if(description){
@@ -36,7 +36,7 @@ async function ask(question,selected){
   const answer=await r.json();
   if(answer.source!=='ai'||typeof answer.answer!=='string'||!answer.answer.trim())throw Error('invalid');
   remember(question,answer.answer);status('AI connected');
-  return {answer:answer.answer.slice(0,1600),ids:distinct(answer.ids),route:['career','client','partner','explorer'].includes(answer.route)?answer.route:null};
+  return {answer:answer.answer.slice(0,1600),ids:distinct(answer.ids),voice:answer.voice||null,route:['career','client','partner','explorer'].includes(answer.route)?answer.route:null};
  }catch(e){status(e.message==='limit'?'Catalogue guide · AI limit reached':'Catalogue guide · AI unavailable');return null}
  finally{clearTimeout(timer);busy=false;$('chatSend').disabled=false;$('chatForm').removeAttribute('aria-busy')}
 }
@@ -54,6 +54,7 @@ function attach(bubble,result){
  }
  if(result.route)actions.append(button('Start guided journey',()=>{$('closeChat').click();result.route==='career'&&window.JL19?window.JL19.career():window.JL_V14_ATLAS?.startRoute(result.route)},'jl20-orbit-explore'));
  if(actions.childElementCount)bubble.append(actions);
+ window.JL26?.attachVoice?.(bubble,result);
  requestAnimationFrame(()=>{const messages=$('chatMessages');if(messages)messages.scrollTop=messages.scrollHeight});
 }
 // Move the actual existing form, preserving its listeners and draft, into the chat.
@@ -62,7 +63,7 @@ function layout(){
  if(!panel||!form||!dock||!shell)return;
  const composer=document.createElement('div');composer.className='jl20-composer';panel.insertBefore(composer,panel.querySelector('.chat-disclaimer'));
  const symbol=panel.querySelector('.assistant-symbol'),logo=$('v11SearchButton')?.querySelector('img');if(symbol&&logo){symbol.replaceChildren(logo.cloneNode(true))}
- const disclaimer=panel.querySelector('.chat-disclaimer');if(disclaimer){disclaimer.textContent='AI via Cloudflare. Avoid sharing sensitive information.'}
+ const disclaimer=panel.querySelector('.chat-disclaimer');if(disclaimer){disclaimer.textContent='AI via Cloudflare. Optional voice uses ElevenLabs, an AI clone of Justine. Avoid sharing sensitive information.'}
  function sync(){
   const open=!panel.hidden;shell.toggleAttribute('data-orbit-open',open);
   if(open&&form.parentElement!==composer){
