@@ -1,0 +1,22 @@
+/* V27: short, accessible loading sequence; no video or external assets. */
+#jlPrelude{position:fixed;inset:0;z-index:100000;isolation:isolate;background:radial-gradient(ellipse at 50% 47%,#0f0b21 0,#040510 38%,#010205 76%);display:grid;place-items:center;overflow:hidden;opacity:1;transition:opacity .48s cubic-bezier(.22,.61,.36,1)}
+#jlPrelude.jl-prelude-out{opacity:0;pointer-events:none}
+#jlPrelude .jl-prelude-field{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#jlPrelude .jl-prelude-dust{position:absolute;left:50%;top:48%;width:var(--s);height:var(--s);border-radius:50%;background:var(--c);box-shadow:0 0 7px var(--c);transform:translate(var(--x),var(--y)) scale(.4);opacity:0;animation:jl-dust-arrival 1.55s cubic-bezier(.21,.64,.37,1) var(--d) both}
+#jlPrelude .jl-prelude-distant{position:absolute;left:var(--px);top:var(--py);width:var(--s);height:var(--s);border-radius:50%;background:#ece8ff;box-shadow:0 0 5px #b7a5ff;opacity:var(--o)}
+#jlPrelude .jl-prelude-star{position:absolute;left:50%;top:48%;width:8px;height:8px;border-radius:50%;background:#fff;transform:translate(-50%,-50%) scale(.30);opacity:.2;box-shadow:0 0 6px 2px #fff,0 0 18px 7px #ae98ff90,0 0 55px 13px #6e46e355;animation:jl-star-birth 1.5s cubic-bezier(.2,.64,.38,1) both}
+#jlPrelude .jl-prelude-star::before,#jlPrelude .jl-prelude-star::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:linear-gradient(90deg,transparent,#d9d0ff90,#fff,#d9d0ff90,transparent);width:76px;height:1px;border-radius:50%}
+#jlPrelude .jl-prelude-star::after{transform:translate(-50%,-50%) rotate(90deg);width:52px}
+#jlPrelude .jl-prelude-halo{position:absolute;left:50%;top:48%;width:clamp(104px,22vw,188px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%) scale(.55);background:radial-gradient(circle,#b5a0ff18,transparent 65%);opacity:0;animation:jl-halo-arrive 1.6s ease-out both}
+@keyframes jl-dust-arrival{0%{opacity:0;transform:translate(var(--x),var(--y)) scale(.4)}20%{opacity:.68}86%{opacity:.85}100%{opacity:0;transform:translate(0,0) scale(.2)}}
+@keyframes jl-star-birth{0%{transform:translate(-50%,-50%) scale(.24);opacity:.18}60%{transform:translate(-50%,-50%) scale(.68);opacity:.85}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+@keyframes jl-halo-arrive{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+#cinemaGate.jl-prelude-entry[open]{animation:jl-gate-reveal .55s cubic-bezier(.2,.62,.36,1) both}
+@keyframes jl-gate-reveal{from{opacity:0;transform:translateY(7px) scale(.985)}to{opacity:1;transform:none}}
+/* Narration becomes understated, legible subtitle typography, not a big headline. */
+#shell #narration #narrationLine{font:400 clamp(17px,1.5vw,21px)/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;letter-spacing:.005em!important;max-width:55ch!important;margin:0 auto 12px!important;color:#f8f6ff!important;text-shadow:0 2px 9px #000,0 0 22px #000!important}
+#v11PortraitIntro #v11PortraitTitle{font:500 clamp(19px,2.25vw,28px)/1.4 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;letter-spacing:.02em!important}
+#v11PortraitIntro #v11PortraitDescription{font:400 clamp(14px,1.2vw,17px)/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}
+@media(max-width:700px){#shell #narration #narrationLine{font-size:clamp(15px,4vw,17px)!important;line-height:1.5!important;max-width:min(90vw,48ch)!important;margin-bottom:10px!important}#v11PortraitIntro #v11PortraitTitle{font-size:clamp(19px,5vw,23px)!important}}
+@media(max-height:480px){#shell #narration #narrationLine{font-size:15px!important;line-height:1.35!important;margin-bottom:6px!important}}
+@media(prefers-reduced-motion:reduce){#jlPrelude{display:none!important}#cinemaGate.jl-prelude-entry[open]{animation:none!important}}

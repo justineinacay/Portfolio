@@ -2092,8 +2092,40 @@ body:has(#cinemaGate[open]) #shell .chat-dock{visibility:hidden!important;opacit
 <style>#orbitLiveStatus{color:#bca2ff;font-size:11px}#chatForm[aria-busy=true] #chatSend{opacity:.5;cursor:wait}#chatMessages .bubble.guide button{margin-top:5px;white-space:normal;max-width:100%;text-align:left}</style>
 <link rel="stylesheet" href="./next.css?v=19.1">
 <link rel="stylesheet" href="./cinematic.css?v=20">
+<link rel="stylesheet" href="./prelude.css?v=27">
 </head>
 <body>
+<div id="jlPrelude" role="status" aria-label="Preparing the portfolio">
+ <div class="jl-prelude-field" aria-hidden="true"></div><div class="jl-prelude-halo" aria-hidden="true"></div><div class="jl-prelude-star" aria-hidden="true"></div>
+</div>
+<noscript><style>#jlPrelude{display:none!important}</style></noscript>
+<script>
+(()=>{
+const root=document.getElementById('jlPrelude'),start=performance.now(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,deep=/(?:^|[?&])(project|brand|collective|explore|tour)=/.test(location.search);
+if(reduced||deep)root.remove();
+else{
+ const field=root.querySelector('.jl-prelude-field'),fragment=document.createDocumentFragment();
+ let seed=9273;const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ for(let i=0;i<72;i++){const star=document.createElement('i');star.className='jl-prelude-distant';const size=.6+random()*1.8;star.style.cssText='--px:'+random()*100+'%;--py:'+random()*100+'%;--s:'+size+'px;--o:'+(.10+random()*.50);fragment.append(star)}
+ for(let i=0;i<46;i++){const star=document.createElement('i');star.className='jl-prelude-dust';const angle=random()*Math.PI*2,r=.22+random()*.48;star.style.cssText='--x:'+Math.cos(angle)*r*100+'vw;--y:'+Math.sin(angle)*r*100+'vh;--s:'+(.8+random()*2.1)+'px;--d:'+random()*.16+'s;--c:'+(i%8===0?'#ffe6ca':i%3===0?'#c9b5ff':'#dfe9ff');fragment.append(star)}
+ field.append(fragment);
+}
+let done=false;
+window.JLPrelude={reveal(gate){
+ if(done)return;done=true;
+ if(reduced||deep||!root.isConnected){gate.showModal();return}
+ const shell=document.getElementById('shell');const oldInert=shell?.inert||false;if(shell)shell.inert=true;
+ const limit=performance.now()+2400;
+ function ready(){
+  const elapsed=performance.now()-start;
+  if(elapsed<1450 || (!window.JL_V9_READY && performance.now()<limit)){setTimeout(ready,65);return}
+  root.classList.add('jl-prelude-out');
+  setTimeout(()=>{root.remove();if(shell)shell.inert=oldInert;if(gate.isConnected&&!gate.open){gate.classList.add('jl-prelude-entry');gate.showModal()}},480)
+ }ready()
+},dismiss(){root.remove()}};
+})();
+</script>
+
 <script>window.JL_RENDERED_NARRATION={};</script>
 
 <dialog id="cinemaGate" aria-labelledby="gateTitle"><img class="jl-intro" src="./media/e6265b0e34f6ad0edf7c.png" alt=""><small>JUSTINE INACAY</small>
@@ -3041,13 +3073,14 @@ window.JL_PORTRAIT_POINTS = new Uint16Array([221,85,146,151,114,166,96,240,22,21
    // Prefer natural, lightly mastered narration; retain prior assets as fallback.
    if(id!=='orbit'){
     try{
-      const response=await fetch('./audio-natural-v18/'+id+'.mp3');
+      const response=await fetch(id==='intro'?'./audio-v27/intro.mp3':'./audio-natural-v18/'+id+'.mp3');
       if(!response.ok)throw Error('Narration unavailable');
       const sample=await ctx.decodeAudioData(await response.arrayBuffer());
       if(sample.duration<.25)throw Error('Invalid narration');
       clips[id]=sample;durations[id]=sample.duration;return;
     }catch{}
    }
+   if(id==='intro'){try{const response=await fetch('./audio-natural-v18/intro.mp3');if(!response.ok)throw Error('Narration unavailable');const sample=await ctx.decodeAudioData(await response.arrayBuffer());if(sample.duration>.25){clips[id]=sample;durations[id]=sample.duration;return}}catch{}}
    if(id!=='orbit' && typeof narration[id]==='string' && narration[id]){
     try{
      const sample=await ctx.decodeAudioData(Uint8Array.from(atob(narration[id]),c=>c.charCodeAt(0)).buffer);
@@ -3115,7 +3148,7 @@ window.JL_PORTRAIT_POINTS = new Uint16Array([221,85,146,151,114,166,96,240,22,21
  $('playFilm').onclick=()=>enter(true);$('enterAtlas').onclick=()=>enter(false);
  gate.addEventListener('cancel',e=>{e.preventDefault();enter(false)});
  if(/(?:^|[?&])(project|brand|collective|explore|tour)=/.test(location.search))enter(false);
- else gate.showModal();
+ else if(window.JLPrelude)window.JLPrelude.reveal(gate);else gate.showModal();
 })();
 // A captioned player for devices without WebGL or a connection to the 3D library.
 (()=>{
@@ -3185,8 +3218,8 @@ window.JL_PORTRAIT_POINTS = new Uint16Array([221,85,146,151,114,166,96,240,22,21
  const store='jl-universe-portrait-intro-seen';
  const duration=9400;
  const HANDOFF_START=4750,HANDOFF_END=6200;
- const CAPTION_IN_START=2950,CAPTION_IN_END=3650;
- const CAPTION_OUT_START=4150,CAPTION_OUT_END=HANDOFF_START;
+ const CAPTION_IN_START=2750,CAPTION_IN_END=3300;
+ const CAPTION_OUT_START=4400,CAPTION_OUT_END=HANDOFF_START;
  const TRAVEL_START=6200,TRAVEL_END=9160;
  const PUSH_START=6400,PUSH_END=9400;
  const MAX_SCENE_HOLD=4200;
