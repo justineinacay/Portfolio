@@ -1,6 +1,6 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
-let audio=null,active=null,voice=true,busy=false,controller=null,serial=0,currentIds=[];
+let audio=null,active=null,voice=true,busy=false,controller=null,serial=0,currentIds=[],history=[];
 const ROOT="https://jl-universe-orbit-ai.collectives-preview-justine.workers.dev";
 const status=t=>{$('orbitLiveStatus').textContent=t};
 const blobs=new Map();
@@ -29,16 +29,16 @@ document.addEventListener('jl:portrait-started',stop);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 async function ask(q,selected){
  stop();busy=true;$('chatSend').disabled=true;$('chatForm').setAttribute('aria-busy','true');
- status('Thinking…');const request=new AbortController(),timer=setTimeout(()=>request.abort(),20000);
+ status('Thinking…');const request=new AbortController(),timer=setTimeout(()=>request.abort(),30000);
  try{
   const context=currentIds.length?currentIds:(typeof selected==='string'?[selected]:[]);
-  const r=await fetch(ROOT+'/ask-v302',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:String(q).slice(0,400),context}),signal:request.signal,credentials:'omit',cache:'no-store'});
+  const r=await fetch(ROOT+'/ask-v31',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:String(q).slice(0,400),context,history:history.slice(-6),selected:typeof selected==='string'?selected:null}),signal:request.signal,credentials:'omit',cache:'no-store'});
   if(!r.ok)throw Error(r.status===429?'Orbit is busy. Please try again shortly.':'Orbit is temporarily unavailable. Please try again.');
   const body=await r.json();
-  if(body.policy!=='grounded-v30.2'||typeof body.answer!=='string'||!body.answer.trim()||body.answer.length>1200)throw Error('Orbit is temporarily unavailable. Please try again.');
+  if(body.policy!=='concierge-v31'||typeof body.answer!=='string'||!body.answer.trim()||body.answer.length>1200)throw Error('Orbit is temporarily unavailable. Please try again.');
   if(Array.isArray(body.ids)&&body.ids.length)currentIds=body.ids.slice(0,3);
   else if(body.key!=='fallback')currentIds=[];
-  status('Orbit ready');return body;
+  history.push({role:'user',content:String(q).slice(0,400)},{role:'assistant',content:body.answer.slice(0,600)});history=history.slice(-6);status('Orbit ready');return body;
  }catch(e){status('Orbit unavailable');return {answer:e.name==='AbortError'?'Orbit took too long to respond. Please try again.':(e.message.startsWith('Orbit')?e.message:'Orbit is temporarily unavailable. Please try again.'),error:true}}
  finally{clearTimeout(timer);busy=false;$('chatSend').disabled=false;$('chatForm').removeAttribute('aria-busy')}
 }
@@ -48,7 +48,7 @@ function layout(){
  if(!panel||!form||!dock||!shell)return;
  const composer=document.createElement('div');composer.className='jl20-composer';panel.insertBefore(composer,panel.querySelector('.chat-disclaimer'));
  const symbol=panel.querySelector('.assistant-symbol'),logo=$('v11SearchButton')?.querySelector('img');if(symbol&&logo){symbol.replaceChildren(logo.cloneNode(true))}
- const disclaimer=panel.querySelector('.chat-disclaimer');if(disclaimer){disclaimer.textContent='AI answers using my public portfolio. Please avoid sharing sensitive information.'}
+ const disclaimer=panel.querySelector('.chat-disclaimer');if(disclaimer){disclaimer.textContent='Orbit uses my public portfolio and recent chat context to answer. Please avoid sharing sensitive information.'}
  function sync(){
   const open=!panel.hidden;if(!open)stop();shell.toggleAttribute('data-orbit-open',open);
   if(open&&form.parentElement!==composer){
