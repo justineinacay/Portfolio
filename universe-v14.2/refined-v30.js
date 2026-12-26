@@ -1,0 +1,24 @@
+(()=>{'use strict';
+const $=id=>document.getElementById(id),shell=$('shell');
+const dismiss=()=>shell.classList.add('v30-intro-dismissed');
+const restore=()=>{shell.classList.remove('v30-intro-dismissed','v30-focused');$('resetButton').click()};
+$('v30Watch').onclick=()=>{dismiss();$('v11PortraitReplay').click()};
+$('v30Explore').onclick=()=>{dismiss();document.querySelector('.anchor-label[data-id="corporate"]')?.focus({preventScroll:true})};
+$('v11PortraitReplay').addEventListener('click',dismiss);
+$('space').addEventListener('pointerdown',dismiss,{passive:true});
+$('labels').addEventListener('click',dismiss);
+document.addEventListener('jl:universe-context',e=>{const s=e.detail;if(s?.stage==='exploring')shell.classList.toggle('v30-focused',!!s.selected && shell.classList.contains('v30-intro-dismissed'))});
+const logo=$('v11SearchButton').querySelector('img');
+if(logo)document.querySelector('.chat-star').replaceChildren(logo.cloneNode(true));
+$('chatQuestion').placeholder='Ask Orbit about my work…';
+$('v11SearchButton').addEventListener('click',e=>{e.stopImmediatePropagation();if(!$('chatPanel').hidden){$('closeChat').click();return}dismiss();$('chatQuestion').focus({preventScroll:true})},true);
+$('chatQuestion').addEventListener('focus',dismiss);
+const panel=$('chatPanel');
+new MutationObserver(()=>{if(panel.hidden){$('chatQuestion').placeholder='Ask Orbit about my work…';return}dismiss();$('orbitLiveStatus').textContent='Orbit ready';const sh=panel.querySelector('.jl17-suggestions');if(sh){sh.replaceChildren();for(const [label,q] of [['About me','Who are you?'],['My approach','What do you do best?'],['The Collectives','What is The Collectives?'],['Work together','Can we work together?']]){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{$('chatQuestion').value=q;$('chatForm').requestSubmit()};sh.append(b)}}}).observe(panel,{attributes:true,attributeFilter:['hidden']});
+document.querySelector('.wordmark').addEventListener('click',e=>{e.preventDefault();restore()});
+document.querySelector('.wordmark').setAttribute('aria-label','Return to the universe overview');
+const more=document.createElement('details');more.className='v30-secondary';more.innerHTML='<summary>More ways to explore</summary>';
+for(const [name,selector] of [['All stories','#v14AtlasButton'],['Observatory','[data-v11-action="observatory"]'],['Passport','[data-v11-action="passport"]'],['Zoom in','#zoomIn'],['Zoom out','#zoomOut']]){let b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=()=>{ $('closeAtmos').click();document.querySelector(selector)?.click()};more.append(b)}
+const home=document.createElement('button');home.type='button';home.textContent='Return to overview';home.onclick=()=>{$('closeAtmos').click();restore()};more.append(home);
+const contact=document.createElement('a');contact.href='mailto:justineluisinacay@gmail.com';contact.textContent='Contact Justine';more.append(contact);$('atmosPanel').append(more);
+})();

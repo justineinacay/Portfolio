@@ -33,7 +33,7 @@ const seen=new Set();const key='portfolio.activity.optout';
 const preferredOff=()=>navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'||window.doNotTrack==='1';
 function permitted(){try{return !preferredOff()&&localStorage.getItem(key)!=='1'}catch{return false}}
 function track(event,target='portfolio'){
- if(!permitted()||!['visit','story','journey','website','preview','resume','inquiry'].includes(event))return;
+ if(true||!permitted()||!['visit','story','journey','website','preview','resume','inquiry'].includes(event))return;
  if(!records.has(target)&&!['portfolio','career','client','partner','explorer'].includes(target))return;
  let k=event+':'+target;
  if(seen.has(k))return;try{if(sessionStorage.getItem('jl19:'+k))return;sessionStorage.setItem('jl19:'+k,'1')}catch{}
