@@ -50,6 +50,18 @@ function exactRecords(q){
  // Job division and its identically named venture share a subject; prefer the division overview.
  return found.filter(({r})=>r.id!=='project-the-job-collectives'||!found.some(x=>x.r.id==='job')).map(x=>x.r.id).slice(0,3);
 }
+// Rank evidence using distinctive terms, even when the visitor doesn't know a project name.
+const stopWords=new Set("a an the of for to in on at and or with by my your i you it is are was were be can could should would do does did what which who how why tell me about help helps make use using app apps project projects tool tools product products system systems platform platforms software work working business businesses collectives looking need want recommend suggestion manage managing management more best good better".split(" "));
+const stem=t=>t.length>5?t.replace(/ies$/,"y").replace(/ing$/,"").replace(/s$/,""):t;
+const keywords=s=>new Set(tidy(s).split(" ").filter(t=>t.length>=3&&!stopWords.has(t)).map(stem));
+function searchRecords(q){
+ const terms=keywords(q);if(!terms.size)return [];
+ const rows=PUBLIC_RECORDS.filter(r=>r.kind==='project').map(r=>({r,words:keywords(r.title+" "+r.description)}));
+ const scores=rows.map(({r,words})=>{let score=0,count=0;for(const t of terms){if(words.has(t)){count++;const df=rows.filter(x=>x.words.has(t)).length;score+=1/Math.sqrt(df||1)}}return {id:r.id,score,count}}).filter(r=>r.count>=2||r.score>=0.99).sort((a,b)=>b.score-a.score);
+ if(!scores.length)return [];
+ // Only return clear matches, and avoid presenting unrelated records as recommendations.
+ return scores.filter(r=>r.score>=Math.max(0.95,scores[0].score*0.72)).slice(0,3).map(r=>r.id);
+}
 const statusText=(r,tl)=>tl?(r.status==='Concept'?'Concept pa ito.':r.status==='In development'?'In development pa ito.':r.status==='Vision'?'Vision pa ito.':'Tingnan ang portfolio para sa status nito.'):(r.status==='Concept'?"It's a concept.":r.status==='In development'?"It's still in development.":r.status==='Vision'?"It's a future vision.":"The portfolio lists it as "+r.status.toLowerCase()+".");
 function projectResult(ids,mode,tl){
  const rs=ids.map(id=>PUBLIC_MAP.get(id)).filter(Boolean).slice(0,3);if(!rs.length)return fallback();
@@ -88,6 +100,7 @@ async function grounded(env,q,context){
  if(/\b(it|that|this|those|they|ito|nito|iyan|yun|siya)\b/i.test(q)&&context.length&&/\b(what|how|features|status|live|launched|develop|help|ano|paano|bakit)\b/i.test(q))return mode==='overview'?contextualReply(env,q,context,mode,tl):projectResult(context,mode,tl);
  const generic=orbitAnswer(q);if(generic.key!=='fallback'&&!/\b(collectives|tools?|platforms?|software)\b/i.test(q))return generic;
  if(/^(?:what (?:is|are) (?:the )?collectives|tell me about (?:the )?collectives|what tools do you use|what are your tools|what tools do you work with)[?.! ]*$/i.test(q))return generic;
+ const evidenceMatches=searchRecords(q);if(evidenceMatches.length)return contextualReply(env,q,evidenceMatches,"recommend",tl);
  const out=await env.AI.run(MODEL,{messages:[{role:"system",content:SEMANTIC_SYSTEM},{role:"user",content:JSON.stringify({question:q,context})}],max_tokens:130,temperature:0});
  const raw=clean(typeof out==="string"?out:out?.response??out?.choices?.[0]?.message?.content??out?.result?.response,1800);
  try{const v=JSON.parse(raw.replace(/^\x60\x60\x60(?:json)?\s*|\s*\x60\x60\x60$/g,""));
