@@ -12,7 +12,7 @@ function forget(){lastResult=null;blobs.clear();history=[];currentIds=[];session
 function readName(q){let t=String(q||"").trim();const match=t.match(/(?:^|[.!?]\s*|^no,?\s*|^actually,?\s*)(?:my name is |call me |i(?:'m| am) called |ang pangalan ko ay |ako si )([\p{L}\p{M}'’ -]{1,40})(?:[.!?,]|$)/iu);const short=t.match(/^I(?:'m| am) ([A-Z][\p{L}\p{M}'’-]*(?: [A-Z][\p{L}\p{M}'’-]*){0,2})[.!]?$/u);if(short)return validName(short[1]);if(match)return validName(match[1].replace(/\s+(?:and|but|po|please|and i).*$/i,""));if(!session.introduced&&!/\?|\d/.test(t)&&t.split(/\s+/).length<=2&&!/\b(?:collectives|marketing|creative|code|job|civic|app|portfolio|hello|hey|thanks|good|morning|evening|afternoon|help|project|design|campaign|business|website|web|brand|pricing|price|test|resume|recruitment)\b/i.test(t))return validName(t);return ""}
 function contextHistory(q){const recent=history.slice(-16),older=history.slice(0,-16);const terms=new Set(q.toLowerCase().match(/[a-z]{3,}/g)||[]);const ranked=older.map((h,i)=>({h,i,score:(h.content.toLowerCase().match(/[a-z]{3,}/g)||[]).filter(w=>terms.has(w)).length+(h.role==="user"?1:0)})).filter(x=>x.h.role==="user").sort((a,b)=>b.score-a.score||b.i-a.i).slice(0,10).sort((a,b)=>a.i-b.i).map(x=>({role:"user",content:x.h.content.slice(0,300)}));return {recent:recent.map(h=>({role:h.role,content:h.content.slice(0,500)})),recalled:ranked}}
 const ROOT="https://jl-universe-orbit-ai.collectives-preview-justine.workers.dev";
-const status=t=>{const el=$('orbitLiveStatus');if(el)el.textContent=t==='Orbit ready'?'':t};
+const status=t=>{const el=$('orbitLiveStatus');if(el)el.textContent=['Orbit ready','Speaking in Justine’s AI voice','Preparing Justine’s AI voice…'].includes(t)?'':t};
 const blobs=new Map();
 function stop(){serial++;controller?.abort();controller=null;if(audio){audio.pause();if(audio.src.startsWith('blob:'))URL.revokeObjectURL(audio.src);audio=null}if(active){active.textContent='Listen';active=null}status('Orbit ready')}
 async function play(result,b){
@@ -43,10 +43,10 @@ async function ask(q,selected){
  try{
   const name=readName(q),first=!session.introduced;if(name)setSession({name,introduced:true});else if(first)setSession({introduced:true});const memory=contextHistory(q);
   const context=currentIds.length?currentIds:(typeof selected==='string'?[selected]:[]);
-  const r=await fetch(ROOT+'/ask-v33',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:String(q).slice(0,400),context,history:memory.recent,remembered:memory.recalled,visitorName:session.name,nameChanged:!!name,selected:typeof selected==='string'?selected:null}),signal:request.signal,credentials:'omit',cache:'no-store'});
+  const r=await fetch(ROOT+'/ask-v34',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:String(q).slice(0,400),context,history:memory.recent,remembered:memory.recalled,visitorName:session.name,nameChanged:!!name,selected:typeof selected==='string'?selected:null}),signal:request.signal,credentials:'omit',cache:'no-store'});
   if(!r.ok)throw Error(r.status===429?'Orbit is busy. Please try again shortly.':'Orbit is temporarily unavailable. Please try again.');
   const body=await r.json();
-  if(body.policy!=='concierge-v33'||typeof body.answer!=='string'||!body.answer.trim()||body.answer.length>1200)throw Error('Orbit is temporarily unavailable. Please try again.');
+  if(body.policy!=='concierge-v34'||typeof body.answer!=='string'||!body.answer.trim()||body.answer.length>1200)throw Error('Orbit is temporarily unavailable. Please try again.');
   if(Array.isArray(body.ids)&&body.ids.length)currentIds=body.ids.slice(0,3);
   else if(body.key!=='fallback')currentIds=[];
   history.push({role:'user',content:String(q).slice(0,400)},{role:'assistant',content:body.answer.slice(0,600)});history=history.slice(-MAX_HISTORY);saveSession();status('Orbit ready');return body;
