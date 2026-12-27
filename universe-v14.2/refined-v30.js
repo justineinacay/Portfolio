@@ -11,7 +11,7 @@ document.addEventListener('jl:universe-context',e=>{const s=e.detail;if(s?.stage
 const logo=$('v11SearchButton').querySelector('img');
 if(logo)document.querySelector('.chat-star').replaceChildren(logo.cloneNode(true));
 $('chatQuestion').placeholder='Ask Orbit about my work…';
-$('v11SearchButton').addEventListener('click',e=>{e.stopImmediatePropagation();if(!$('chatPanel').hidden){$('closeChat').click();return}dismiss();$('chatQuestion').focus({preventScroll:true})},true);
+$('v11SearchButton').addEventListener('click',e=>{e.stopImmediatePropagation();if(!$('chatPanel').hidden){$('closeChat').click();return}dismiss();window.JL_V32_OPEN_ORBIT?.();$('chatQuestion').focus({preventScroll:true})},true);
 $('chatQuestion').addEventListener('focus',dismiss);
 const panel=$('chatPanel');
 new MutationObserver(()=>{if(panel.hidden){$('chatQuestion').placeholder='Ask Orbit about my work…';return}dismiss();$('orbitLiveStatus').textContent='Orbit ready';const sh=panel.querySelector('.jl17-suggestions');if(sh){sh.replaceChildren();for(const [label,q] of [['About me','Who are you?'],['My approach','What do you do best?'],['The Collectives','What is The Collectives?'],['Work together','Can we work together?']]){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{$('chatQuestion').value=q;$('chatForm').requestSubmit()};sh.append(b)}}}).observe(panel,{attributes:true,attributeFilter:['hidden']});

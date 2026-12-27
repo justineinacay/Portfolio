@@ -1,6 +1,12 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 let audio=null,active=null,voice=true,busy=false,controller=null,serial=0,currentIds=[],history=[];
+let rememberChat=true;const sessionKey="orbit-v32-browser-session";
+function restoreSession(){try{const x=JSON.parse(sessionStorage.getItem(sessionKey)||"null");if(x&&x.version===1&&Array.isArray(x.history)){history=x.history.filter(h=>h&&["user","assistant"].includes(h.role)&&typeof h.content==="string").slice(-6).map(h=>({role:h.role,content:h.content.slice(0,600)}));return x}}catch{}return null}
+let session=restoreSession()||{version:1,introduced:false,name:"",remember:true,history:[]};rememberChat=session.remember!==false;
+function saveSession(){try{if(rememberChat)sessionStorage.setItem(sessionKey,JSON.stringify({...session,history:history.slice(-6)}));else sessionStorage.removeItem(sessionKey)}catch{}}
+function setSession(x){session={...session,...x};rememberChat=session.remember!==false;saveSession()}
+function forget(){blobs.clear();history=[];currentIds=[];session={version:1,introduced:false,name:"",remember:true,history:[]};rememberChat=true;try{sessionStorage.removeItem(sessionKey)}catch{}}
 const ROOT="https://jl-universe-orbit-ai.collectives-preview-justine.workers.dev";
 const status=t=>{$('orbitLiveStatus').textContent=t};
 const blobs=new Map();
@@ -38,17 +44,17 @@ async function ask(q,selected){
   if(body.policy!=='concierge-v31'||typeof body.answer!=='string'||!body.answer.trim()||body.answer.length>1200)throw Error('Orbit is temporarily unavailable. Please try again.');
   if(Array.isArray(body.ids)&&body.ids.length)currentIds=body.ids.slice(0,3);
   else if(body.key!=='fallback')currentIds=[];
-  history.push({role:'user',content:String(q).slice(0,400)},{role:'assistant',content:body.answer.slice(0,600)});history=history.slice(-6);status('Orbit ready');return body;
+  history.push({role:'user',content:String(q).slice(0,400)},{role:'assistant',content:body.answer.slice(0,600)});history=history.slice(-6);saveSession();status('Orbit ready');return body;
  }catch(e){status('Orbit unavailable');return {answer:e.name==='AbortError'?'Orbit took too long to respond. Please try again.':(e.message.startsWith('Orbit')?e.message:'Orbit is temporarily unavailable. Please try again.'),error:true}}
  finally{clearTimeout(timer);busy=false;$('chatSend').disabled=false;$('chatForm').removeAttribute('aria-busy')}
 }
-function attach(b,result){b.dataset.jl17='true';if(!result.error){const button=document.createElement('button');button.type='button';button.className='v30-listen';button.textContent='Listen';button.setAttribute('aria-label','Play or stop this reply in Justine’s AI voice');button.onclick=()=>play(result,button);b.append(button);if(voice)play(result,button)}requestAnimationFrame(()=>$('chatMessages').scrollTop=$('chatMessages').scrollHeight)}
+function attach(b,result){b.dataset.jl17='true';if(!result.error){const button=document.createElement('button');button.type='button';button.className='v30-listen';button.textContent='Listen';button.setAttribute('aria-label','Play or stop this reply in Justine’s AI voice');button.onclick=()=>play(result,button);b.append(button);if(voice)play(result,button);window.JLOrbitPersonal?.afterReply?.(b,result)}requestAnimationFrame(()=>$('chatMessages').scrollTop=$('chatMessages').scrollHeight)}
 function layout(){
  const panel=$('chatPanel'),form=$('chatForm'),messages=$('chatMessages'),shell=$('shell'),dock=form?.parentElement;
  if(!panel||!form||!dock||!shell)return;
  const composer=document.createElement('div');composer.className='jl20-composer';panel.insertBefore(composer,panel.querySelector('.chat-disclaimer'));
  const symbol=panel.querySelector('.assistant-symbol'),logo=$('v11SearchButton')?.querySelector('img');if(symbol&&logo){symbol.replaceChildren(logo.cloneNode(true))}
- const disclaimer=panel.querySelector('.chat-disclaimer');if(disclaimer){disclaimer.textContent='Orbit uses my public portfolio and recent chat context to answer. Please avoid sharing sensitive information.'}
+ const disclaimer=panel.querySelector('.chat-disclaimer');if(disclaimer){disclaimer.textContent='Recent chat context is sent to the AI service. If you choose to remember it, it stays in this browser tab. Please avoid sharing sensitive information.'}
  function sync(){
   const open=!panel.hidden;if(!open)stop();shell.toggleAttribute('data-orbit-open',open);
   if(open&&form.parentElement!==composer){
@@ -69,5 +75,6 @@ function layout(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',layout,{once:true});else layout();
 
-window.JLOrbitLive={ask,attach,remember(){},pending:()=>busy};window.JLPrivateOrbit={stop,answer:orbitAnswer};
+async function guide(id,button){if(!voice||busy||active)return false;try{const r=await fetch(ROOT+'/guide-v32',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id}),credentials:'omit',cache:'no-store'});if(!r.ok)return false;const body=await r.json();if(!body.voice||!body.answer)return false;if(!button.isConnected||document.hidden||busy||!window.JLOrbitPersonal?.guideAllowed?.())return false;await play(body,button);return true}catch{return false}}
+window.JLOrbitLive={ask,attach,remember(){},pending:()=>busy,session:()=>({...session,history:history.map(h=>({...h}))}),setSession,forget,stop,voiceEnabled:()=>voice,speaking:()=>!!active,guide};window.JLPrivateOrbit={stop,answer:orbitAnswer};
 })();

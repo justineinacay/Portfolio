@@ -1,0 +1,39 @@
+/* Orbit personal guide: unobtrusive controls, matching the existing glass interface. */
+.o32-btn,.o32-mic,.o32-close{border:1px solid rgba(184,170,255,.34);color:inherit;background:rgba(127,106,224,.09);border-radius:999px;min-height:38px;padding:8px 12px;font:inherit;font-size:12px;cursor:pointer}
+.o32-btn:hover,.o32-mic:hover,.o32-close:hover{background:rgba(146,122,255,.2)}
+.o32-btn:focus-visible,.o32-mic:focus-visible,.o32-close:focus-visible,.o32-intro input:focus-visible,.o32-options select:focus-visible{outline:2px solid #c0b3ff;outline-offset:2px}
+.o32-row,.o32-actions{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.o32-actions{padding:6px 12px;flex-shrink:0}
+.o32-actions .o32-btn{min-height:34px;font-size:11px;padding:5px 10px}
+.o32-intro{padding:18px 14px;flex-shrink:0}
+.o32-intro h3{margin:0 0 7px;font-size:17px;color:#f5f2ff}
+.o32-intro p{margin:0 0 10px;font-size:14px;color:#d6d3e5}
+.o32-name{display:block;box-sizing:border-box;width:100%;padding:12px 13px;background:#111324;border:1px solid #5e567f;border-radius:11px;color:#f6f3ff;font:inherit}
+.o32-check{display:flex;align-items:center;gap:8px;font-size:12px;line-height:1.4;margin:10px 0;color:#d1cce5;cursor:pointer}
+.o32-check input{accent-color:#aa94ff;width:16px;height:16px;flex:none}
+.o32-options{padding:3px 14px 7px;flex-shrink:0;font-size:12px;color:#c6bde2}
+.o32-options summary{cursor:pointer;padding:5px 0}
+.o32-options select{font:inherit;color:#ece6ff;background:#151528;border:1px solid #595373;border-radius:8px;padding:7px 10px;max-width:100%}
+.o32-status{font-size:11px;color:#c6bde2;min-height:0;margin-top:4px}
+.o32-mic{height:40px;width:40px;padding:0;flex:none;display:grid;place-items:center}
+.o32-mic[aria-pressed=true]{background:#784c94;color:#fff;box-shadow:0 0 0 3px #a78bfa33}
+.o32-float{position:fixed;z-index:24;bottom:clamp(105px,15vh,150px);left:50%;transform:translateX(-50%);width:min(440px,calc(100vw - 32px));padding:14px 16px;box-sizing:border-box;background:rgba(13,13,30,.93);border:1px solid rgba(181,160,255,.42);border-radius:17px;box-shadow:0 14px 50px #0007;backdrop-filter:blur(14px);color:#ede8fb;font:inherit}
+.o32-float-header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.o32-float-header strong{font-size:14px}
+.o32-close{font-size:20px;line-height:1;min-width:35px;min-height:35px;padding:4px}
+.o32-float p{font-size:13px;line-height:1.5;margin:6px 0 12px;overflow-wrap:anywhere}
+.o32-history{padding:10px 12px;border:1px solid #645d814d;border-radius:11px;color:#d2cde4;font-size:12px}
+.o32-history summary{cursor:pointer}
+.o32-history-line{margin:8px 0;padding:5px 0}
+.o32-history-line p{margin:4px 0;line-height:1.5;overflow-wrap:anywhere}
+.o32-atmos{border-top:1px solid #796d9a33;margin-top:14px;padding:8px 0}
+.o32-atmos h3{font-size:13px;font-weight:600;margin:5px 0}
+#chatPanel .o32-intro[hidden],#chatPanel .o32-actions[hidden],#chatPanel .o32-options[hidden],#chatForm[hidden],.o32-float[hidden]{display:none!important}
+#chatPanel:has(.o32-intro:not([hidden])) .chat-messages{min-height:0;flex:0}
+#chatPanel:has(.o32-intro:not([hidden])) .jl17-suggestions{display:none!important}
+#chatPanel .chat-messages{min-height:80px;overflow-y:auto}
+@media(max-width:600px){.o32-float{bottom:max(105px,calc(env(safe-area-inset-bottom) + 88px))}.o32-actions{padding:4px 10px;gap:5px}.o32-btn{min-height:36px}.o32-mic{width:36px;height:36px}.o32-intro{padding:12px}.o32-options{padding:2px 10px 4px}}
+@media(prefers-reduced-motion:reduce){.o32-float{transition:none}}
+
+#chatMessages[hidden],#o32MicStatus[hidden]{display:none!important}
+#o32MicStatus:empty{display:none}#o32MicStatus{padding:0 14px 5px;flex-shrink:0}
