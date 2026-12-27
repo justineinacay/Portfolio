@@ -66,7 +66,7 @@
 .o33-menu>summary::-webkit-details-marker{display:none}
 .o33-menu>summary:focus-visible{outline:2px solid #bcaaff}
 .o33-menu-body{position:absolute;bottom:calc(100% + 9px);left:0;width:min(290px,calc(100vw - 44px));padding:12px;border:1px solid #9d8dd458;border-radius:17px;background:#101322f5;box-shadow:0 15px 45px #0009;max-height:min(52dvh,390px);overflow:auto;text-align:left;color:#ece7ff}
-#shell .chat-form .o33-menu-body button{display:block;width:100%!important;height:auto!important;min-height:40px!important;min-width:0!important;border-radius:9px;margin:4px 0;text-align:left;padding:8px 10px;font-size:12px;flex:none!important}
+#shell #chatPanel .chat-form .o33-menu-body button,#shell .chat-dock .chat-form .o33-menu-body button{display:block;width:100%!important;height:auto!important;min-height:40px!important;min-width:0!important;border-radius:9px;margin:4px 0;text-align:left;padding:8px 10px;font-size:12px;flex:none!important;white-space:normal;line-height:1.35;max-width:100%!important}
 .o33-menu-body select{width:100%;padding:8px;border:1px solid #776c9b;background:#161627;color:#ece7ff;border-radius:8px}
 .o33-menu-body .o33-privacy{font-size:11px;color:#bcb4d3;line-height:1.5;margin-bottom:0}
 .o33-transcript{font-size:12px;line-height:1.45;padding:9px 4px;color:#cfc7e9}
