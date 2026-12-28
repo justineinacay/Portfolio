@@ -26,14 +26,17 @@ async function play(result,b){
     if(!result.voice)throw Error('Voice unavailable');
     status('Preparing Justine’s AI voice…');const request=controller=new AbortController();
     const r=await fetch(ROOT+'/voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:result.answer,token:result.voice}),signal:request.signal});
-    if(!r.ok)throw Error(r.status===429?'Voice limit reached':'Voice unavailable');
+    if(!r.ok){
+     let err;try{err=(await r.json()).error}catch{}
+     throw Error(r.status===429?(err==='rate_limit'||err==='voice_busy'?'Voice cooldown':'Voice resting'):'Voice unavailable');
+    }
     blob=await r.blob();if(!blob.type.startsWith('audio/'))throw Error('Voice unavailable');
     if(blobs.size>=16)blobs.delete(blobs.keys().next().value);blobs.set(result.answer,blob)
    }
    if(run!==serial)return;src=URL.createObjectURL(blob)
   }
-  if(run!==serial)return;const player=audio=new Audio(src);player.onended=()=>{if(audio===player)stop()};player.onerror=()=>{if(audio===player){stop();status('Voice unavailable · text remains available')}};await player.play();if(run===serial)status('Speaking in Justine’s AI voice')
- }catch(e){if(run!==serial)return;stop();status(e.message==='Voice limit reached'?'Voice limit reached · text remains available':'Tap Listen or read the reply · voice unavailable')}
+  if(run!==serial)return;const player=audio=new Audio(src);player.onended=()=>{if(audio===player)stop()};player.onerror=()=>{if(audio===player){stop();status('My voice is unavailable right now, but we can keep chatting.')}};await player.play();if(run===serial)status('Speaking in Justine’s AI voice')
+ }catch(e){if(run!==serial)return;stop();status(e.message==='Voice cooldown'?'Give my voice a moment. You can still chat.':e.message==='Voice resting'?'My voice is resting for now, but we can keep chatting.':'My voice is unavailable right now, but we can keep chatting.')}
 }
 document.addEventListener('jl:portrait-started',stop);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
@@ -80,6 +83,6 @@ function layout(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',layout,{once:true});else layout();
 
-async function guide(id,button){if(!voice||busy||active)return false;try{const r=await fetch(ROOT+'/guide-v32',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id}),credentials:'omit',cache:'no-store'});if(!r.ok)return false;const body=await r.json();if(!body.voice||!body.answer)return false;if(!button.isConnected||document.hidden||busy||!window.JLOrbitPersonal?.guideAllowed?.())return false;await play(body,button);return true}catch{return false}}
-window.JLOrbitLive={ask,attach,replay(button){if(lastResult)play(lastResult,button)},remember(){},pending:()=>busy,session:()=>({...session,history:history.map(h=>({...h}))}),setSession,forget,stop,voiceEnabled:()=>voice,speaking:()=>!!active,guide};window.JLPrivateOrbit={stop,answer:orbitAnswer};
+async function guide(id,button,inChat=false){if(!voice||busy||active)return false;try{const r=await fetch(ROOT+'/guide-v32',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id}),credentials:'omit',cache:'no-store'});if(!r.ok)return false;const body=await r.json();if(!body.voice||!body.answer)return false;if(!button.isConnected||document.hidden||busy||!window.JLOrbitPersonal?.guideAllowed?.())return false;if(inChat)lastResult=body;await play(body,button);return true}catch{return false}}
+window.JLOrbitLive={ask,attach,recordGuide(text){if(typeof text==="string"&&text.trim()){history.push({role:"assistant",content:text.slice(0,600)});history=history.slice(-MAX_HISTORY);saveSession()}},replay(button){if(lastResult)play(lastResult,button)},remember(){},pending:()=>busy,session:()=>({...session,history:history.map(h=>({...h}))}),setSession,forget,stop,voiceEnabled:()=>voice,speaking:()=>!!active,guide};window.JLPrivateOrbit={stop,answer:orbitAnswer};
 })();
