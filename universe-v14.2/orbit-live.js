@@ -12,7 +12,7 @@ function forget(){lastResult=null;blobs.clear();history=[];currentIds=[];session
 function readName(q){let t=String(q||"").trim();const match=t.match(/(?:^|[.!?]\s*|^no,?\s*|^actually,?\s*)(?:my name is |call me |i(?:'m| am) called |ang pangalan ko ay |ako si )([\p{L}\p{M}'’ -]{1,40})(?:[.!?,]|$)/iu);const short=t.match(/^I(?:'m| am) ([A-Z][\p{L}\p{M}'’-]*(?: [A-Z][\p{L}\p{M}'’-]*){0,2})[.!]?$/u);if(short)return validName(short[1]);if(match)return validName(match[1].replace(/\s+(?:and|but|po|please|and i).*$/i,""));if(!session.introduced&&!/\?|\d/.test(t)&&t.split(/\s+/).length<=2&&!/\b(?:collectives|marketing|creative|code|job|civic|app|portfolio|hello|hey|thanks|good|morning|evening|afternoon|help|project|design|campaign|business|website|web|brand|pricing|price|test|resume|recruitment)\b/i.test(t))return validName(t);return ""}
 function contextHistory(q){const recent=history.slice(-16),older=history.slice(0,-16);const terms=new Set(q.toLowerCase().match(/[a-z]{3,}/g)||[]);const ranked=older.map((h,i)=>({h,i,score:(h.content.toLowerCase().match(/[a-z]{3,}/g)||[]).filter(w=>terms.has(w)).length+(h.role==="user"?1:0)})).filter(x=>x.h.role==="user").sort((a,b)=>b.score-a.score||b.i-a.i).slice(0,10).sort((a,b)=>a.i-b.i).map(x=>({role:"user",content:x.h.content.slice(0,300)}));return {recent:recent.map(h=>({role:h.role,content:h.content.slice(0,500)})),recalled:ranked}}
 const ROOT="https://jl-universe-orbit-ai.collectives-preview-justine.workers.dev";
-const status=t=>{const el=$('orbitLiveStatus');if(el)el.textContent=['Orbit ready','Speaking in Justine’s AI voice','Preparing Justine’s AI voice…'].includes(t)?'':t};
+const status=t=>{const el=$('orbitLiveStatus');if(el)el.textContent=['Orbit ready','Speaking','Preparing voice…'].includes(t)?'':t};
 const blobs=new Map();
 function stop(){serial++;controller?.abort();controller=null;if(audio){audio.pause();if(audio.src.startsWith('blob:'))URL.revokeObjectURL(audio.src);audio=null}if(active){active.textContent='Listen';active=null}status('Orbit ready')}
 async function play(result,b){
@@ -24,7 +24,7 @@ async function play(result,b){
    let blob=blobs.get(result.answer);
    if(!blob){
     if(!result.voice)throw Error('Voice unavailable');
-    status('Preparing Justine’s AI voice…');const request=controller=new AbortController();
+    status('Preparing voice…');const request=controller=new AbortController();
     const r=await fetch(ROOT+'/voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:result.answer,token:result.voice}),signal:request.signal});
     if(!r.ok){
      let err;try{err=(await r.json()).error}catch{}
@@ -35,7 +35,7 @@ async function play(result,b){
    }
    if(run!==serial)return;src=URL.createObjectURL(blob)
   }
-  if(run!==serial)return;const player=audio=new Audio(src);player.onended=()=>{if(audio===player)stop()};player.onerror=()=>{if(audio===player){stop();status('My voice is unavailable right now, but we can keep chatting.')}};await player.play();if(run===serial)status('Speaking in Justine’s AI voice')
+  if(run!==serial)return;const player=audio=new Audio(src);player.onended=()=>{if(audio===player)stop()};player.onerror=()=>{if(audio===player){stop();status('My voice is unavailable right now, but we can keep chatting.')}};await player.play();if(run===serial)status('Speaking')
  }catch(e){if(run!==serial)return;stop();status(e.message==='Voice cooldown'?'Give my voice a moment. You can still chat.':e.message==='Voice resting'?'My voice is resting for now, but we can keep chatting.':'My voice is unavailable right now, but we can keep chatting.')}
 }
 document.addEventListener('jl:portrait-started',stop);
@@ -56,13 +56,13 @@ async function ask(q,selected){
  }catch(e){status('Orbit unavailable');return {answer:e.name==='AbortError'?'Orbit took too long to respond. Please try again.':(e.message.startsWith('Orbit')?e.message:'Orbit is temporarily unavailable. Please try again.'),error:true}}
  finally{clearTimeout(timer);busy=false;$('chatSend').disabled=false;$('chatForm').removeAttribute('aria-busy')}
 }
-let lastResult=null;function attach(b,result){b.dataset.jl17='true';if(!result.error){lastResult=result;const button=document.createElement('button');button.type='button';button.className='v30-listen';button.textContent='Listen';button.setAttribute('aria-label','Play or stop this reply in Justine’s AI voice');button.onclick=()=>play(result,button);b.append(button);if(voice)play(result,button);window.JLOrbitPersonal?.afterReply?.(b,result)}requestAnimationFrame(()=>$('chatMessages').scrollTop=$('chatMessages').scrollHeight)}
+let lastResult=null;function attach(b,result){b.dataset.jl17='true';if(!result.error){lastResult=result;const button=document.createElement('button');button.type='button';button.className='v30-listen';button.textContent='Listen';button.setAttribute('aria-label','Play or stop this Orbit reply');button.onclick=()=>play(result,button);b.append(button);if(voice)play(result,button);window.JLOrbitPersonal?.afterReply?.(b,result)}requestAnimationFrame(()=>$('chatMessages').scrollTop=$('chatMessages').scrollHeight)}
 function layout(){
  const panel=$('chatPanel'),form=$('chatForm'),messages=$('chatMessages'),shell=$('shell'),dock=form?.parentElement;
  if(!panel||!form||!dock||!shell)return;
  const composer=document.createElement('div');composer.className='jl20-composer';panel.insertBefore(composer,panel.querySelector('.chat-disclaimer'));
  const symbol=panel.querySelector('.assistant-symbol'),logo=$('v11SearchButton')?.querySelector('img');if(symbol&&logo){symbol.replaceChildren(logo.cloneNode(true))}
- const disclaimer=panel.querySelector('.chat-disclaimer');if(disclaimer){disclaimer.textContent='You’re talking to Orbit, Justine’s AI voice.'}
+ const disclaimer=panel.querySelector('.chat-disclaimer');if(disclaimer){disclaimer.textContent='You’re talking to Orbit, the AI assistant across The Collectives.'}
  function sync(){
   const open=!panel.hidden;if(!open)stop();shell.toggleAttribute('data-orbit-open',open);
   if(open&&form.parentElement!==composer){
