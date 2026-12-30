@@ -1,0 +1,95 @@
+/* V39 — Celestial Focus. Stellar spacing, existing division colors. */
+#shell #storyPanel:not([hidden]){
+ --focus-accent:var(--story-color,#c7b6ff);
+ position:fixed!important;left:auto!important;right:0!important;top:96px!important;bottom:0!important;
+ width:clamp(320px,35vw,480px)!important;min-width:0!important;height:auto!important;max-height:none!important;
+ padding:24px clamp(24px,3vw,48px) max(24px,env(safe-area-inset-bottom))!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+ background:linear-gradient(90deg,rgba(5,7,16,.84),rgba(5,7,16,.97) 26%,#050710 100%)!important;
+ backdrop-filter:none!important;isolation:isolate;animation:none!important;
+ overflow:auto!important;overscroll-behavior:contain;scrollbar-width:thin;
+}
+#shell #storyPanel::before,#shell #storyPanel::after{display:none!important}
+#shell #storyPanel .story-topline{position:sticky;top:0;z-index:4;min-height:44px!important;justify-content:space-between;margin:0 0 24px!important;background:#050710ed}
+#shell #storyPanel #panelKicker{display:none}
+#shell #storyPanel .round-close{width:44px!important;height:44px!important;margin-left:auto;background:#0e1120!important}
+#shell #storyPanel .v36-back{min-height:44px;padding:0!important;font-size:13px;color:#e1d8ff}
+#shell #storyPanel .v15-panel-heading{display:flex!important;flex-direction:column;align-items:flex-start!important;gap:16px!important;margin:0 0 16px!important}
+#shell #storyPanel .v15-panel-heading #v15PanelMark{width:64px!important;height:64px!important}
+#shell #storyPanel .v15-panel-heading .v15-brandmark,#shell #storyPanel .v15-panel-heading .story-star{width:64px!important;height:64px!important;min-height:64px!important;flex-basis:64px!important;border-radius:12px!important}
+#shell #storyPanel #panelTitle{font:500 clamp(30px,3.3vw,48px)/1.04 Georgia,serif!important;letter-spacing:-.035em;margin:8px 0!important;text-wrap:balance;overflow-wrap:anywhere}
+#shell #storyPanel[data-v39-kind="division"] #panelStatus{display:none!important}
+#shell #storyPanel #panelStatus{color:var(--focus-accent)!important;font:600 12px/1.5 system-ui!important;text-transform:none;letter-spacing:0!important}
+#shell #storyPanel #panelSubtitle{font:400 14px/1.45 system-ui!important;color:#b8c1d5!important;margin:0}
+#shell #storyPanel #panelSummary{font:400 16px/1.6 system-ui!important;color:#e1e4ef!important;margin:0 0 24px!important;overflow-wrap:anywhere}
+#shell #storyPanel .story-end{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px!important;padding:0!important;border:0!important}
+#shell #storyPanel .story-end .story-link,#shell #storyPanel #v14CaseButton,#shell #storyPanel #v39Ask{
+ min-height:44px!important;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+ width:auto!important;max-width:100%;font:500 13px/1.4 system-ui!important;text-align:left;
+ padding:10px 14px!important;border:1px solid #a3b1d33b!important;border-radius:8px!important;box-shadow:none!important;
+ background:#111726!important;color:#f1f1fa!important;white-space:normal;
+}
+#shell #storyPanel #v39Ask{background:color-mix(in srgb,var(--focus-accent) 17%,#111726)!important;border-color:color-mix(in srgb,var(--focus-accent) 50%,#2b3144)!important}
+#shell #storyPanel #v14CaseButton{background:transparent!important;margin:0 0 16px!important}
+#shell #storyPanel .story-related{border-top:1px solid #afbad42a!important;padding:16px 0 0!important;margin:16px 0 0!important}
+#shell #storyPanel .project-list-heading{font:600 13px/1.4 system-ui!important;color:#b7c1d5!important;letter-spacing:0!important;margin:16px 0 8px!important}
+#shell #storyPanel #panelFacts .project-card,#shell #storyPanel #panelFacts .brand-card{
+ display:flex!important;align-items:center!important;gap:12px!important;min-height:56px!important;padding:12px 4px!important;
+ border:0!important;border-bottom:1px solid #9aa9cf25!important;border-radius:0!important;background:none!important;box-shadow:none!important;
+}
+#shell #storyPanel #panelFacts .project-card::after,#shell #storyPanel #panelFacts .brand-card::after{content:"›";color:#b2bcd6;font:400 22px/1 system-ui;margin-left:auto}
+#shell #storyPanel #panelFacts .project-card .project-card-top{display:flex!important;flex:1;gap:8px;align-items:center!important}
+#shell #storyPanel #panelFacts .project-card strong,#shell #storyPanel #panelFacts .brand-card strong{font:600 14px/1.4 system-ui!important}
+#shell #storyPanel #panelFacts .project-category{display:none!important}
+#shell #storyPanel #panelFacts .project-status{font:400 11px/1.35 system-ui!important;max-width:90px!important;flex-shrink:0}
+#shell #storyPanel #panelFacts .v15-mini-brand{flex:0 0 32px!important;width:32px!important;height:32px!important;min-height:32px!important;padding:3px!important;border-radius:6px!important}
+#shell #storyPanel #panelFacts .project-card:hover,#shell #storyPanel #panelFacts .brand-card:hover{background:#b3b7f40b!important}
+#shell #storyPanel #panelFacts .brand-card-copy{flex:1}
+#shell #storyPanel #panelFacts .fact-card{padding:16px 0!important}
+#shell #storyPanel #panelFacts .fact-card p{font:400 14px/1.6 system-ui!important}
+#shell #storyPanel [hidden]{display:none!important}
+#shell #storyPanel :focus-visible{outline:2px solid var(--focus-accent)!important;outline-offset:3px}
+#shell #storyPanel .v39-related-toggle{min-height:44px;width:100%;background:none;border:0;text-align:left;color:#e0e3f4;font:500 14px/1.4 system-ui;padding:8px 0;cursor:pointer}
+#shell #storyPanel[data-v39-related="closed"] #panelFacts{display:none!important}
+#shell #storyPanel[data-v39-related="closed"] .v39-related-toggle::after{content:" +";float:right}
+#shell #storyPanel[data-v39-related="open"] .v39-related-toggle::after{content:" −";float:right}
+#shell #storyPanel .v39-content-in{animation:v39-reveal .48s cubic-bezier(.2,.8,.2,1) both}
+@keyframes v39-reveal{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+#shell[data-v39-selected] #labels :is(.anchor-label,.project-label,.brand-label):not(.v39-current){opacity:.22!important;transition:opacity .35s}
+#shell[data-v39-selected] #labels :is(.anchor-label,.project-label,.brand-label):not(.v39-current):is(:hover,:focus-visible){opacity:1!important}
+#shell[data-v39-selected] #labels .v39-current{opacity:1!important}
+#shell[data-v39-selected] #v11Presence,#shell[data-v39-selected] .o34-welcome{display:none!important}
+#shell[data-v39-selected] #chatPanel:not([hidden]),#shell[data-v39-selected] #chatPanel[data-keyboard]:not([hidden]){
+ left:calc((100vw - clamp(320px,35vw,480px))/2)!important;width:min(600px,calc(100vw - clamp(320px,35vw,480px) - 48px))!important;
+}
+#shell[data-v39-selected] #chatPanel #chatMessages .bubble.guide{font-size:clamp(16px,1.5vw,21px)!important}
+#shell[data-v39-selected]:not([data-orbit-open]):has(#chatPanel[hidden]):has(#atmosPanel[hidden]):not(:has(dialog[open])) .chat-dock{
+ display:block!important;visibility:visible!important;opacity:1!important;left:calc((100vw - clamp(320px,35vw,480px))/2)!important;
+ width:min(560px,calc(100vw - clamp(320px,35vw,480px) - 48px))!important;
+}
+#shell #storyPanel #v39Details{display:none}
+@media(max-width:760px){
+ #shell #storyPanel:not([hidden]){
+  left:0!important;right:0!important;top:auto!important;bottom:calc(84px + env(safe-area-inset-bottom))!important;width:100%!important;
+  height:min(44dvh,400px)!important;max-height:none!important;padding:16px 24px 24px!important;
+  background:linear-gradient(0deg,#050710 82%,rgba(5,7,16,.89))!important;
+ }
+ #shell #storyPanel .story-topline{margin:0 0 8px!important}
+ #shell #storyPanel .v15-panel-heading{display:grid!important;grid-template-columns:48px minmax(0,1fr)!important;align-items:center!important;gap:16px!important;margin-bottom:16px!important}
+ #shell #storyPanel .v15-panel-heading #v15PanelMark,#shell #storyPanel .v15-panel-heading .v15-brandmark,#shell #storyPanel .v15-panel-heading .story-star{width:48px!important;height:48px!important;min-height:48px!important;flex-basis:48px!important}
+ #shell #storyPanel #panelTitle{font-size:clamp(24px,6.5vw,34px)!important;margin:4px 0!important}
+ #shell #storyPanel #panelSummary{font-size:15px!important}
+ #shell[data-v39-selected] #chatPanel:not([hidden]),#shell[data-v39-selected] #chatPanel[data-keyboard]:not([hidden]),#shell[data-v39-selected]:not([data-orbit-open]):has(#chatPanel[hidden]):has(#atmosPanel[hidden]):not(:has(dialog[open])) .chat-dock{left:50%!important;width:calc(100vw - 32px)!important}
+ #shell[data-v39-selected]:has(#chatPanel:not([hidden])) #storyPanel:not([hidden]){
+  top:108px!important;bottom:auto!important;height:auto!important;max-height:30dvh!important;padding:8px 24px 12px!important;
+  background:linear-gradient(180deg,#050710e8,#050710a3 65%,transparent)!important
+ }
+ #shell[data-v39-selected]:has(#chatPanel:not([hidden])) #storyPanel .story-topline{margin:0!important;background:none}
+ #shell[data-v39-selected]:has(#chatPanel:not([hidden])) #storyPanel .v15-panel-heading{margin:0!important;grid-template-columns:36px minmax(0,1fr)!important}
+ #shell[data-v39-selected]:has(#chatPanel:not([hidden])) #storyPanel #panelTitle{font-size:20px!important}
+ #shell[data-v39-selected]:has(#chatPanel:not([hidden])) #storyPanel :is(#panelSummary,.story-end,#v14CaseButton,.story-related,#corporateTabs,.v16-child-brands,#panelStatus,#panelSubtitle){display:none!important}
+ #shell[data-v39-selected]:has(#chatPanel:not([hidden])) #storyPanel #v39Details{display:inline-flex;min-height:44px;align-items:center;color:#dfd8ff;border:0;background:none;font:500 13px system-ui;cursor:pointer}
+ #shell[data-v39-selected]:has(#chatPanel[data-keyboard]) #storyPanel:not([hidden]){visibility:hidden!important;pointer-events:none!important}
+}
+@media(max-width:760px) and (max-height:580px){#shell #storyPanel:not([hidden]){padding:8px 16px 12px!important;height:42dvh!important}#shell #storyPanel .v15-panel-heading{margin-bottom:8px!important}}
+@media(prefers-reduced-motion:reduce){#shell #storyPanel *,#shell #labels *{animation:none!important;transition:none!important}}
