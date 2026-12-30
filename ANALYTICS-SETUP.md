@@ -18,7 +18,7 @@ In Authentication > Users, invite or create the verified account for the owner, 
 
 In Authentication > URL Configuration, add the URL of the deployed dashboard to **Redirect URLs**, for example:
 
-`https://justineinacay.github.io/Portfolio/admin/insights.html`
+`https://justineinacay.github.io/portfolio/admin/insights.html`
 
 If you use a different domain or repository directory, substitute its exact dashboard URL.
 
@@ -60,7 +60,7 @@ Upload the entire website directory to GitHub Pages or another static host, keep
 
 Open your own dashboard at:
 
-`https://justineinacay.github.io/Portfolio/admin/insights.html`
+`https://justineinacay.github.io/portfolio/admin/insights.html`
 
 Sign in using the owner account's emailed link. Visitors do not have access to the private dashboard statistics, even if they guess its URL.
 
